@@ -951,6 +951,8 @@ if (contactForm) {
   const nameError = document.getElementById('nameError');
   const emailError = document.getElementById('emailError');
   const messageError = document.getElementById('messageError');
+  const consentInput = document.getElementById('contact-consent');
+  const consentError = document.getElementById('consentError');
   const statusEl = document.getElementById('formStatus');
   const submitBtn = contactForm.querySelector('button[type="submit"]');
 
@@ -973,6 +975,7 @@ if (contactForm) {
   if (nameInput) nameInput.addEventListener('input', () => clearError(nameInput, nameError));
   if (emailInput) emailInput.addEventListener('input', () => clearError(emailInput, emailError));
   if (messageInput) messageInput.addEventListener('input', () => clearError(messageInput, messageError));
+  if (consentInput) consentInput.addEventListener('change', () => clearError(consentInput, consentError));
 
   contactForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1013,6 +1016,13 @@ if (contactForm) {
       isValid = false;
     } else {
       clearError(messageInput, messageError);
+    }
+
+    if (!consentInput || !consentInput.checked) {
+      setError(consentInput, consentError, 'Please confirm you understand how your message is sent.');
+      isValid = false;
+    } else {
+      clearError(consentInput, consentError);
     }
 
     if (!isValid) {
