@@ -1951,7 +1951,7 @@
   }
 
   /* CERTIFICATIONS */
-  .cert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .cert-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .cert-item {
     display: flex;
     flex-direction: column;
@@ -2324,14 +2324,12 @@
     font-weight: 500;
   }
 
-  .form-privacy-note {
     font-size: 13px;
     line-height: 1.55;
     color: rgba(255, 255, 255, 0.75);
     margin: 0;
   }
 
-  .form-privacy-note a {
     color: #a8bcff;
   }
 
@@ -2428,6 +2426,11 @@
   }
 
   .footer-links {
+    position: static;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: none;
     display: flex;
     gap: 20px;
     flex-wrap: wrap;
@@ -3102,7 +3105,7 @@
                     </div>
                   </details>
                   <div class="card-footer">
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://learn-to-drive.onrender.com" hidden>
+                    <a href="https://learn-to-drive.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://learn-to-drive.onrender.com">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                       Live Demo
                     </a>
@@ -3508,10 +3511,9 @@
             <textarea id="contact-message" name="message" class="form-textarea" rows="4" required placeholder="What would you like to discuss?"></textarea>
             <span class="field-error" id="messageError" role="alert"></span>
           </div>
-          <p class="form-privacy-note">Your name, email and message are sent to Sumit via FormSubmit.co so he can read and reply to your message. See the <a href="privacy.html">Privacy Policy</a> for details.</p>
           <div class="form-consent">
             <input type="checkbox" id="contact-consent" name="consent" value="yes" required />
-            <span><label for="contact-consent">I understand my message will be sent to Sumit via FormSubmit.co.</label> See the <a href="privacy.html">Privacy Policy</a>.</span>
+            <span><label for="contact-consent">I understand my name, email and message will be sent to Sumit via FormSubmit.co so he can read and reply.</label> See the <a href="privacy.html">Privacy Policy</a>.</span>
           </div>
           <span class="field-error" id="consentError" role="alert"></span>
           <div class="form-actions">
