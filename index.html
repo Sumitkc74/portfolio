@@ -1215,6 +1215,7 @@
   }
 
   .project-card {
+    position: relative;
     padding: 32px;
     background: var(--card-projects, #202d47);
     border: 1px solid var(--card-projects-border, rgba(255, 255, 255, 0.12));
@@ -1431,8 +1432,23 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 20px;
-    padding-top: 0;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 20px;
+  }
+
+  .card-footer .btn-dark { margin-left: auto; }
+  .more-project-card .project-demo-btn { margin-top: 16px; align-self: flex-start; }
+
+  .project-card .card-footer .icon-btn {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+  }
+
+  .project-card .card-footer .copy-tooltip {
+    bottom: auto;
+    top: 120%;
   }
 
   .card-footer .btn-dark {
@@ -1951,7 +1967,10 @@
   }
 
   /* CERTIFICATIONS */
-  .cert-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .cert-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .cert-item { grid-column: span 2; }
+  .cert-item:nth-child(4) { grid-column: 2 / span 2; }
+  .cert-item:nth-child(5) { grid-column: 4 / span 2; }
   .cert-item {
     display: flex;
     flex-direction: column;
@@ -2007,6 +2026,7 @@
   .cert-verify svg { width: 14px; height: 14px; }
   @media (max-width: 1024px) {
     .cert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cert-item, .cert-item:nth-child(4), .cert-item:nth-child(5) { grid-column: auto; }
   }
   @media (max-width: 640px) {
     .cert-grid { grid-template-columns: 1fr; }
@@ -3164,7 +3184,7 @@
                     <p class="meal-flow-credit"><strong>My contribution:</strong> The RAG service, API connections, React pantry suggestion interface, and assistant integration.</p>
                   </details>
                   <div class="card-footer">
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="" hidden>
+                    <a href="https://mealmate-ai-three.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://mealmate-ai-three.vercel.app/">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                       Live Demo
                     </a>
@@ -3228,6 +3248,7 @@
                 <span class="tag">Multi-Agent AI</span>
                 <span class="tag">Insforge</span>
               </div>
+              <a href="https://ecovate-insforge-x-qoder-ai-agent-hackathon-sumit-70ea.vercel.app" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn">Live Demo</a>
             </div>
 
             <div class="more-project-card">
