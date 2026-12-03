@@ -2984,12 +2984,12 @@
                   <h3 class="project-name">CarePolicyGuard</h3>
                   <p class="project-desc">Policy-aware clinical coverage verification engine</p>
                   <ul class="project-bullets">
-                    <li>FastAPI system combining deterministic clinical rules and verification agents to check EHR patient records against CMS Medicare coverage determinations (NCD/LCD) for prior-authorization reviews.</li>
-                    <li>Achieved 98.5% decision concordance and 100% evidence faithfulness on a self-built benchmark of clinical test vignettes across cardiology, pulmonology, and wound care, with 33.3% safely deferred to human review.</li>
+                    <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
+                    <li>On an 84-case development benchmark it reaches 56–58 correct decisions with zero false approvals; uncertain cases defer to human review instead of guessing.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">FastAPI</span><span class="tag">Python 3.12</span>
-                    <span class="tag">Deterministic Rule Engine</span><span class="tag">RAG</span><span class="tag">PHI Masking</span>
+                    <span class="tag">Deterministic Rule Engine</span><span class="tag">Local LLMs</span><span class="tag">PHI Masking</span>
                   </div>
                   <details class="meal-flow">
                     <summary class="flow-project-toggle"><h3>Inside CarePolicyGuard</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
@@ -2997,18 +2997,18 @@
                     <div class="meal-flow-grid">
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">01 / RETRIEVAL</span>Policy &amp; Criteria Ingestion</summary>
-                        <div class="meal-flow-copy"><p>Retrieves governing Medicare NCD/LCD policies (such as ICD, PAP, TAVR) using hybrid lexical-semantic chunk matching, then extracts clinical criteria with character offset anchors.</p></div>
+                        <div class="meal-flow-copy"><p>Routes each case to its governing Medicare NCD/LCD policy and extracts the mandatory criteria that must be proven.</p></div>
                       </details>
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">02 / VERIFICATION</span>Source-text verification</summary>
-                        <div class="meal-flow-copy"><p>A verification pipeline confirms character slices directly against raw EHR source text to guard against extraction errors, quote drifts, and negative omissions.</p></div>
+                        <div class="meal-flow-copy"><p>Deterministic checks and judging agents verify each criterion against the source evidence; unproven criteria go to an advocate pass before any deferral.</p></div>
                       </details>
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">03 / DECISION</span>Calibrated Gate &amp; Defense Packet</summary>
-                        <div class="meal-flow-copy"><p>Enforces a calibrated confidence gate (&tau; = 0.85); cases falling below the threshold route safely to human auditors, while verified decisions generate complete CMS appeal defense packets.</p></div>
+                        <div class="meal-flow-copy"><p>Applies the &tau; = 0.85 operating gate: verified cases are decided, genuine ambiguity defers to a human, and the Benchmark Lab reports every case with provenance.</p></div>
                       </details>
                     </div>
-                    <p class="meal-flow-credit"><strong>Flow Validation vs. Baseline:</strong> Compared against a standard zero-shot prompt baseline (66.7% accuracy, 48.5% faithfulness, ECE 0.274), this 3-stage verification flow eliminated ungrounded claims through character-offset anchoring and drove calibration error down to ECE 0.032.</p>
+                    <p class="meal-flow-credit"><strong>Benchmark:</strong> 56–58 of 84 development cases decided correctly with zero false approvals, versus 37 of 84 for the deterministic-only baseline.</p>
                   </details>
                   <div class="card-footer">
                     <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="" hidden>
@@ -3094,11 +3094,11 @@
                   <p class="project-desc">Learner, school, and admin platform for web and mobile</p>
                   <ul class="project-bullets">
                     <li>Laravel and Flutter platform connecting learners, driving schools, and admins through shared services.</li>
-                    <li>English/Nepali exam practice and progress tracking, plus school scheduling, student records, and lesson bookings with Khalti and eSewa digital checkout integration.</li>
+                    <li>English/Nepali exam practice and progress tracking, plus school enrollment, course and private-lesson booking, waitlists, and Premium study tools.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">Flutter</span><span class="tag">Laravel</span>
-                    <span class="tag">REST API</span><span class="tag">MySQL</span><span class="tag">Gemini</span>
+                    <span class="tag">REST API</span><span class="tag">PostgreSQL</span><span class="tag">Gemini</span>
                   </div>
                   <details class="meal-flow">
                     <summary class="flow-project-toggle"><h3>Inside Learn to Drive</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
@@ -3119,7 +3119,7 @@
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">03 / OPERATIONS</span>Schools &amp; Lesson Scheduling</summary>
                         <div class="meal-flow-copy">
-                          <p>Schools manage instructors and vehicle rosters. Learners book conflict-free private lessons with waitlists and Khalti and eSewa digital checkout integration.</p>
+                          <p>Learners enroll with a school, book courses or request private lessons, join waitlists with 24-hour seat offers, and accept instructor-proposed prices — currently in clearly labelled practice mode with simulated payments.</p>
                         </div>
                       </details>
                     </div>
@@ -3151,8 +3151,8 @@
                   <h3 class="project-name">MealMate.ai</h3>
                   <p class="project-desc">AI-powered meal planning platform</p>
                   <ul class="project-bullets">
-                    <li>Graduate course project (CS628, City University of Seattle) built with React, Node.js, and FastAPI, backed by 128 passing tests (59 server + 14 client + 55 AI).</li>
-                    <li>Gemini cooking assistance, pantry parsing, and ingredient capture, with deterministic offline fallbacks.</li>
+                    <li>Graduate course project (CS628, City University of Seattle) built with React, Node.js, and FastAPI, backed by 700+ passing client and server tests.</li>
+                    <li>Recipes, favorites, pantry, meal planner, grocery lists, and nutrition — guests can try the non-AI features, and their data migrates when they sign in.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">FastAPI</span>
@@ -3169,18 +3169,18 @@
                     <div class="meal-flow-grid">
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">01 / INPUT</span>Your pantry</summary>
-                        <div class="meal-flow-copy"><p>Add ingredients and dietary preferences in the React pantry interface, then request recipe suggestions or a cooking answer.</p></div>
+                        <div class="meal-flow-copy"><p>Browse recipes and favorites, track pantry ingredients, and plan meals for the week.</p></div>
                       </details>
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">02 / RETRIEVAL</span>Find relevant recipes</summary>
-                        <div class="meal-flow-copy"><p>The Node.js API connects to the FastAPI RAG service, which retrieves indexed recipes relevant to the pantry or question.</p></div>
+                        <div class="meal-flow-copy"><p>Planner choices generate a grocery list and nutrition totals; signed-in users also get Gemini cooking help and recipe generation grounded in the recipe library.</p></div>
                       </details>
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">03 / RESPONSE</span>Make it useful</summary>
-                        <div class="meal-flow-copy"><p>Gemini uses retrieved recipe context to generate suggestions and cooking answers. Ranked retrieval and structured responses provide a fallback when Gemini is unavailable.</p></div>
+                        <div class="meal-flow-copy"><p>Recipe edits go to an admin as suggestions, deletes are admin-only, and account deletion uses a grace period with explicit recovery on sign-in.</p></div>
                       </details>
                     </div>
-                    <p class="meal-flow-credit"><strong>Recommendation pipeline:</strong> The hybrid, TF-IDF, and LSA recommenders reached Recall@5 of 1.00 on a leave-one-out pantry-completion test over the 64 seed recipes; collaborative filtering scored 0.11 because the seed data has no real user interactions. Verified with 128 passing tests (59 server + 14 client + 55 AI).</p>
+                    <p class="meal-flow-credit"><strong>Live demo:</strong> Guest and signed-in flows verified end to end — recipes, pantry, planner, grocery generation, nutrition, favorites, AI assistant, and guest-data migration on sign-in.</p>
                     <p class="meal-flow-credit"><strong>My contribution:</strong> The RAG service, API connections, React pantry suggestion interface, and assistant integration.</p>
                   </details>
                   <div class="card-footer">
@@ -3241,12 +3241,12 @@
                   <svg class="more-project-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
                 </a>
               </h4>
-              <p class="more-project-desc">AI-powered circular-economy platform converting item photos into verified reuse plans through coordinated agents.</p>
+              <p class="more-project-desc">Photo-to-reuse platform: scan packaging for material identification and recycling guidance, then generate feasible DIY reuse ideas that fit your tools and supplies.</p>
               <div class="tech-stack">
                 <span class="tag">Next.js</span>
                 <span class="tag">TypeScript</span>
                 <span class="tag">Multi-Agent AI</span>
-                <span class="tag">Insforge</span>
+                <span class="tag">Supabase</span>
               </div>
               <a href="https://ecovate-insforge-x-qoder-ai-agent-hackathon-sumit-70ea.vercel.app" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn">Live Demo</a>
             </div>
