@@ -81,9 +81,16 @@
   // A new spot is picked every time the quest is completed, never the
   // same as the previous one.
   var CHEST_SPOTS = [{ x: 42, y: 27 }, { x: 1, y: 1 }, { x: 42, y: 1 }, { x: 30, y: 27 }, { x: 16, y: 27 }, { x: 1, y: 14 }];
-  // Work-yard crates: pushable toys, not scenery. Tile positions, so
-  // pushing moves them one tile at a time.
-  var CRATES = [{ tx: 10, ty: 14 }, { tx: 11, ty: 14 }];
+  // Work-yard soccer ball: a kickable toy, not scenery. It rolls with
+  // friction, bounces off solid things, and never blocks the player.
+  var BALL = { x: 11 * TILE + 8, y: 14 * TILE + 8, vx: 0, vy: 0, r: 5.5,
+    homeX: 11 * TILE + 8, homeY: 14 * TILE + 8, angle: 0, stuckT: 0,
+    lastKick: 0, lastBounce: 0, inWater: false, waterT: 0, splashAt: 0 };
+  // Small goal at the east end of the work yard, mouth facing west
+  // toward the ball's home spot. Posts bounce the ball; crossing the
+  // line between them scores.
+  var GOAL = { x: 14.6 * TILE, y0: 14 * TILE + 3, y1: 15 * TILE + 13, depth: 10 };
+  var goalBannerUntil = 0, confetti = [];
   function bldgH(b) { return BLDG_H[b.shape]; }
   var MS_BODY = "• Master of Science in Computer Science, City University of Seattle\n• GPA 4.0 out of 4.0\n• Dean's List, Winter 2025 through Spring 2026\n• Graduating in December 2026";
   var TA_BODY = "• Teaching Assistant, October 2025 to present\n• Maintained cloud and application environments for 6 to 7 graduate courses per quarter (AWS EC2, S3, Lambda; Python, React, machine learning) for 500+ students\n• Rebuilt five graduate-course lab environments on AWS, reducing setup failures to nearly zero\n• Fixed a grade-sync defect that re-synced grades for 250+ students within 24 hours";
@@ -99,26 +106,26 @@
       body: "• Languages: Python, Java, C#, PHP, JavaScript, TypeScript, R, Dart, SQL, HTML, CSS\n• Frameworks: FastAPI, React, Next.js, Flutter, Node.js, Express, Laravel, Flask\n• AI and ML: RAG architecture, LangGraph multi-agent systems, TensorFlow, scikit-learn, LLM evaluation, Gemini API\n• Cloud and DevOps: AWS (EC2, S3, Lambda), Azure, Docker, GitHub Actions, REST APIs\n• Databases: MySQL, PostgreSQL, MongoDB, SQLite",
       link: "index.html", linkLabel: "See skills" },
     { id: "certs", cat: "certs", kind: "building", bid: "certs", label: "Cert Hall", title: "Certifications", x: 8, y: 11,
-      body: "• Microsoft Certified: Fabric Data Engineer Associate\n• Microsoft Certified: Azure Administrator Associate\n• Microsoft Certified: Azure AI Fundamentals\n• Microsoft Certified: Azure Data Fundamentals\n• Each badge on the main portfolio links to its verification page",
+      body: "• Microsoft Certified: SQL AI Developer Associate\n• Microsoft Certified: Fabric Data Engineer Associate\n• Microsoft Certified: Azure Administrator Associate\n• Microsoft Certified: Azure AI Fundamentals\n• Microsoft Certified: Azure Data Fundamentals\n• Each badge on the main portfolio links to its verification page",
       link: "index.html#certifications", linkLabel: "See certifications" },
     { id: "house", cat: "home", kind: "building", bid: "house", label: "My House", title: "About Sumit", x: 19, y: 19,
-      body: "• Software Engineer based in Seattle, WA, open to relocation and remote work\n• Builds production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems\n• Focused on reliable, well-tested software that cuts manual work and improves performance" },
+      body: "• Software Engineer based in Seattle, WA, open to relocation and remote work\n• Builds production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems\n• Focused on reliable, well-tested software that cuts manual work and improves performance\n• Graduating Dec 2026, available from Jan 4, 2027" },
     { id: "post", cat: "contact", kind: "building", bid: "post", label: "Contact", title: "Contact", x: 36, y: 19,
       body: "• Email: sumitkc74@gmail.com\n• LinkedIn: https://www.linkedin.com/in/sumitkc74\n• GitHub: https://github.com/Sumitkc74\n• Open to opportunities, relocation, and remote work" },
-    { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 23, y: 14,
-      body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 98.5% decision concordance and 100% evidence faithfulness on a self-built benchmark of clinical test vignettes across cardiology, pulmonology, and wound care\n• 33.3% safely deferred to human review" },
-    { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 32, y: 14,
+    { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 3, y: 3,
+      body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 56–58 of 84 development cases decided correctly with zero false approvals, versus 37 of 84 for the deterministic-only baseline\n• Author-written synthetic cases, not clinical or held-out validation\n• Uncertain cases defer to human review instead of guessing" },
+    { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 41, y: 16,
       body: "• Solo project\n• End-to-end Flutter and FastAPI platform comparing model safety responses to equivalent English and Nepali prompts\n• Policy retrieval, Judge, Critic and Arbiter evaluation workflow\n• Statistical analysis of safety differences across languages" },
-    { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 4, y: 24,
-      body: "• Team project\n• React, Node.js, and FastAPI meal planning platform with a hybrid recipe recommender, backed by 128 passing tests\n• Gemini cooking assistance, pantry parsing, and ingredient capture, with deterministic offline fallbacks\n• Sumit's contribution: the RAG service, API connections, React pantry interface, and assistant integration" },
-    { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 40, y: 24,
-      body: "• Solo project\n• Laravel and Flutter platform connecting learners, driving schools, and admins\n• English and Nepali exam practice and progress tracking\n• School scheduling, student records, and lesson bookings\n• Khalti and eSewa digital checkout integration" },
-    { id: "ecovate", cat: "projects", kind: "file", label: "EcoVate", title: "EcoVate", x: 12, y: 24,
-      body: "• Team hackathon project\n• AI-powered circular-economy platform turning an item photo into a verified reuse plan through coordinated AI agents\n• Vision analysis, sustainability research, and DIY recommendations, checked by a verification agent\n• Sumit's contribution: the multi-agent coordination layer" },
-    { id: "linguo", cat: "projects", kind: "file", label: "LinguoAI", title: "LinguoAI", x: 32, y: 6,
-      body: "• Team project\n• AI-powered language learning mobile app built with React Native (Expo) and Node.js and Express\n• Interactive speaking, listening, and reading curriculum\n• Real-time streaming voice conversations with Google Gemini and local Ollama (Gemma2)" },
-    { id: "spam", cat: "projects", kind: "file", label: "Spam Detection", title: "AI-Powered Spam Detection", x: 20, y: 24,
-      body: "• Team project\n• SMS spam classification system comparing six classifiers using Bag-of-Words and TF-IDF text features\n• Linear SVM selected at 98.1% accuracy with the best precision and recall balance in the project evaluation" }
+    { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 3, y: 15, demo: "https://mealmate-ai-three.vercel.app",
+      body: "• Team project with Vishal Krishna Kumar and Thao Bui\n• React, Node.js, and FastAPI meal planning platform with a hybrid recipe recommender, backed by 850+ passing client and server tests\n• Gemini cooking assistance, pantry parsing, and ingredient capture, with deterministic offline fallbacks\n• Sumit's contribution: the RAG service, API connections, React pantry interface, and assistant integration" },
+    { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 41, y: 22, demo: "https://learn-to-drive.onrender.com",
+      body: "• Solo project\n• Laravel and Flutter platform connecting learners, driving schools, and admins\n• English and Nepali exam practice and progress tracking\n• School scheduling, student records, and lesson bookings\n• Currently in clearly labelled practice mode with simulated payments" },
+    { id: "ecovate", cat: "projects", kind: "file", label: "EcoVate", title: "EcoVate", x: 12, y: 25, demo: "https://ecovate-insforge-x-qoder-ai-agent-hackathon-sumit-70ea.vercel.app",
+      body: "• Team hackathon project with Ayush Kumar Gupta, Sai Mani Ritish, and Namrata Mali\n• AI-powered circular-economy platform turning an item photo into a verified reuse plan through coordinated AI agents\n• Vision analysis, sustainability research, and DIY recommendations, checked by a verification agent\n• Sumit's contribution: the multi-agent coordination layer" },
+    { id: "linguo", cat: "projects", kind: "file", label: "LinguoAI", title: "LinguoAI", x: 33, y: 3,
+      body: "• Team project with Namrata Mali and Likhitha Lakshmi Gudivada\n• AI-powered language learning mobile app built with React Native (Expo) and Node.js and Express\n• Interactive speaking, listening, and reading curriculum\n• Real-time streaming voice conversations with Google Gemini and local Ollama (Gemma2)" },
+    { id: "spam", cat: "projects", kind: "file", label: "Spam Detection", title: "AI-Powered Spam Detection", x: 27, y: 25,
+      body: "• Team project with Megha Narendra Simha, Sai Shruthi Sridhar, and Likhitha Lakshmi Gudivada\n• SMS spam classification system comparing six classifiers using Bag-of-Words and TF-IDF text features\n• Linear SVM selected at 98.1% accuracy with the best precision and recall balance in the project evaluation" }
   ];
   // Quest order for the guide arrow and the quest log: home first, then
   // education and jobs by date (B.S., Aankhijhyal intern and engineer,
@@ -126,6 +133,26 @@
   // projects, then contact last. Visiting itself stays free: the order
   // only steers the arrow.
   var QUEST_ORDER = ["house", "bs", "aank", "ms", "ta", "certs", "skills", "care", "parallax", "mealmate", "drive", "ecovate", "linguo", "spam", "post"];
+  // Town animals: one of each species, original canvas-drawn sprites,
+  // spread across the map: dog north-west, bird north avenue, duck on
+  // the east pond, cat in the house garden, rabbit south-west, fox
+  // south-east. They wander gently around a home tile, never block
+  // the player, and
+  // can be petted/fed with Space or a tap when close. Positions are in
+  // world pixels; home/radius are in tiles.
+  var ANIMALS = [
+    { kind: "cat", name: "Miso", species: "cat", home: [20, 15], radius: 2.2, speed: 13, color: "#e07b2a", note: "Miso the cat rolls over for a chin scratch, then supervises the garden like she owns it." },
+    { kind: "dog", name: "Biscuit", species: "dog", home: [3, 9], radius: 2.6, speed: 17, color: "#b07a45", note: "Biscuit the dog wags his whole body, accepts a pat and a pretend biscuit, and looks very pleased." },
+    { kind: "duck", name: "Puddle", species: "duck", home: [36, 9], radius: 2.8, speed: 11, color: "#2e7a5b", note: "Puddle the duck paddles closer for a few crumbs and gives a satisfied quack." },
+    { kind: "bird", name: "Juniper", species: "bird", home: [22, 3], radius: 2.4, speed: 19, color: "#3454e0", note: "Juniper the bird hops in a circle, chirps twice, and takes a seed from your hand." },
+    { kind: "rabbit", name: "Clover", species: "rabbit", home: [4, 26], radius: 2.6, speed: 15, color: "#9aa0ab", note: "Clover the rabbit nibbles a clover leaf and allows exactly one gentle ear rub." },
+    { kind: "fox", name: "Ember", species: "fox", home: [38, 25], radius: 2.6, speed: 16, color: "#c95a24", note: "Ember the fox keeps a polite distance, takes the offered berry, and flicks her white-tipped tail." }
+  ];
+  ANIMALS.forEach(function (a, i) {
+    a.x = a.home[0] * TILE + 8; a.y = a.home[1] * TILE + 8;
+    a.tx = a.x; a.ty = a.y; a.wait = 0.6 + i * 0.7; a.dir = i % 2 ? -1 : 1;
+    a.phase = i * 1.37; a.moving = false; a.happyUntil = 0; a.followUntil = 0; a.returning = false;
+  });
   function placeById(id) {
     for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === id) return PLACES[i];
     return null;
@@ -137,13 +164,13 @@
     bs: "B.S. in Computing at Informatics College Pokhara — top of the cohort, Letter of Commendation, AAA Excellence Scholarship.",
     aank: "Software Engineer and Intern at Aankhijhyal Technologies — payment integrations, 15+ client platforms, about 40% faster pages.",
     skills: "Languages, frameworks, AI and ML, cloud, and databases — RAG, LangGraph multi-agent systems, AWS, and more.",
-    certs: "Four Microsoft certifications: Fabric Data Engineer, Azure Administrator, Azure AI Fundamentals, Azure Data Fundamentals.",
+    certs: "Five Microsoft certifications: SQL AI Developer, Fabric Data Engineer, Azure Administrator, Azure AI Fundamentals, Azure Data Fundamentals.",
     house: "Software Engineer in Seattle, open to relocation and remote work.",
     post: "Contact — sumitkc74@gmail.com, https://www.linkedin.com/in/sumitkc74, https://github.com/Sumitkc74.",
-    care: "Rule-anchored multi-agent system checking patient records against Medicare coverage rules — 98.5% decision concordance.",
+    care: "Multi-agent system checking patient records against Medicare coverage rules — 56–58 of 84 synthetic development cases, zero false approvals.",
     parallax: "Platform comparing model safety in English vs Nepali with a Judge, Critic and Arbiter workflow.",
-    mealmate: "Meal planning platform with a hybrid recipe recommender and Gemini cooking assistance — 128 tests passing.",
-    drive: "Platform connecting learners, driving schools, and admins, with Khalti and eSewa digital checkout integration.",
+    mealmate: "Meal planning platform with a hybrid recipe recommender and Gemini cooking assistance — 850+ tests passing.",
+    drive: "Platform connecting learners, driving schools, and admins — currently in practice mode with simulated payments.",
     ecovate: "Hackathon platform turning an item photo into a verified reuse plan via coordinated AI agents.",
     linguo: "Language learning app with streaming voice conversations via Gemini and local Ollama (Gemma2).",
     spam: "SMS spam classifier — Linear SVM selected at 98.1% accuracy across six classifiers."
@@ -156,7 +183,7 @@
         link: "index.html", linkLabel: "See experience" };
     }
     return { title: entry.title, overview: OVERVIEWS[entry.id] || entry.body,
-      body: entry.body, link: entry.link, linkLabel: entry.linkLabel };
+      body: entry.body, link: entry.link, linkLabel: entry.linkLabel, demo: entry.demo };
   }
 
   // ---- Map ----
@@ -237,27 +264,41 @@
   // drawn ground, never block, and scatter keeps clear of them.
   var PLOTS = [
     { bid: "certs", x0: 6, y0: 4, x1: 10, y1: 7, ground: "#b8b0a0", kind: "court" },
-    { bid: "cityu", x0: 14, y0: 4, x1: 20, y1: 7, ground: "#e0c98f", kind: "play" },
-    { bid: "bs", x0: 24, y0: 4, x1: 30, y1: 7, ground: "#e0c98f", kind: "play" },
+    { bid: "cityu", x0: 14, y0: 4, x1: 20, y1: 7, ground: "#e0c98f", kind: "play", name: "Classic playground" },
+    { bid: "bs", x0: 24, y0: 4, x1: 30, y1: 7, ground: "#e0c98f", kind: "play", name: "Adventure playground" },
+    // Third playground across the south street from Aankhijhyal and
+    // Contact, clear of the Spam Detection file (27,25), the fox
+    // (38,25), and the treasure spot (30,27). Scatter and animals
+    // keep out via onPlot.
+    { bid: "park", x0: 30, y0: 22, x1: 36, y1: 25, ground: "#e0c98f", kind: "play", name: "Park playground" },
     { bid: "skills", x0: 10, y0: 14, x1: 14, y1: 15, ground: "#b09a72", kind: "work" },
     { bid: "house", x0: 17, y0: 14, x1: 21, y1: 16, ground: null, kind: "garden" },
     { bid: "post", x0: 34, y0: 14, x1: 38, y1: 15, ground: "#b8b0a0", kind: "court" }
   ];
-  // Playable items: the two swings, the seesaw, the slide, and the
-  // roundabout in each school playground, plus every bench in the yards
-  // and courtyards. Items never block; they are entered with Space/tap
-  // like places.
+  // Playable items: three playgrounds, three games each.
+  // Classic (City University): swings, slide, seesaw.
+  // Adventure (Informatics): spring rider, monkey bars, trampoline.
+  // Park (south street, by Aankhijhyal/Contact): roundabout, basketball, hopscotch.
+  // Benches sit in the other yards and courtyards. Items never block;
+  // they are entered with Space/tap like places.
   var PLAY_ITEMS = [];
   PLOTS.forEach(function (p) {
     var ox = p.x0 * TILE, oy = p.y0 * TILE;
-    if (p.kind === "play") {
+    if (p.kind === "play" && p.bid === "cityu") {
       var sx = ox + 8, sy = oy + 10;
-      PLAY_ITEMS.push({ type: "swing", plot: p, seat: 0, pivotX: sx + 5, pivotY: sy + 2, seatTop: sy + 8 });
-      PLAY_ITEMS.push({ type: "swing", plot: p, seat: 1, pivotX: sx + 14, pivotY: sy + 2, seatTop: sy + 8 });
-      var px = ox + 76, py = oy + 26;
-      PLAY_ITEMS.push({ type: "seesaw", plot: p, pivotX: px + 5, pivotY: py });
-      PLAY_ITEMS.push({ type: "slide", plot: p, ox: ox + 44, oy: oy + 12 });
-      PLAY_ITEMS.push({ type: "roundabout", plot: p, cx: ox + 88, cy: oy + 44 });
+      PLAY_ITEMS.push({ type: "swing", label: "Swings", plot: p, seat: 0, pivotX: sx + 5, pivotY: sy + 2, seatTop: sy + 8 });
+      PLAY_ITEMS.push({ type: "swing", label: "Swings", plot: p, seat: 1, pivotX: sx + 14, pivotY: sy + 2, seatTop: sy + 8 });
+      PLAY_ITEMS.push({ type: "slide", label: "Slide", plot: p, ox: ox + 48, oy: oy + 14 });
+      var px = ox + 80, py = oy + 40;
+      PLAY_ITEMS.push({ type: "seesaw", label: "Seesaw", plot: p, pivotX: px + 5, pivotY: py });
+    } else if (p.kind === "play" && p.bid === "bs") {
+      PLAY_ITEMS.push({ type: "springrider", label: "Spring rider", plot: p, cx: ox + 22, cy: oy + 32 });
+      PLAY_ITEMS.push({ type: "monkeybars", label: "Monkey bars", plot: p, cx: ox + 56, cy: oy + 24 });
+      PLAY_ITEMS.push({ type: "trampoline", label: "Trampoline", plot: p, cx: ox + 90, cy: oy + 34 });
+    } else if (p.kind === "play") {
+      PLAY_ITEMS.push({ type: "roundabout", label: "Roundabout", plot: p, cx: ox + 22, cy: oy + 34 });
+      PLAY_ITEMS.push({ type: "basketball", label: "Basketball hoop", plot: p, cx: ox + 56, cy: oy + 26 });
+      PLAY_ITEMS.push({ type: "hopscotch", label: "Hopscotch", plot: p, cx: ox + 90, cy: oy + 34 });
     } else if (p.kind === "work") {
       PLAY_ITEMS.push({ type: "bench", plot: p, bx: ox + 42, seatTop: oy + 17 });
     } else if (p.kind === "garden") {
@@ -268,8 +309,8 @@
   });
   var playing = null; // { item, t0, side } while riding or sitting
   function playSeconds() { return playing ? (performance.now() - playing.t0) / 1000 : 0; }
-  function swingAngle() { return 0.9 * Math.sin(playSeconds() * 2.8); }
-  function seesawAngle() { return 0.16 * Math.sin(playSeconds() * 2.2); }
+  function swingAngle() { return reducedMotion ? 0 : 0.9 * Math.sin(playSeconds() * 2.8); }
+  function seesawAngle() { return reducedMotion ? 0 : 0.16 * Math.sin(playSeconds() * 2.2); }
   function playAnchor(it) {
     if (it.type === "swing") return { x: it.pivotX, y: it.seatTop - 4 };
     if (it.type === "seesaw") return { x: it.pivotX, y: it.pivotY - 8 };
@@ -293,8 +334,40 @@
       // Ride the edge, not the centre: the robot stands on a handle
       // (radius 8, same as the disc's handles) and is carried around
       // the disc as it spins.
-      var th = playSeconds() * 2.5;
+      var th = reducedMotion ? 0 : playSeconds() * 2.5;
       return { x: it.cx + 8 * Math.cos(th), y: it.cy + 8 * Math.sin(th) };
+    }
+    if (it.type === "springrider") {
+      if (reducedMotion) return { x: it.cx, y: it.cy - 5 };
+      var sp = playSeconds() * 5.2;
+      return { x: it.cx + Math.sin(sp) * 2, y: it.cy - 5 - Math.abs(Math.sin(sp)) * 3 };
+    }
+    if (it.type === "monkeybars") {
+      // Hanging pose: head just below the rungs (cy-19), feet at
+      // about cy+6, clear of the ground at cy+12.
+      if (reducedMotion) return { x: it.cx, y: it.cy - 2 };
+      var mb = Math.sin(playSeconds() * 1.7);
+      return { x: it.cx + mb * 14, y: it.cy - 2 + Math.abs(Math.sin(playSeconds() * 3.4)) * 1.5 };
+    }
+    if (it.type === "basketball") {
+      if (reducedMotion) return { x: it.cx - 11, y: it.cy + 9 };
+      var bt = playSeconds() % 1.8;
+      var jump = bt < 0.45 ? Math.sin(bt / 0.45 * Math.PI) * 5 : 0;
+      return { x: it.cx - 11, y: it.cy + 9 - jump };
+    }
+    if (it.type === "hopscotch") {
+      var cells = [[0, 10], [-6, 3], [6, 3], [0, -4], [-6, -11], [6, -11], [0, -4], [6, 3], [-6, 3], [0, 10]];
+      if (reducedMotion) return { x: it.cx, y: it.cy + 4 };
+      var ht = playSeconds() * 2.1, hi = Math.floor(ht) % cells.length, hf = ht - Math.floor(ht);
+      var ha = cells[hi], hb = cells[(hi + 1) % cells.length];
+      return {
+        x: it.cx + ha[0] + (hb[0] - ha[0]) * hf,
+        y: it.cy + ha[1] + (hb[1] - ha[1]) * hf - Math.sin(hf * Math.PI) * 5
+      };
+    }
+    if (it.type === "trampoline") {
+      if (reducedMotion) return { x: it.cx, y: it.cy - 4 };
+      return { x: it.cx, y: it.cy - 4 - Math.abs(Math.sin(playSeconds() * 3.4)) * 15 };
     }
     var t = Math.min(playSeconds() / 1.1, 1), e = t * t;
     return { x: it.ox + 11 + 10 * e, y: it.oy - 5 + 10 * e };
@@ -315,7 +388,7 @@
     var rest = playAnchor(it);
     if (it.type === "seesaw") rest = { x: it.pivotX + side * 12, y: it.pivotY - 8 };
     player.x = rest.x; player.y = rest.y; player.facing = "down"; player.moving = false;
-    SFX.mount();
+    if (SFX[it.type]) SFX[it.type](); else SFX.mount();
   }
   function stopPlaying() {
     if (playing) { var r = riderPos(); if (r) { player.x = r.x; player.y = r.y; } }
@@ -395,48 +468,7 @@
     var t = grid[ty][tx];
     if (t === TREE || t === WATER || t === ROCK) return true;
     if (buildingAt(tx, ty)) return true;
-    if (crateAt(tx, ty)) return true;
     return false;
-  }
-  function crateAt(tx, ty) {
-    for (var i = 0; i < CRATES.length; i++) if (CRATES[i].tx === tx && CRATES[i].ty === ty) return CRATES[i];
-    return null;
-  }
-  // Tiles a crate may never be pushed onto: walls, trees, water, other
-  // crates, lamps, files, the treasure spots, and the work-yard bench.
-  function crateBlocked(tx, ty) {
-    if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return true;
-    var t = grid[ty][tx];
-    if (t === TREE || t === WATER || t === ROCK) return true;
-    if (buildingAt(tx, ty)) return true;
-    if (crateAt(tx, ty)) return true;
-    for (var i = 0; i < LAMPS.length; i++) if (LAMPS[i].x === tx && LAMPS[i].y === ty) return true;
-    if (onFile(tx, ty)) return true;
-    if (CHEST_SPOTS.some(function (s) { return s.x === tx && s.y === ty; })) return true;
-    if (tx === 12 && ty === 15) return true;
-    return false;
-  }
-  // Push a crate one tile in the move direction. Called when an axis
-  // move is blocked: if exactly one crate touches the player's leading
-  // edge and the tile beyond it is free, move the crate and report the
-  // move as possible; otherwise roll back and stay blocked.
-  function tryPush(sx, sy, px, py) {
-    var corners = sx !== 0
-      ? [[px + sx * 5, py - 6], [px + sx * 5, py + 6]]
-      : [[px - 5, py + sy * 6], [px + 5, py + sy * 6]];
-    var found = null, two = false;
-    for (var i = 0; i < corners.length; i++) {
-      var c = crateAt(Math.floor(corners[i][0] / TILE), Math.floor(corners[i][1] / TILE));
-      if (c && c !== found) { if (found) { two = true; break; } found = c; }
-    }
-    if (!found || two) return false;
-    var nx = found.tx + sx, ny = found.ty + sy;
-    if (crateBlocked(nx, ny)) return false;
-    var ox = found.tx, oy = found.ty;
-    found.tx = nx; found.ty = ny;
-    if (collides(px, py)) { found.tx = ox; found.ty = oy; return false; }
-    SFX.thud();
-    return true;
   }
   function collides(px, py) {
     var hw = 5, vt = 6, vb = 6;
@@ -456,6 +488,8 @@
   // ---- Sound: tiny WebAudio synth, no audio files (nothing for the
   // site's security rules to block). Sounds are event-only, never a
   // loop, and the Sound button mutes them.
+  var reducedMotion = false;
+  try { reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var audioCtx = null, noiseBuf = null, soundOn = true;
   try { soundOn = localStorage.getItem("portfolioQuestSound") !== "0"; } catch (e) {}
   function unlockAudio() {
@@ -507,8 +541,34 @@
     mail: function () { tone(880, 0, 0.12, "sine", 0.14); tone(1174.66, 0.08, 0.18, "sine", 0.14); },
     click: function () { tone(1200, 0, 0.05, "square", 0.05); },
     mount: function () { tone(300, 0, 0.16, "sine", 0.14, 700); },
-    thud: function () { tone(160, 0, 0.12, "sine", 0.2, 70); },
-    splash: function () { noiseHit(0.3, 0.12, 1200); }
+    kick: function () { tone(190, 0, 0.12, "sine", 0.2, 70); noiseHit(0.06, 0.08, 900); },
+    bounce: function (speed) { tone(150, 0, 0.09, "sine", Math.min(0.16, 0.04 + speed / 900), 80); },
+    splash: function () { noiseHit(0.3, 0.12, 1200); },
+    goal: function () { noiseHit(0.35, 0.08, 3200); [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, 0.08 + i * 0.09, 0.32, "triangle", 0.16); }); },
+    open: function () { tone(659.25, 0, 0.12, "sine", 0.1); tone(987.77, 0.06, 0.16, "sine", 0.09); },
+    close: function () { tone(987.77, 0, 0.1, "sine", 0.08); tone(659.25, 0.05, 0.14, "sine", 0.08); },
+    page: function () { noiseHit(0.08, 0.05, 2400); },
+    demo: function () { tone(587.33, 0, 0.12, "sine", 0.12); tone(880, 0.08, 0.2, "sine", 0.12); },
+    step: function () { noiseHit(0.05, 0.035, 700); },
+    quest: function () { tone(523.25, 0, 0.1, "triangle", 0.1); tone(659.25, 0.07, 0.16, "triangle", 0.1); },
+    zoomIn: function () { tone(700, 0, 0.1, "sine", 0.07, 1050); },
+    zoomOut: function () { tone(1050, 0, 0.1, "sine", 0.07, 700); },
+    night: function () { tone(880, 0, 0.18, "sine", 0.09, 440); },
+    day: function () { tone(440, 0, 0.18, "sine", 0.09, 880); },
+    share: function () { tone(783.99, 0, 0.12, "sine", 0.11); tone(1174.66, 0.08, 0.2, "sine", 0.11); },
+    springrider: function () { tone(420, 0, 0.18, "sine", 0.13, 760); tone(760, 0.14, 0.16, "sine", 0.1, 480); },
+    monkeybars: function () { tone(660, 0, 0.08, "triangle", 0.1); tone(740, 0.09, 0.08, "triangle", 0.1); tone(830, 0.18, 0.12, "triangle", 0.1); },
+    basketball: function () { tone(180, 0, 0.1, "sine", 0.16, 90); tone(1046.5, 0.28, 0.18, "triangle", 0.12); noiseHit(0.12, 0.05, 2600); },
+    hopscotch: function () { [523.25, 587.33, 659.25, 783.99].forEach(function (f, i) { tone(f, i * 0.09, 0.12, "triangle", 0.11); }); },
+    trampoline: function () { tone(260, 0, 0.22, "sine", 0.14, 880); },
+    animal: function (kind) {
+      if (kind === "cat") { tone(720, 0, 0.16, "sine", 0.11, 980); tone(980, 0.13, 0.18, "sine", 0.09, 640); }
+      else if (kind === "dog") { noiseHit(0.09, 0.1, 900); tone(240, 0, 0.1, "square", 0.07, 160); noiseHit(0.09, 0.08, 900); }
+      else if (kind === "duck") { tone(420, 0, 0.12, "square", 0.07, 260); tone(420, 0.16, 0.12, "square", 0.06, 260); }
+      else if (kind === "bird") { tone(1320, 0, 0.08, "sine", 0.09, 1760); tone(1560, 0.1, 0.1, "sine", 0.09, 2093); }
+      else if (kind === "rabbit") { tone(880, 0, 0.1, "sine", 0.07); tone(1046.5, 0.09, 0.14, "sine", 0.07); }
+      else { tone(980, 0, 0.1, "triangle", 0.1, 1320); tone(1320, 0.11, 0.14, "triangle", 0.09, 880); }
+    }
   };
 
   // ---- State ----
@@ -579,6 +639,9 @@
 
   // ---- DOM ----
   var canvas = document.getElementById("gameCanvas");
+  // CSS-pixel viewport + device pixel ratio (capped for perf). All
+  // screen-space drawing uses VW/VH; the backing store is VW*DPR.
+  var VW = window.innerWidth || 800, VH = window.innerHeight || 600, DPR = 1;
   var ctx = canvas.getContext("2d");
   var counterLinesEl = document.getElementById("counterLines");
   var totalVisitedEl = document.getElementById("totalVisited");
@@ -654,10 +717,249 @@
   }
   function openDialog(entry) {
     dialog = { b: dialogFor(entry), mode: "overview", page: 0, lines: null, titleLines: null, pages: null, wrapWidth: -1, modeCache: null, btnRects: null, linkRect: null, closeRect: null, box: null };
+    SFX.open();
     joyEnd();
   }
+  function nearestAnimal(maxDist) {
+    var best = null, bestDist = 1e9;
+    ANIMALS.forEach(function (a) {
+      var d = Math.hypot(a.x - player.x, a.y - player.y);
+      if (d < bestDist) { bestDist = d; best = a; }
+    });
+    return bestDist <= maxDist ? { animal: best, dist: bestDist } : null;
+  }
+  function openAnimalDialog(a) {
+    a.happyUntil = performance.now() + 2800;
+    ANIMALS.forEach(function (o) { if (o !== a) { o.followUntil = 0; o.returning = true; } });
+    a.dir = player.x >= a.x ? 1 : -1;
+    dialog = { b: { title: a.name + " the " + a.species, body: a.note },
+      mode: "animal", animal: a, page: 0, lines: null, titleLines: null, pages: null, wrapWidth: -1, modeCache: null, btnRects: null, linkRect: null, closeRect: null, box: null };
+    SFX.animal(a.kind);
+    joyEnd();
+  }
+  function animalTileOk(a, tx, ty) {
+    if (tx < 1 || ty < 1 || tx >= COLS - 1 || ty >= ROWS - 1) return false;
+    if (Math.hypot(tx - a.home[0], ty - a.home[1]) > a.radius) return false;
+    if (buildingAt(tx, ty) || onFile(tx, ty)) return false;
+    for (var i = 0; i < LAMPS.length; i++) if (LAMPS[i].x === tx && LAMPS[i].y === ty) return false;
+    var t = grid[ty][tx];
+    if (a.kind === "duck") return t === WATER;
+    if (t !== GRASS && t !== PATH && t !== FLOWER) return false;
+    // Keep out of the playgrounds and courtyards; the cat may use the
+    // house garden, and the dog/bird may use the paths by their homes.
+    for (var j = 0; j < PLOTS.length; j++) {
+      var p = PLOTS[j];
+      if (tx >= p.x0 && tx <= p.x1 && ty >= p.y0 && ty <= p.y1) {
+        return a.kind === "cat" && p.bid === "house";
+      }
+    }
+    return true;
+  }
+  function updateAnimals(dt) {
+    if (reducedMotion) { ANIMALS.forEach(function (a) { a.moving = false; }); return; }
+    ANIMALS.forEach(function (a) {
+      a.phase += dt;
+      var nowMs = performance.now();
+      if (a.followUntil && nowMs > a.followUntil) { a.followUntil = 0; a.returning = true; }
+      if (a.followUntil || a.returning) {
+        var hx = a.home[0] * TILE + 8, hy = a.home[1] * TILE + 8;
+        var gx = a.returning ? hx : player.x, gy = a.returning ? hy : player.y;
+        var gdx = gx - a.x, gdy = gy - a.y, gd = Math.hypot(gdx, gdy);
+        var stopAt = a.returning ? 3 : 20;
+        if (gd <= stopAt) {
+          a.moving = false;
+          if (a.returning) { a.returning = false; a.tx = a.x; a.ty = a.y; a.wait = 1; }
+          return;
+        }
+        if (!a.returning && gd > 190) { a.followUntil = 0; a.returning = true; a.moving = false; return; }
+        var fstep = Math.min(gd - stopAt, Math.max(a.speed * 2.4, 44) * dt);
+        var fnx = a.x + gdx / gd * fstep, fny = a.y + gdy / gd * fstep;
+        function followTileOk(px, py) {
+          var tx = Math.floor(px / TILE), ty = Math.floor(py / TILE);
+          if (tx < 1 || ty < 1 || tx >= COLS - 1 || ty >= ROWS - 1) return false;
+          if (buildingAt(tx, ty)) return false;
+          var t = grid[ty][tx];
+          if (a.kind === "duck") return t === WATER;
+          return t !== WATER && t !== TREE && t !== ROCK;
+        }
+        if (followTileOk(fnx, fny)) { a.x = fnx; a.y = fny; }
+        else if (followTileOk(fnx, a.y)) a.x = fnx;
+        else if (followTileOk(a.x, fny)) a.y = fny;
+        else { a.moving = false; return; }
+        a.moving = true;
+        if (Math.abs(gdx) > 1) a.dir = gdx > 0 ? 1 : -1;
+        return;
+      }
+      if (a.wait > 0) { a.wait -= dt; a.moving = false; return; }
+      var dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
+      if (d < 2) {
+        a.moving = false;
+        a.wait = 1.2 + Math.random() * 3.2;
+        for (var tries = 0; tries < 24; tries++) {
+          var tx = Math.round(a.home[0] + (Math.random() * 2 - 1) * a.radius);
+          var ty = Math.round(a.home[1] + (Math.random() * 2 - 1) * a.radius);
+          if (animalTileOk(a, tx, ty)) { a.tx = tx * TILE + 8; a.ty = ty * TILE + 8; break; }
+        }
+        return;
+      }
+      var step = Math.min(d, a.speed * dt);
+      var nx = a.x + dx / d * step, ny = a.y + dy / d * step;
+      if (!animalTileOk(a, Math.floor(nx / TILE), Math.floor(ny / TILE))) {
+        a.tx = a.x; a.ty = a.y; a.wait = 0.8; a.moving = false; return;
+      }
+      a.x = nx; a.y = ny; a.moving = true;
+      if (Math.abs(dx) > 1) a.dir = dx > 0 ? 1 : -1;
+    });
+  }
+  // ---- Soccer ball ----
+  function ballDist() { return Math.hypot(BALL.x - player.x, BALL.y - player.y); }
+  function kickBall(dx, dy) {
+    var now = performance.now();
+    if (now - BALL.lastKick < 250) return;
+    var len = Math.hypot(dx, dy);
+    if (len < 0.01) {
+      var f = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[player.facing] || [0, 1];
+      dx = f[0]; dy = f[1]; len = 1;
+    }
+    // A kick in the pond is stronger, so the ball can be retrieved
+    // out of the water instead of dying against the drag.
+    var speed = BALL.inWater ? 195 : reducedMotion ? 90 : 175;
+    BALL.vx = dx / len * speed;
+    BALL.vy = dy / len * speed;
+    BALL.stuckT = 0;
+    BALL.lastKick = now;
+    SFX.kick();
+    if (BALL.inWater) { BALL.splashAt = now; SFX.splash(); }
+  }
+  function ballPointBlocked(x, y) {
+    if (x < BALL.r || y < BALL.r || x > WORLD_W - BALL.r || y > WORLD_H - BALL.r) return true;
+    var tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    var t = grid[ty][tx];
+    if (t === TREE || t === ROCK) return true; // water: ball splashes in
+    if (buildingAt(tx, ty)) return true;
+    for (var i = 0; i < LAMPS.length; i++) {
+      if (Math.hypot(LAMPS[i].x * TILE + 8 - x, LAMPS[i].y * TILE + 8 - y) < BALL.r + 2) return true;
+    }
+    // Goal posts and net back bounce the ball; the mouth is open.
+    if (Math.hypot(GOAL.x - x, GOAL.y0 - y) < BALL.r + 1.6) return true;
+    if (Math.hypot(GOAL.x - x, GOAL.y1 - y) < BALL.r + 1.6) return true;
+    if (x > GOAL.x + GOAL.depth - BALL.r && y > GOAL.y0 && y < GOAL.y1) return true;
+    for (var j = 0; j < PLAY_ITEMS.length; j++) {
+      var it = PLAY_ITEMS[j];
+      if (it.type !== "bench") continue;
+      if (x > it.bx - 6 - BALL.r && x < it.bx + 6 + BALL.r &&
+          y > it.seatTop - 3 - BALL.r && y < it.seatTop + 5 + BALL.r) return true;
+    }
+    return false;
+  }
+  function ballBlocked(x, y) {
+    var r = BALL.r - 1;
+    return ballPointBlocked(x, y) || ballPointBlocked(x - r, y) ||
+      ballPointBlocked(x + r, y) || ballPointBlocked(x, y - r) ||
+      ballPointBlocked(x, y + r);
+  }
+  function resetBall() {
+    BALL.x = BALL.homeX; BALL.y = BALL.homeY;
+    BALL.vx = 0; BALL.vy = 0; BALL.stuckT = 0;
+    BALL.inWater = false; BALL.waterT = 0; BALL.splashAt = 0;
+  }
+  function ballInWater(x, y) {
+    var tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    return tx >= 0 && ty >= 0 && tx < COLS && ty < ROWS && grid[ty][tx] === WATER;
+  }
+  // Nearest shore tile centre, so a floating ball drifts to the edge
+  // where it can be kicked back out; it never stays lost mid-pond.
+  function nearestShore() {
+    var best = null, bestD = 1e18;
+    for (var ty = 0; ty < ROWS; ty++) for (var tx = 0; tx < COLS; tx++) {
+      if (grid[ty][tx] === WATER || grid[ty][tx] === TREE || grid[ty][tx] === ROCK) continue;
+      var cx = tx * TILE + 8, cy = ty * TILE + 8;
+      var d = (cx - BALL.x) * (cx - BALL.x) + (cy - BALL.y) * (cy - BALL.y);
+      if (d < bestD) { bestD = d; best = { x: cx, y: cy }; }
+    }
+    return best;
+  }
+  function updateBall(dt) {
+    var inW = ballInWater(BALL.x, BALL.y);
+    if (inW !== BALL.inWater) {
+      BALL.inWater = inW;
+      BALL.splashAt = performance.now();
+      SFX.splash();
+      if (inW) { BALL.vx *= 0.35; BALL.vy *= 0.35; BALL.waterT = 0; }
+    }
+    var speed = Math.hypot(BALL.vx, BALL.vy);
+    if (inW) {
+      BALL.waterT += dt;
+      if (BALL.waterT > 30) { resetBall(); return; } // never lost
+      if (speed < 30) {
+        var shore = nearestShore();
+        if (shore) {
+          var sdx = shore.x - BALL.x, sdy = shore.y - BALL.y;
+          var slen = Math.hypot(sdx, sdy) || 1;
+          BALL.vx += sdx / slen * 45 * dt;
+          BALL.vy += sdy / slen * 45 * dt;
+          speed = Math.hypot(BALL.vx, BALL.vy);
+        }
+      }
+    } else BALL.waterT = 0;
+    if (ballBlocked(BALL.x, BALL.y) && speed === 0) { resetBall(); return; }
+    if (speed < 6 && !inW) { BALL.vx = 0; BALL.vy = 0; return; }
+    var startX = BALL.x, startY = BALL.y;
+    var steps = Math.max(1, Math.ceil(speed * dt / 4));
+    var sdt = dt / steps;
+    for (var i = 0; i < steps; i++) {
+      var nx = BALL.x + BALL.vx * sdt;
+      // Goal: centre crosses the line between the posts, west to east.
+      if (BALL.x < GOAL.x && nx >= GOAL.x && BALL.y > GOAL.y0 + 2 && BALL.y < GOAL.y1 - 2) {
+        goalBannerUntil = performance.now() + 2600;
+        SFX.goal();
+        if (!reducedMotion) {
+          confetti = [];
+          var cols = ["#f6d743", "#ff7aa2", "#4db6e2", "#7ed37e", "#ffffff"];
+          for (var ci = 0; ci < 70; ci++) confetti.push({
+            x: GOAL.x, y: (GOAL.y0 + GOAL.y1) / 2,
+            vx: (Math.random() - 0.5) * 130, vy: -40 - Math.random() * 90,
+            life: 1.1 + Math.random() * 0.7, age: 0, color: cols[ci % cols.length],
+            size: 1.6 + Math.random() * 1.8 });
+        }
+        resetBall();
+        return;
+      }
+      if (ballBlocked(nx, BALL.y)) {
+        if (Math.abs(BALL.vx) > 35 && performance.now() - BALL.lastBounce > 120) {
+          BALL.lastBounce = performance.now(); SFX.bounce(Math.abs(BALL.vx));
+        }
+        BALL.vx = -BALL.vx * 0.72;
+      } else BALL.x = nx;
+      var ny = BALL.y + BALL.vy * sdt;
+      if (ballBlocked(BALL.x, ny)) {
+        if (Math.abs(BALL.vy) > 35 && performance.now() - BALL.lastBounce > 120) {
+          BALL.lastBounce = performance.now(); SFX.bounce(Math.abs(BALL.vy));
+        }
+        BALL.vy = -BALL.vy * 0.72;
+      } else BALL.y = ny;
+    }
+    BALL.angle += Math.hypot(BALL.vx, BALL.vy) / BALL.r * dt;
+    var friction = Math.exp(-(inW ? 3.0 : reducedMotion ? 2.2 : 1.35) * dt);
+    BALL.vx *= friction; BALL.vy *= friction;
+    if (Math.hypot(BALL.vx, BALL.vy) < 6 && !inW) { BALL.vx = 0; BALL.vy = 0; }
+    // Wedged in a corner or somehow out of bounds: send it home.
+    if (BALL.x < 0 || BALL.y < 0 || BALL.x > WORLD_W || BALL.y > WORLD_H) { resetBall(); return; }
+    if (speed > 20 && Math.hypot(BALL.x - startX, BALL.y - startY) < 0.4) {
+      BALL.stuckT += dt;
+      if (BALL.stuckT > 1.2) resetBall();
+    } else BALL.stuckT = 0;
+  }
   function closeDialog() {
+    var hadDialog = !!dialog;
+    // After petting, the animal follows briefly, then heads home.
+    if (dialog && dialog.mode === "animal" && dialog.animal) {
+      dialog.animal.followUntil = performance.now() + 20000;
+      dialog.animal.returning = false;
+      dialog.animal.wait = 0;
+    }
     dialog = null;
+    if (hadDialog && !(rewardPending && !rewardShown)) SFX.close();
     // Visiting everything earns the Portfolio Master reward, shown once
     // the last detail panel closes.
     if (rewardPending && !rewardShown) {
@@ -682,9 +984,11 @@
     saveProgress(); closeDialog(); renderQuest();
   });
   // The visited totals live inside the quest log now; one panel, not two.
-  function toggleQuest() { questPanel.classList.toggle("hidden"); }
+  function toggleQuest() { questPanel.classList.toggle("hidden"); SFX.quest(); }
   document.getElementById("questToggle").addEventListener("click", toggleQuest);
+  var nightInit = true;
   function setNight(on) {
+    if (!nightInit && on !== night) { if (on) SFX.night(); else SFX.day(); }
     night = on;
     try { localStorage.setItem("portfolioQuestNight", on ? "1" : "0"); } catch (e) { /* ignore */ }
     document.body.classList.toggle("night", on);
@@ -692,7 +996,7 @@
     if (btn) { btn.textContent = on ? "Day" : "Night"; btn.setAttribute("aria-pressed", on ? "true" : "false"); }
   }
   document.getElementById("nightToggle").addEventListener("click", function () { setNight(!night); });
-  setNight(night);
+  setNight(night); nightInit = false;
   var soundBtn = document.getElementById("soundToggle");
   function renderSoundBtn() {
     if (soundBtn) { soundBtn.textContent = soundOn ? "Mute" : "Sound"; soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false"); }
@@ -705,15 +1009,22 @@
   renderSoundBtn();
   // Every HUD button gives a tiny click. The sound button's own toggle
   // runs first, so muting stays silent and unmuting clicks.
-  ["howtoBtn", "questToggle", "resetBtn", "nightToggle", "soundToggle", "zoomIn", "zoomOut", "centerBtn", "minimapToggle", "howtoStart"].forEach(function (id) {
+  ["howtoBtn", "resetBtn", "soundToggle", "centerBtn", "minimapToggle", "howtoStart", "zoomLabel", "backLink"].forEach(function (id) {
     var b = document.getElementById(id);
     if (b) b.addEventListener("click", function () { SFX.click(); });
   });
-  if (window.innerWidth <= 900) questPanel.classList.add("hidden");
+  if (VW <= 900) questPanel.classList.add("hidden");
 
+  var lastZoomSound = 0;
   function setZoom(z) {
+    var old = zoom;
     zoom = Math.max(0.6, Math.min(2.5, z));
     zoomLabel.textContent = Math.round(zoom * 100) + "%";
+    var nowMs = performance.now();
+    if (zoom !== old && nowMs - lastZoomSound > 140) {
+      lastZoomSound = nowMs;
+      if (zoom > old) SFX.zoomIn(); else SFX.zoomOut();
+    }
   }
   document.getElementById("zoomIn").addEventListener("click", function () { setZoom(zoom * 1.25); });
   document.getElementById("zoomOut").addEventListener("click", function () { setZoom(zoom / 1.25); });
@@ -764,6 +1075,11 @@
   function tryEnter() {
     if (playing) { stopPlaying(); return; }
     var it = nearestPlayItem(40);
+    var animalHit = nearestAnimal(40);
+    if (it && animalHit) {
+      var ia = playAnchor(it);
+      if (animalHit.dist < Math.hypot(ia.x - player.x, ia.y - player.y)) { openAnimalDialog(animalHit.animal); return; }
+    }
     if (it) { mountPlay(it); return; }
     var p = nearestPlace(48);
     var mc = mailboxCenter();
@@ -772,6 +1088,14 @@
     var ct = chestTile();
     var cDist = (ct && !chestOpened) ? Math.hypot(ct.x * TILE + 8 - player.x, ct.y * TILE + 8 - player.y) : 1e9;
     // Nearest interaction wins, so a chest near a place never hijacks it.
+    var bd = ballDist();
+    var playD = it ? Math.hypot(playAnchor(it).x - player.x, playAnchor(it).y - player.y) : 1e9;
+    if (bd <= 36 && bd <= playD && (!animalHit || bd <= animalHit.dist) &&
+        bd <= pDist && bd <= mDist && bd <= cDist) {
+      kickBall(BALL.x - player.x, BALL.y - player.y);
+      return;
+    }
+    if (animalHit && animalHit.dist < pDist && animalHit.dist < cDist) { openAnimalDialog(animalHit.animal); return; }
     if (mDist <= 36 && mDist < pDist && mDist < cDist) { toggleMailbox(); return; }
     if (p && pDist <= cDist) { enterPlace(p); return; }
     if (cDist <= 48) { enterChest(); return; }
@@ -789,7 +1113,8 @@
       if (e.code === "Escape") { e.preventDefault(); closeDialog(); }
       else if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); dialogAdvance(); }
       else if (e.code === "KeyB" && dialog.mode === "details") { dialog.mode = "overview"; dialog.pages = null; }
-      else if (e.code === "KeyL" && dialog.b.link) { window.open(dialog.b.link, "_blank"); }
+      else if (e.code === "KeyL" && dialog.b.demo) { SFX.demo(); window.open(dialog.b.demo, "_blank"); }
+      else if (e.code === "KeyL" && dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); }
       return;
     }
     if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
@@ -806,19 +1131,33 @@
   document.addEventListener("keyup", function (e) { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
   function dialogAdvance() {
     if (!dialog) return;
-    if (dialog.mode === "overview") { dialog.mode = "details"; dialog.pages = null; }
+    if (dialog.mode === "overview") { dialog.mode = "details"; dialog.pages = null; SFX.page(); }
     else if (dialog.mode === "details") {
-      if (dialog.page < dialog.pages.length - 1) dialog.page++;
+      if (dialog.page < dialog.pages.length - 1) { dialog.page++; SFX.page(); }
       else closeDialog();
     } else closeDialog();
   }
+  function visitedCount() { return Object.keys(visited).length; }
+  function copyShareLink() {
+    var text = "I visited " + visitedCount() + "/15 places in Sumit K C's Portfolio Quest: " + window.location.href;
+    function done() { if (dialog) dialog.shareLabel = "Link copied!"; SFX.share(); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { if (dialog) dialog.shareLabel = "Copy failed"; });
+        return;
+      }
+    } catch (e) {}
+    if (dialog) dialog.shareLabel = "Copy unavailable";
+  }
   function doDialogAction(act) {
     if (!dialog) return;
-    if (act === "details") { dialog.mode = "details"; dialog.pages = null; }
-    else if (act === "back") { dialog.mode = "overview"; dialog.pages = null; }
-    else if (act === "link") { if (dialog.b.link) window.open(dialog.b.link, "_blank"); }
-    else if (act === "resume") { window.open("index.html#resume", "_blank"); }
-    else if (act === "email") { window.location.href = "mailto:sumitkc74@gmail.com"; }
+    if (act === "details") { dialog.mode = "details"; dialog.pages = null; SFX.page(); }
+    else if (act === "back") { dialog.mode = "overview"; dialog.pages = null; SFX.page(); }
+    else if (act === "demo") { if (dialog.b.demo) { SFX.demo(); window.open(dialog.b.demo, "_blank"); } }
+    else if (act === "link") { if (dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); } }
+    else if (act === "resume") { SFX.click(); window.open("Sumit_KC_Resume.pdf", "_blank"); }
+    else if (act === "email") { SFX.click(); window.location.href = "mailto:sumitkc74@gmail.com"; }
+    else if (act === "share") { copyShareLink(); }
     else if (act === "close") closeDialog();
   }
 
@@ -828,8 +1167,8 @@
   function joyShow(x, y) {
     // Bottom-left corner only: the base stays inside a 200px corner zone,
     // so it never blocks the middle of the screen.
-    var cx = Math.max(54, Math.min(200, x));
-    var cy = Math.max(window.innerHeight - 200, Math.min(window.innerHeight - 54, y));
+    var cx = Math.max(62, Math.min(Math.min(240, VW * 0.48), x));
+    var cy = Math.max(VH - Math.min(240, VH * 0.45), Math.min(VH - 62, y));
     joyCenter = { x: cx, y: cy };
     joystickEl.style.left = (cx - 54) + "px";
     joystickEl.style.top = (cy - 54) + "px";
@@ -854,6 +1193,8 @@
   var pinch = null;
   var pinched = false; // a pinch-zoom happened: releases must not count as taps
   canvas.addEventListener("pointerdown", function (e) {
+    if (e.preventDefault) e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     tapPointers[e.pointerId] = { x: e.clientX, y: e.clientY, t: performance.now() };
     var ids = Object.keys(tapPointers);
     if (ids.length === 2) {
@@ -864,7 +1205,7 @@
       pinch = { dist: Math.hypot(a.x - b2.x, a.y - b2.y), zoom: zoom };
       return;
     }
-    if (!dialog && e.pointerType !== "mouse" && e.clientX < 200 && e.clientY > window.innerHeight - 200) {
+    if (!dialog && e.pointerType !== "mouse" && e.clientX < Math.min(240, VW * 0.48) && e.clientY > VH - Math.min(240, VH * 0.45)) {
       joyPointer = e.pointerId;
       joyStart = { x: e.clientX, y: e.clientY };
       joyShow(e.clientX, e.clientY);
@@ -954,13 +1295,22 @@
     }
     var wx = camX + sx / (zoom * SCALE), wy = camY + sy / (zoom * SCALE);
     if (playing) { stopPlaying(); return; }
+    var tapPad = coarsePointer ? 10 : 0;
+    if (Math.hypot(wx - BALL.x, wy - BALL.y) <= 14 + tapPad) {
+      kickBall(BALL.x - player.x, BALL.y - player.y);
+      return;
+    }
+    for (var ai = 0; ai < ANIMALS.length; ai++) {
+      var an = ANIMALS[ai];
+      if (wx >= an.x - 14 - tapPad && wx <= an.x + 14 + tapPad && wy >= an.y - 16 - tapPad && wy <= an.y + 10 + tapPad) { openAnimalDialog(an); return; }
+    }
     for (var i = 0; i < PLAY_ITEMS.length; i++) {
       var it = PLAY_ITEMS[i];
       var a = playAnchor(it);
-      if (wx >= a.x - 20 && wx <= a.x + 20 && wy >= a.y - 20 && wy <= a.y + 20) { mountPlay(it); return; }
+      if (wx >= a.x - 20 - tapPad && wx <= a.x + 20 + tapPad && wy >= a.y - 20 - tapPad && wy <= a.y + 20 + tapPad) { mountPlay(it); return; }
     }
     var mc = mailboxCenter();
-    if (wx >= mc.x - 11 && wx <= mc.x + 13 && wy >= mc.y - 12 && wy <= mc.y + 12) { toggleMailbox(); return; }
+    if (wx >= mc.x - 11 - tapPad && wx <= mc.x + 13 + tapPad && wy >= mc.y - 12 - tapPad && wy <= mc.y + 12 + tapPad) { toggleMailbox(); return; }
     for (var i = 0; i < BLDGS.length; i++) {
       var b = BLDGS[i], cx = b.x * TILE + 8, cy = b.y * TILE + 8, H = bldgH(b);
       if (wx >= cx - 52 && wx <= cx + 44 && wy >= cy + 8 - H - 10 && wy <= cy + 12) {
@@ -974,12 +1324,12 @@
       var p = PLACES[k];
       if (p.kind !== "file") continue;
       var fx = p.x * TILE + 8, fy = p.y * TILE + 8;
-      if (wx >= fx - 20 && wx <= fx + 20 && wy >= fy - 20 && wy <= fy + 16) { enterPlace(p); return; }
+      if (wx >= fx - 20 - tapPad && wx <= fx + 20 + tapPad && wy >= fy - 20 - tapPad && wy <= fy + 16 + tapPad) { enterPlace(p); return; }
     }
     var ct = chestTile();
     if (ct && !chestOpened) {
       var ccx = ct.x * TILE + 8, ccy = ct.y * TILE + 8;
-      if (wx >= ccx - 20 && wx <= ccx + 20 && wy >= ccy - 20 && wy <= ccy + 16) { enterChest(); return; }
+      if (wx >= ccx - 20 - tapPad && wx <= ccx + 20 + tapPad && wy >= ccy - 20 - tapPad && wy <= ccy + 16 + tapPad) { enterChest(); return; }
     }
   }
 
@@ -1168,11 +1518,87 @@
     ctx.fillStyle = "#8a5a3a";
     ctx.fillRect(px, py - 3, 12, 2);
   }
-  function drawCrate(px, py) {
-    ctx.fillStyle = "#8a5a3a"; ctx.fillRect(px, py, 8, 8);
-    ctx.fillStyle = "#6b4a2f";
-    ctx.fillRect(px, py, 8, 1); ctx.fillRect(px, py + 7, 8, 1);
-    ctx.fillRect(px, py, 1, 8); ctx.fillRect(px + 7, py, 1, 8);
+  function drawGoal() {
+    var x = GOAL.x, y0 = GOAL.y0, y1 = GOAL.y1, d = GOAL.depth;
+    // Net: faint box behind the mouth.
+    ctx.fillStyle = "rgba(255,255,255,0.20)";
+    ctx.fillRect(x, y0, d, y1 - y0);
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 0.6;
+    for (var ny = y0 + 4; ny < y1; ny += 4) { ctx.beginPath(); ctx.moveTo(x, ny); ctx.lineTo(x + d, ny); ctx.stroke(); }
+    for (var nx2 = x + 3; nx2 < x + d; nx2 += 3) { ctx.beginPath(); ctx.moveTo(nx2, y0); ctx.lineTo(nx2, y1); ctx.stroke(); }
+    // Frame and posts.
+    ctx.strokeStyle = "#f4f6f8"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + d, y0); ctx.lineTo(x + d, y1); ctx.lineTo(x, y1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(x, y0, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y1, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#3a3f4a"; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.arc(x, y0, 2.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y1, 2.2, 0, Math.PI * 2); ctx.stroke();
+  }
+  function drawGoalBanner(now) {
+    // Confetti in world space, updated by age from the goal mouth.
+    if (confetti.length) {
+      var k = zoom * SCALE;
+      confetti = confetti.filter(function (c) { return c.age < c.life; });
+      confetti.forEach(function (c) {
+        var sx = (c.x - camX) * k, sy = (c.y - camY) * k;
+        ctx.globalAlpha = Math.max(0, 1 - c.age / c.life);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(sx, sy, c.size * k / 2, c.size * k / 2);
+      });
+      ctx.globalAlpha = 1;
+    }
+    if (now > goalBannerUntil) return;
+    ctx.font = "bold 30px system-ui, sans-serif";
+    var tw = ctx.measureText("Goal!").width;
+    var pw = tw + 44, ph = 48, px = VW / 2 - pw / 2, py = Math.max(76, VH * 0.16);
+    ctx.fillStyle = "rgba(22,32,47,0.94)";
+    rr(px, py, pw, ph, 16); ctx.fill();
+    ctx.strokeStyle = "#f6d743"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = "#f6d743"; ctx.textAlign = "center";
+    ctx.fillText("Goal!", VW / 2, py + 34);
+    ctx.textAlign = "left";
+  }
+  function drawBall() {
+    var cx = BALL.x, cy = BALL.y, r = BALL.r;
+    if (BALL.inWater) {
+      if (!reducedMotion) cy += Math.sin(performance.now() / 400) * 0.8;
+      var age = (performance.now() - BALL.splashAt) / 1000;
+      ctx.lineWidth = 1;
+      for (var ri = 0; ri < 2; ri++) {
+        var rr = r + 2 + ri * 3 + (age < 0.9 && !reducedMotion ? age * 12 : 0);
+        var alpha = age < 0.9 ? 0.55 * (1 - age / 0.9) : 0.30;
+        ctx.strokeStyle = "rgba(255,255,255," + alpha.toFixed(3) + ")";
+        ctx.beginPath(); ctx.ellipse(cx, BALL.y + r - 0.5, rr, rr * 0.38, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.beginPath(); ctx.ellipse(cx, cy + r - 0.5, r, 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = "#22262e";
+    // Centre pentagon patch, rotating as the ball rolls.
+    ctx.beginPath();
+    for (var i = 0; i < 5; i++) {
+      var a = BALL.angle + i * Math.PI * 2 / 5 - Math.PI / 2;
+      var px = cx + Math.cos(a) * 2.2, py = cy + Math.sin(a) * 2.2;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    // Outer patches at the rim, same rotation.
+    for (var j = 0; j < 5; j++) {
+      var b = BALL.angle + j * Math.PI * 2 / 5 + Math.PI / 5;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(b) * (r + 0.5), cy + Math.sin(b) * (r + 0.5), 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#3a3f4a"; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
   }
   function drawSeesaw(px, py, angle) {
     ctx.fillStyle = "#3a3f4a";
@@ -1235,6 +1661,90 @@
     ctx.fillStyle = "#f6d743";
     ctx.fillRect(ox + 9, oy + 2, 3, 2); ctx.fillRect(ox + 11, oy + 4, 3, 2); ctx.fillRect(ox + 13, oy + 6, 3, 2); ctx.fillRect(ox + 15, oy + 8, 3, 2);
   }
+  function drawSpringRider(cx, cy, active) {
+    var rock = active && !reducedMotion ? Math.sin(playSeconds() * 5.2) * 2 : 0;
+    ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.fillRect(cx - 8, cy + 8, 16, 2);
+    ctx.fillStyle = "#3a3f4a"; ctx.fillRect(cx - 6, cy + 7, 12, 2);
+    ctx.strokeStyle = "#3a3f4a"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 4, cy + 7); ctx.lineTo(cx + 4, cy + 4); ctx.lineTo(cx - 4, cy + 1); ctx.lineTo(cx + 3 + rock, cy - 2);
+    ctx.stroke();
+    // Little horse: body, neck/head, mane, tail, saddle, handle.
+    ctx.fillStyle = "#2e6fb0";
+    ctx.fillRect(cx - 8 + rock, cy - 7, 15, 6);
+    ctx.fillRect(cx + 5 + rock, cy - 12, 5, 7);
+    ctx.fillRect(cx + 8 + rock, cy - 10, 4, 3);
+    ctx.fillStyle = "#f6d743"; ctx.fillRect(cx + 3 + rock, cy - 13, 3, 7);
+    ctx.fillStyle = "#c0392b"; ctx.fillRect(cx - 3 + rock, cy - 9, 7, 3);
+    ctx.fillStyle = "#3a3f4a";
+    ctx.fillRect(cx - 10 + rock, cy - 8, 3, 5);
+    ctx.fillRect(cx + 7 + rock, cy - 8, 5, 1);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(cx + 8 + rock, cy - 11, 1, 1);
+  }
+  function drawMonkeyBars(cx, cy, active) {
+    // Tall frame: rungs at cy-19..cy-14, so the robot can hang below
+    // them with hands overhead and feet clear of the ground (cy+12).
+    ctx.fillStyle = "rgba(0,0,0,0.16)"; ctx.fillRect(cx - 18, cy + 12, 36, 2);
+    ctx.fillStyle = "#3a3f4a";
+    ctx.fillRect(cx - 18, cy - 19, 2, 31); ctx.fillRect(cx + 16, cy - 19, 2, 31);
+    ctx.fillRect(cx - 18, cy - 21, 36, 2);
+    ctx.fillStyle = "#9aa0ab";
+    for (var i = 0; i < 6; i++) ctx.fillRect(cx - 15 + i * 6, cy - 19, 2, 5);
+    ctx.fillStyle = "#c0392b";
+    ctx.fillRect(cx - 18, cy - 22, 4, 2); ctx.fillRect(cx + 14, cy - 22, 4, 2);
+  }
+  function drawBasketball(cx, cy, active) {
+    ctx.fillStyle = "rgba(0,0,0,0.16)"; ctx.fillRect(cx - 4, cy + 13, 18, 2);
+    ctx.fillStyle = "#3a3f4a"; ctx.fillRect(cx + 9, cy - 8, 2, 21);
+    ctx.fillStyle = "#f2ead8"; ctx.fillRect(cx + 1, cy - 14, 12, 9);
+    ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 1; ctx.strokeRect(cx + 4.5, cy - 11.5, 6, 5);
+    ctx.strokeStyle = "#e07b2a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx + 2, cy - 5, 5, 1.8, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 2, cy - 4); ctx.lineTo(cx, cy + 1); ctx.lineTo(cx + 2, cy - 4);
+    ctx.moveTo(cx + 6, cy - 4); ctx.lineTo(cx + 4, cy + 1); ctx.lineTo(cx + 2, cy - 4);
+    ctx.stroke();
+    // Ball rests by the robot, then arcs through the hoop on a loop.
+    var bx = cx - 11, by = cy + 10;
+    if (active) {
+      if (reducedMotion) { bx = cx + 2; by = cy - 6; }
+      else {
+        var bt = (playSeconds() % 1.8) / 1.8;
+        if (bt < 0.55) {
+          var u = bt / 0.55;
+          bx = cx - 11 + 13 * u;
+          by = cy + 6 - Math.sin(u * Math.PI) * 13 + u * u * 2;
+        } else if (bt < 0.75) { bx = cx + 2; by = cy - 4 + (bt - 0.55) / 0.2 * 12; }
+        else { bx = cx - 4 + (bt - 0.75) / 0.25 * -7; by = cy + 10 - Math.abs(Math.sin((bt - 0.75) / 0.25 * Math.PI)) * 3; }
+      }
+    }
+    ctx.fillStyle = "#e07b2a"; ctx.beginPath(); ctx.arc(bx, by, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#7a3d12"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(bx - 3.5, by); ctx.lineTo(bx + 3.5, by); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx, by - 3.5); ctx.lineTo(bx, by + 3.5); ctx.stroke();
+  }
+  function drawHopscotch(cx, cy) {
+    var cells = [[0, 10], [-6, 3], [6, 3], [0, -4], [-6, -11], [6, -11]];
+    ctx.fillStyle = "rgba(255,255,255,0.30)";
+    cells.forEach(function (c) { ctx.fillRect(cx + c[0] - 5, cy + c[1] - 3, 10, 7); });
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+    cells.forEach(function (c) { ctx.strokeRect(cx + c[0] - 5, cy + c[1] - 3, 10, 7); });
+    ctx.fillStyle = "#3454e0"; ctx.font = "bold 6px system-ui, sans-serif"; ctx.textAlign = "center";
+    cells.forEach(function (c, i) { ctx.fillText(String(i + 1), cx + c[0], cy + c[1] + 2); });
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.arc(cx + 11, cy + 12, 2, 0, Math.PI * 2); ctx.fill();
+  }
+  function drawTrampoline(cx, cy, active) {
+    var dip = active && !reducedMotion ? Math.max(0, Math.cos(playSeconds() * 3.4)) * 2 : 0;
+    ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(cx, cy + 9, 17, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3a3f4a";
+    ctx.fillRect(cx - 13, cy + 4, 2, 6); ctx.fillRect(cx + 11, cy + 4, 2, 6);
+    ctx.fillStyle = "#2e6fb0"; ctx.beginPath(); ctx.ellipse(cx, cy + 3, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#17213a"; ctx.beginPath(); ctx.ellipse(cx, cy + 3 + dip * 0.4, 13, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#f6d743"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(cx, cy + 3, 15, 5, 0, 0, Math.PI * 2); ctx.stroke();
+  }
   function drawFlowerBed(px, py, w) {
     ctx.fillStyle = "#7a5c38"; ctx.fillRect(px, py, w, 6);
     ctx.fillStyle = "#e86a92";
@@ -1248,23 +1758,31 @@
       var w = (p.x1 - p.x0 + 1) * TILE, h = (p.y1 - p.y0 + 1) * TILE;
       if (p.ground) { ctx.fillStyle = p.ground; ctx.fillRect(ox, oy, w, h); }
       if (p.kind === "play") {
-        // Fenced playground: rails and posts around the sand, then swings,
-        // slide, seesaw, and a roundabout.
+        // Fenced playground: rails and posts around the sand. Each
+        // playground has its own three games (see PLAY_ITEMS).
         ctx.strokeStyle = "#8a5a3a"; ctx.lineWidth = 1;
         ctx.strokeRect(ox + 1, oy + 1, w - 2, h - 2);
         ctx.fillStyle = "#8a5a3a";
         for (var fx = 0; fx <= w; fx += 16) { ctx.fillRect(ox + fx, oy, 2, 4); ctx.fillRect(ox + fx, oy + h - 4, 2, 4); }
         for (var fy = 0; fy <= h; fy += 16) { ctx.fillRect(ox, oy + fy, 4, 2); ctx.fillRect(ox + w - 4, oy + fy, 4, 2); }
-        var swSeat = -1, swAng = 0, ssAng = 0, rbAng = 0;
-        if (playing && playing.item.plot === p) {
-          if (playing.item.type === "swing") { swSeat = playing.item.seat; swAng = swingAngle(); }
-          else if (playing.item.type === "seesaw") ssAng = seesawAngle();
-          else if (playing.item.type === "roundabout") rbAng = playSeconds() * 2.5;
-        }
-        drawSwingSet(ox + 8, oy + 10, swSeat, swAng);
-        drawSlide(ox + 44, oy + 12);
-        drawSeesaw(ox + 76, oy + 26, ssAng);
-        drawRoundabout(ox + 88, oy + 44, rbAng);
+        // Draw this playground's three games from PLAY_ITEMS, so each
+        // plot shows exactly the games assigned to it above.
+        PLAY_ITEMS.forEach(function (it) {
+          if (it.plot !== p) return;
+          var active = playing && playing.item === it;
+          if (it.type === "swing") {
+            if (it.seat !== 0) return; // one set, two seats
+            var swSeat = active ? it.seat : (playing && playing.item.type === "swing" && playing.item.plot === p ? playing.item.seat : -1);
+            drawSwingSet(ox + 8, oy + 10, swSeat, swSeat >= 0 ? swingAngle() : 0);
+          } else if (it.type === "slide") drawSlide(it.ox, it.oy);
+          else if (it.type === "seesaw") drawSeesaw(it.pivotX - 5, it.pivotY, active ? seesawAngle() : 0);
+          else if (it.type === "roundabout") drawRoundabout(it.cx, it.cy, active && !reducedMotion ? playSeconds() * 2.5 : 0);
+          else if (it.type === "springrider") drawSpringRider(it.cx, it.cy, active);
+          else if (it.type === "monkeybars") drawMonkeyBars(it.cx, it.cy, active);
+          else if (it.type === "basketball") drawBasketball(it.cx, it.cy, active);
+          else if (it.type === "hopscotch") drawHopscotch(it.cx, it.cy);
+          else if (it.type === "trampoline") drawTrampoline(it.cx, it.cy, active);
+        });
       } else if (p.kind === "work") {
         drawBench(ox + 36, oy + 20);
       } else if (p.kind === "garden") {
@@ -1414,8 +1932,12 @@
         ctx.fillStyle = "#f2ead8"; ctx.fillRect(ax + 4, wallTop + 2, 4, 6);
       }
       win(cx - 30, wallTop + 12, 12, 12); win(cx + 18, wallTop + 12, 12, 12);
-      ctx.fillStyle = "#3454e0"; ctx.fillRect(cx + 24, base - 8, 6, 8);
-      ctx.fillStyle = "#f6d743"; ctx.fillRect(cx + 24, base - 8, 6, 1);
+      ctx.fillStyle = "#2e6fb0"; ctx.fillRect(cx + 23, base - 10, 8, 10);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1;
+      ctx.strokeRect(cx + 23.5, base - 10.5, 7, 9);
+      ctx.fillStyle = "#f6d743"; ctx.fillRect(cx + 23, base - 10, 8, 2);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(cx + 25, base - 6, 4, 3);
+      ctx.fillStyle = "#2e6fb0"; ctx.fillRect(cx + 26, base - 6, 2, 1);
       if (mailboxOpen) {
         // Door open, letter sticking out.
         ctx.fillStyle = "#f2ead8"; ctx.fillRect(cx + 25, base - 14, 4, 6);
@@ -1508,15 +2030,92 @@
   // body, pale face screen, blue eyes, burnt-orange antenna bulb and
   // hand. It blinks on the same 9-second rhythm as the page robot, and
   // its antenna turns gold once the quest is complete.
+  // Original pixel-style animals, each with a distinct silhouette.
+  // Drawn facing right and mirrored by a.dir; bob/hop/flap freeze
+  // under prefers-reduced-motion.
+  function drawAnimal(a) {
+    var t = reducedMotion ? 0 : a.phase;
+    var hop = 0;
+    if (!reducedMotion && a.moving) {
+      if (a.kind === "rabbit") hop = Math.abs(Math.sin(t * 7)) * 3;
+      else if (a.kind === "bird") hop = Math.abs(Math.sin(t * 9)) * 2 + 1;
+      else if (a.kind === "duck") hop = Math.sin(t * 3) * 0.8;
+      else hop = Math.abs(Math.sin(t * 8)) * 0.8;
+    }
+    var wag = reducedMotion ? 0 : Math.sin(t * 9) * 1.6;
+    ctx.fillStyle = "rgba(0,0,0,0.20)";
+    ctx.beginPath(); ctx.ellipse(a.x, a.y + 7, 8, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.translate(Math.round(a.x), Math.round(a.y - hop));
+    ctx.scale(a.dir, 1);
+    function R(c, x, y, w, h) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+    if (a.kind === "cat") {
+      R("#3a2a18", -6, 3, 2, 4); R("#3a2a18", 3, 3, 2, 4);
+      R(a.color, -7, -3, 13, 7); R(a.color, 4, -8, 7, 7);
+      R(a.color, 4, -11, 2, 3); R(a.color, 9, -11, 2, 3);
+      R("#f2c49b", 5, -10, 1, 1); R("#f2c49b", 10, -10, 1, 1);
+      R("#b45a18", -4, -3, 1, 5); R("#b45a18", -1, -3, 1, 5); R("#b45a18", 2, -3, 1, 5);
+      ctx.strokeStyle = a.color; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-7, -1); ctx.quadraticCurveTo(-12, -3, -11, -9 + wag * 0.4); ctx.stroke();
+      R("#17213a", 9, -6, 1.4, 1.8); R("#e86a92", 11, -4, 1.4, 1);
+    } else if (a.kind === "dog") {
+      R("#6e4526", -6, 3, 2.4, 4); R("#6e4526", 3, 3, 2.4, 4);
+      R(a.color, -8, -4, 14, 8); R("#f2ead8", -2, -1, 7, 5);
+      R(a.color, 4, -9, 8, 8); R("#f2ead8", 9, -5, 5, 4);
+      R("#6e4526", 4, -10, 4, 7); // floppy ear
+      ctx.strokeStyle = a.color; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-12, -7 + wag); ctx.stroke();
+      R("#17213a", 8, -7, 1.5, 1.8); R("#17213a", 13, -5, 1.8, 1.8);
+      R("#c0392b", 4, -2, 3, 2); // collar
+    } else if (a.kind === "duck") {
+      R("#8a8d94", -8, -3, 14, 7); R("#f2ead8", -4, -1, 8, 4);
+      R("#6e4526", -6, -4, 7, 3); // wing
+      R(a.color, 4, -9, 7, 8); R("#f6d743", 10, -6, 5, 2.4);
+      R("#ffffff", 4, -2, 3, 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(-2, 6, 10, 2.2, 0, 0, Math.PI * 2); ctx.stroke();
+      R("#17213a", 8, -7, 1.4, 1.6);
+    } else if (a.kind === "bird") {
+      var flap = reducedMotion || !a.moving ? 0 : Math.sin(t * 16) * 3;
+      R("#2b4a8f", -11, -4, 6, 2.4); // tail
+      R(a.color, -7, -6, 13, 8); R("#f2ead8", -1, -2, 7, 4);
+      R(a.color, 3, -11, 7, 7);
+      ctx.fillStyle = "#5b83e8";
+      ctx.beginPath(); ctx.moveTo(-5, -5); ctx.lineTo(2, -8 - flap); ctx.lineTo(3, -1); ctx.closePath(); ctx.fill();
+      R("#e07b2a", 10, -8, 4, 2);
+      R("#17213a", 7, -9, 1.4, 1.6);
+      R("#e07b2a", -2, 2, 1.2, 4); R("#e07b2a", 2, 2, 1.2, 4);
+    } else if (a.kind === "rabbit") {
+      R(a.color, -5, -14, 2.6, 9); R(a.color, -1, -15, 2.6, 10);
+      R("#e8a0c0", -4.3, -13, 1.2, 6); R("#e8a0c0", -0.3, -14, 1.2, 7);
+      R(a.color, -8, -4, 14, 8); R(a.color, 3, -8, 8, 8);
+      R("#ffffff", -10, -3, 4, 4); // cottontail
+      R("#d7dbe2", -2, -1, 7, 5);
+      R("#8d939e", -6, 3, 6, 3); R("#8d939e", 3, 3, 5, 3);
+      R("#17213a", 8, -6, 1.5, 1.8); R("#e86a92", 11, -4, 1.4, 1.2);
+    } else { // fox
+      R("#6e3418", -6, 3, 2.2, 4); R("#6e3418", 3, 3, 2.2, 4);
+      R(a.color, -8, -4, 14, 8); R("#f2ead8", 0, -1, 6, 5);
+      R(a.color, 4, -10, 8, 8); R("#f2ead8", 9, -5, 5, 4);
+      R(a.color, 4, -14, 2.6, 5); R(a.color, 9, -14, 2.6, 5);
+      R("#3a2a18", 4.6, -13, 1.2, 3); R("#3a2a18", 9.6, -13, 1.2, 3);
+      ctx.strokeStyle = a.color; ctx.lineWidth = 4.4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-8, -2); ctx.quadraticCurveTo(-13, -1, -14, -6 + wag * 0.3); ctx.stroke();
+      ctx.strokeStyle = "#f2ead8"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-13.4, -4.6 + wag * 0.3); ctx.lineTo(-14, -6 + wag * 0.3); ctx.stroke();
+      R("#17213a", 8, -8, 1.5, 1.8); R("#17213a", 13, -5, 1.8, 1.8);
+    }
+    ctx.restore();
+  }
   function drawPlayer() {
     var ox = player.x - 7, top = player.y - 10;
     var swim = onWater();
-    var frame = player.moving ? Math.floor(player.dist / 9) % 2 : 0;
+    var frame = (!reducedMotion && player.moving) ? Math.floor(player.dist / 9) % 2 : 0;
     var bob = !swim && player.moving ? frame : 0;
     var liftL = !swim && player.moving ? (frame === 0 ? 0 : 1) : 0;
     var liftR = !swim && player.moving ? (frame === 0 ? 1 : 0) : 0;
     var ty = top - bob;
-    if (swim) ty += Math.round(Math.sin(performance.now() / 300));
+    if (swim && !reducedMotion) ty += Math.round(Math.sin(performance.now() / 300));
     var gold = allFound();
     var now = performance.now() % 9000;
     var eyeH = (now > 8460 && now < 8820) ? 1 : 2;
@@ -1524,6 +2123,8 @@
     ctx.fillRect(player.x - 7, player.y + 8, 14, 2);
     var side = player.facing === "left" || player.facing === "right";
     var right = player.facing === "right";
+    var hanging = !!(playing && playing.item && playing.item.type === "monkeybars");
+    var hangPhase = reducedMotion ? 0 : playSeconds() * 6.2;
     // Antenna: navy stem, burnt-orange bulb (gold once the quest is done).
     // In profile the antenna leans toward the facing side.
     var antX = side ? (right ? ox + 8 : ox + 5) : ox + 6;
@@ -1531,7 +2132,7 @@
     // At night the antenna bulb glows yellow and pulses, like the robot
     // on the portfolio site does on dark backgrounds.
     if (night) {
-      var pulse = 0.5 + 0.5 * Math.sin((performance.now() % 2200) / 2200 * Math.PI * 2);
+      var pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin((performance.now() % 2200) / 2200 * Math.PI * 2);
       var hg = ctx.createRadialGradient(antX + 1, ty - 1, 1, antX + 1, ty - 1, 14);
       hg.addColorStop(0, "rgba(255, 242, 117, " + (0.35 + 0.25 * pulse) + ")");
       hg.addColorStop(1, "rgba(255, 242, 117, 0)");
@@ -1573,9 +2174,24 @@
       ctx.fillStyle = "#3454e0"; ctx.fillRect(ox + 3, ty + 10, 8, 3);
       ctx.fillStyle = night ? "#fff275" : gold ? "#f6d743" : "#f5f1e7"; ctx.fillRect(ox + 6, ty + 11, 2, 1);
     }
-    // Arms: in profile the far arm is shaded dark and the near arm swings
-    // with the walk, burnt-orange hand on the visible arm.
-    if (side) {
+    // Arms: on the monkey bars both arms reach overhead and grip the
+    // rungs, alternating hand-over-hand along the bar. Otherwise, in
+    // profile the far arm is shaded dark and the near arm swings with
+    // the walk, burnt-orange hand on the visible arm.
+    if (hanging) {
+      var hDir = right ? 1 : -1;
+      var gripY = playing.item.cy - 18;
+      var reach = Math.sin(hangPhase) * 4;
+      var nearHandX = player.x + hDir * (3 + reach);
+      var farHandX = player.x + hDir * (3 - reach);
+      ctx.lineCap = "round"; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#2b3648";
+      ctx.beginPath(); ctx.moveTo(player.x - hDir * 2, ty + 10); ctx.lineTo(farHandX, gripY); ctx.stroke();
+      ctx.strokeStyle = "#17213a";
+      ctx.beginPath(); ctx.moveTo(player.x + hDir * 3, ty + 10); ctx.lineTo(nearHandX, gripY); ctx.stroke();
+      ctx.fillStyle = "#8a3418"; ctx.fillRect(farHandX - 1, gripY - 1, 3, 3);
+      ctx.fillStyle = "#b0451f"; ctx.fillRect(nearHandX - 1, gripY - 1, 3, 3);
+    } else if (side) {
       var farX = right ? ox : ox + 12;
       var nearX = right ? ox + 12 : ox;
       var nearLift = right ? liftR : liftL;
@@ -1591,8 +2207,9 @@
     // Legs and feet, stepping with the walk cycle. In profile the far leg
     // is shaded dark and the near leg steps.
     if (side) {
-      var farLegX = right ? ox + 3 : ox + 8;
-      var nearLegX = right ? ox + 8 : ox + 3;
+      var legSwing = hanging && !reducedMotion ? Math.round(Math.sin(hangPhase) * 2) : 0;
+      var farLegX = (right ? ox + 3 : ox + 8) + legSwing;
+      var nearLegX = (right ? ox + 8 : ox + 3) + legSwing;
       var farLift = right ? liftL : liftR;
       var nearLegLift = right ? liftR : liftL;
       ctx.fillStyle = "#2b3648";
@@ -1619,14 +2236,14 @@
       ctx.fillRect(ox - 1, wy, 16, 12);
       // Breaststroke pull: both arms reach out together and draw back
       // in, instead of flapping up and down in opposite phases.
-      var ext = Math.round(Math.sin(performance.now() / 280) + 1);
+      var ext = reducedMotion ? 1 : Math.round(Math.sin(performance.now() / 280) + 1);
       ctx.fillStyle = "#17213a";
       ctx.fillRect(ox - 2 - ext, wy + 2, 3 + ext, 2);
       ctx.fillRect(ox + 12, wy + 2, 3 + ext, 2);
       ctx.fillStyle = "#b0451f";
       ctx.fillRect(ox - 2 - ext, wy + 2, 1, 2);
       ctx.fillRect(ox + 14 + ext, wy + 2, 1, 2);
-      var ph = (performance.now() % 1200) / 1200;
+      var ph = reducedMotion ? 0.3 : (performance.now() % 1200) / 1200;
       for (var r = 0; r < 2; r++) {
         var p = (ph + r * 0.5) % 1;
         ctx.strokeStyle = "rgba(255, 255, 255, " + (0.65 * (1 - p)).toFixed(2) + ")";
@@ -1639,40 +2256,47 @@
   // Overview first; the full description only after "See details".
   function drawDialog() {
     if (!dialog) return;
-    var W = canvas.width, H = canvas.height;
+    var W = VW, H = VH;
     var b = dialog.b;
     ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = "rgba(10,16,32,0.35)";
     ctx.fillRect(0, 0, W, H);
-    var boxW = Math.min(W - 32, 640), boxX = (W - boxW) / 2;
-    var textW = boxW - 56;
+    var pad = W < 520 ? 20 : 28;
+    var boxW = Math.min(W - 24, 640), boxX = (W - boxW) / 2;
+    var textW = boxW - pad * 2;
     var stacked = boxW < 520;
     var btnDefs = [];
     if (dialog.mode === "overview") {
-      btnDefs = [{ label: "See details", action: "details" }, { label: "Close", action: "close" }];
+      btnDefs = [{ label: "See details", action: "details" }];
+      if (b.demo) btnDefs.push({ label: "Live Demo", action: "demo" });
+      btnDefs.push({ label: "Close", action: "close" });
     } else if (dialog.mode === "details") {
       btnDefs = [{ label: "Back", action: "back" }];
+      if (b.demo) btnDefs.push({ label: "Live Demo", action: "demo" });
       if (b.link) btnDefs.push({ label: b.linkLabel || "Open link", action: "link" });
       btnDefs.push({ label: "Close", action: "close" });
-    } else if (dialog.mode === "letter") {
+    } else if (dialog.mode === "letter" || dialog.mode === "animal") {
       btnDefs = [{ label: "Close", action: "close" }];
     } else {
-      btnDefs = [{ label: "View resume", action: "resume" }, { label: "Email Sumit", action: "email" }, { label: "Close", action: "close" }];
+      btnDefs = [{ label: "View resume", action: "resume" }, { label: "Contact", action: "email" },
+        { label: dialog.shareLabel || "Copy share link", action: "share" }, { label: "Close", action: "close" }];
     }
     ctx.font = "bold 16px system-ui, sans-serif";
     var widths = btnDefs.map(function (bd) { return ctx.measureText(bd.label).width + 36; });
     var totalBtnW = widths.reduce(function (a, c) { return a + c; }, 0) + (btnDefs.length - 1) * 10;
-    var fitsRow = !stacked && totalBtnW <= boxW - 56;
-    var buttonsH = fitsRow ? 38 : btnDefs.length * 48 - 10;
+    var fitsRow = !stacked && totalBtnW <= boxW - pad * 2;
+    var buttonsH = fitsRow ? 44 : btnDefs.length * 52 - 8;
     if (!dialog.pages || dialog.wrapWidth !== textW || dialog.modeCache !== dialog.mode) {
       var titleLines = wrapLines(b.title, "bold 22px system-ui, sans-serif", textW, 3);
       var contentText = dialog.mode === "overview" ? (b.overview || b.body) : b.body;
       var contentLines = wrapLines(contentText, "18px system-ui, sans-serif", textW, 0);
       var titleH = titleLines.length * 30;
       var trophyH = b.trophy ? 48 : 0;
-      var maxBoxH = H - 48;
-      var perPage = Math.max(1, Math.floor((maxBoxH - (118 + trophyH + titleH + buttonsH)) / 30));
+      var maxBoxH = H - 24;
+      var lineH = W < 520 || H < 500 ? 27 : 30;
+      dialog.lineH = lineH;
+      var perPage = Math.max(1, Math.floor((maxBoxH - (118 + trophyH + titleH + buttonsH)) / lineH));
       var pages = [];
       for (var i = 0; i < contentLines.length; i += perPage) pages.push(contentLines.slice(i, i + perPage));
       if (pages.length === 0) pages = [[]];
@@ -1681,8 +2305,9 @@
     var pageLines = dialog.pages[dialog.page] || [];
     var titleH2 = dialog.titleLines.length * 30;
     var trophyH2 = b.trophy ? 48 : 0;
-    var boxH = 118 + trophyH2 + titleH2 + pageLines.length * 30 + buttonsH;
-    var boxY = Math.max(16, (H - boxH) / 2);
+    var lineH2 = dialog.lineH || 30;
+    var boxH = 118 + trophyH2 + titleH2 + pageLines.length * lineH2 + buttonsH;
+    var boxY = Math.max(12, Math.min((H - boxH) / 2, H - boxH - 12));
     dialog.box = [boxX, boxY, boxX + boxW, boxY + boxH];
     ctx.fillStyle = "#fdfdf5";
     rr(boxX, boxY, boxW, boxH, 2); ctx.fill();
@@ -1703,15 +2328,15 @@
       ty += 48;
     }
     ctx.font = "bold 22px system-ui, sans-serif";
-    dialog.titleLines.forEach(function (line, i) { ctx.fillText(line, boxX + 28, ty + 22 + i * 30); });
+    dialog.titleLines.forEach(function (line, i) { ctx.fillText(line, boxX + pad, ty + 22 + i * 30); });
     ty += titleH2 + 10;
     ctx.fillStyle = "rgba(23,33,58,0.25)";
-    ctx.fillRect(boxX + 28, ty, boxW - 56, 2);
+    ctx.fillRect(boxX + pad, ty, boxW - pad * 2, 2);
     ty += 2 + 14;
     ctx.font = "18px system-ui, sans-serif";
     ctx.fillStyle = "#17213a";
-    pageLines.forEach(function (line, i) { ctx.fillText(line, boxX + 28, ty + 21 + i * 30); });
-    ty += pageLines.length * 30 + 16;
+    pageLines.forEach(function (line, i) { ctx.fillText(line, boxX + pad, ty + 21 + i * lineH2); });
+    ty += pageLines.length * lineH2 + 16;
     ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#5a5a5a";
     var hint = "";
     if (dialog.mode === "overview") hint = "Tap See details for more · Esc to close";
@@ -1719,35 +2344,36 @@
       hint = dialog.pages.length > 1
         ? "Page " + (dialog.page + 1) + "/" + dialog.pages.length + " — Space for more · B back · Esc close"
         : "Space to close · B back · Esc close";
-      if (b.link) hint += " · L link";
+      if (b.demo || b.link) hint += " · L link";
     } else hint = "Tap or Space to close";
-    ctx.fillText(hint, boxX + 28, ty + 14);
+    if (W < 520) hint = dialog.pages.length > 1 && dialog.mode === "details" ? "Tap box for more" : "Tap a button below";
+    ctx.fillText(hint, boxX + pad, ty + 14);
     ty += 14 + 14;
     dialog.btnRects = {};
     ctx.font = "bold 16px system-ui, sans-serif";
     if (fitsRow) {
-      var bx = boxX + boxW - 28 - totalBtnW;
+      var bx = boxX + boxW - pad - totalBtnW;
       btnDefs.forEach(function (bd, i) {
-        var r = [bx, ty, bx + widths[i], ty + 38];
+        var r = [bx, ty, bx + widths[i], ty + 44];
         dialog.btnRects[bd.action] = r;
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "resume" || bd.action === "email") ? "#c9a227" : "#17213a";
-        rr(r[0], r[1], widths[i], 38, 2); ctx.fill();
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "resume" || bd.action === "email") ? "#17213a" : "#ffffff";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#c9a227" : "#17213a";
+        rr(r[0], r[1], widths[i], 44, 2); ctx.fill();
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#17213a" : "#ffffff";
         ctx.textAlign = "left";
-        ctx.fillText(bd.label, r[0] + 18, r[1] + 24);
+        ctx.fillText(bd.label, r[0] + 18, r[1] + 27);
         bx += widths[i] + 10;
       });
     } else {
       var by = ty;
       btnDefs.forEach(function (bd) {
-        var r = [boxX + 28, by, boxX + boxW - 28, by + 38];
+        var r = [boxX + pad, by, boxX + boxW - pad, by + 44];
         dialog.btnRects[bd.action] = r;
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "resume" || bd.action === "email") ? "#c9a227" : "#17213a";
-        rr(r[0], r[1], boxW - 56, 38, 2); ctx.fill();
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "resume" || bd.action === "email") ? "#17213a" : "#ffffff";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#c9a227" : "#17213a";
+        rr(r[0], r[1], boxW - pad * 2, 44, 2); ctx.fill();
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#17213a" : "#ffffff";
         ctx.textAlign = "left";
-        ctx.fillText(bd.label, r[0] + 18, r[1] + 24);
-        by += 48;
+        ctx.fillText(bd.label, r[0] + 18, r[1] + 27);
+        by += 52;
       });
     }
     ctx.textAlign = "left";
@@ -1804,10 +2430,10 @@
       m.strokeStyle = "#f6d743"; m.lineWidth = 2; m.setLineDash([4, 3]);
       m.beginPath(); m.moveTo(qx, qy); m.lineTo(gx, gy); m.stroke();
       m.setLineDash([]);
-      m.beginPath(); m.arc(gx, gy, 5 + Math.sin(performance.now() / 300) * 1.5, 0, Math.PI * 2); m.stroke();
+      m.beginPath(); m.arc(gx, gy, reducedMotion ? 5 : 5 + Math.sin(performance.now() / 300) * 1.5, 0, Math.PI * 2); m.stroke();
     }
     // Camera view rectangle.
-    var vw = canvas.width / (zoom * SCALE), vh = canvas.height / (zoom * SCALE);
+    var vw = VW / (zoom * SCALE), vh = VH / (zoom * SCALE);
     m.strokeStyle = "#ffffff"; m.lineWidth = 1;
     m.strokeRect(camX / TILE * MINITILE, camY / TILE * MINITILE, vw / TILE * MINITILE, vh / TILE * MINITILE);
     // Player dot.
@@ -1816,6 +2442,40 @@
     m.beginPath(); m.arc(px, py, 3, 0, Math.PI * 2); m.fill();
     m.strokeStyle = "#ffffff"; m.lineWidth = 1; m.stroke();
     if (night) { m.fillStyle = "rgba(8, 14, 40, 0.5)"; m.fillRect(0, 0, 220, 140); }
+    // Interactive-element markers, drawn after the night dim.
+    PLOTS.forEach(function (p) {
+      if (p.kind !== "play") return;
+      var mx = (p.x0 + p.x1 + 1) / 2 * MINITILE, my = (p.y0 + 2) * MINITILE;
+      m.strokeStyle = "#17213a"; m.lineWidth = 1;
+      if (p.bid === "cityu") {
+        m.fillStyle = "#f6d743";
+        m.beginPath(); m.arc(mx, my, 3, 0, Math.PI * 2); m.fill(); m.stroke();
+      } else if (p.bid === "bs") {
+        m.fillStyle = "#2fd4c4";
+        m.beginPath(); m.moveTo(mx, my - 4); m.lineTo(mx + 4, my); m.lineTo(mx, my + 4); m.lineTo(mx - 4, my); m.closePath(); m.fill(); m.stroke();
+      } else {
+        m.fillStyle = "#ff7aa2";
+        m.fillRect(mx - 3, my - 3, 6, 6); m.strokeRect(mx - 3, my - 3, 6, 6);
+      }
+    });
+    m.fillStyle = "#ffffff";
+    m.beginPath(); m.arc(BALL.x / TILE * MINITILE, BALL.y / TILE * MINITILE, 3, 0, Math.PI * 2); m.fill();
+    m.strokeStyle = "#17213a"; m.lineWidth = 1; m.stroke();
+    var mmc = mailboxCenter();
+    m.fillStyle = "#78beff";
+    m.beginPath(); m.arc(mmc.x / TILE * MINITILE, mmc.y / TILE * MINITILE, 3, 0, Math.PI * 2); m.fill();
+    m.strokeStyle = "#ffffff"; m.lineWidth = 1; m.stroke();
+    ANIMALS.forEach(function (a) {
+      m.fillStyle = a.color;
+      m.beginPath(); m.arc(a.x / TILE * MINITILE, a.y / TILE * MINITILE, 2.4, 0, Math.PI * 2); m.fill();
+      m.strokeStyle = "#ffffff"; m.lineWidth = 1; m.stroke();
+    });
+    var mct = chestTile();
+    if (mct && !chestOpened && allFound()) {
+      m.fillStyle = "#f6d743";
+      m.beginPath(); m.arc(mct.x * MINITILE + 2.5, mct.y * MINITILE + 2.5, 4, 0, Math.PI * 2); m.fill();
+      m.strokeStyle = "#17213a"; m.stroke();
+    }
   }
 
   // Next place in quest order: the first one not visited yet. Both the
@@ -1833,6 +2493,99 @@
     return null;
   }
 
+
+  // ---- Play affordances: signs and proximity prompt ----
+  // Drawn in screen space after the night dimming, so interactive
+  // elements stay readable day and night. Pulse is static under
+  // prefers-reduced-motion.
+  var coarsePointer = false;
+  try { coarsePointer = window.matchMedia("(pointer: coarse)").matches; } catch (e) {}
+  function playSign(cx, cy, label) {
+    var k = zoom * SCALE;
+    var sx = (cx - camX) * k, sy = (cy - camY) * k;
+    if (sx < -90 || sx > VW + 90 || sy < -40 || sy > VH + 40) return;
+    ctx.font = "bold 11px system-ui, sans-serif";
+    var tw = ctx.measureText(label).width;
+    var pw = tw + 16, ph = 18;
+    ctx.fillStyle = "rgba(22,32,47,0.92)";
+    rr(sx - pw / 2, sy - ph / 2, pw, ph, 9); ctx.fill();
+    ctx.strokeStyle = "#f6d743"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+    ctx.fillText(label, sx, sy + 4);
+    ctx.textAlign = "left";
+  }
+  function nearWaterTile() {
+    var tx = Math.floor(player.x / TILE), ty = Math.floor(player.y / TILE);
+    for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+      var gx = tx + dx, gy = ty + dy;
+      if (gx >= 0 && gy >= 0 && gx < COLS && gy < ROWS && grid[gy][gx] === WATER) return true;
+    }
+    return false;
+  }
+  function drawPlayAffordances(now) {
+    var mc = mailboxCenter();
+    var ct = chestTile();
+    // Signs.
+    PLOTS.forEach(function (p) {
+      if (p.kind === "play") playSign((p.x0 + p.x1 + 1) / 2 * TILE, p.y0 * TILE - 8, p.name);
+    });
+    playSign(BALL.homeX, BALL.homeY - 20, "Soccer ball");
+    playSign(mc.x, mc.y - 20, "Mailbox");
+    playSign(36 * TILE + 8, 9 * TILE - 14, "Pond \u2014 swim");
+    playSign(6 * TILE + 8, 19 * TILE - 22, "Pond \u2014 swim");
+    if (ct && !chestOpened && allFound()) playSign(ct.x * TILE + 8, ct.y * TILE - 14, "Treasure");
+    // Heart after petting (animal names appear only in the dialog).
+    ANIMALS.forEach(function (a) {
+      if (performance.now() > a.happyUntil) return;
+      var hx = (a.x - camX) * zoom * SCALE, hy = (a.y - 34 - camY) * zoom * SCALE;
+      if (hx < -30 || hx > VW + 30 || hy < -30 || hy > VH + 30) return;
+      ctx.fillStyle = "#ff7aa2";
+      ctx.beginPath();
+      ctx.moveTo(hx, hy + 7);
+      ctx.bezierCurveTo(hx - 9, hy - 1, hx - 5, hy - 8, hx, hy - 3);
+      ctx.bezierCurveTo(hx + 5, hy - 8, hx + 9, hy - 1, hx, hy + 7);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+    // Proximity prompt: one unobtrusive pill, nearest interaction wins
+    // in the same priority order as tryEnter.
+    if (dialog || howtoOpen) return;
+    var prompt = null;
+    var tap = coarsePointer;
+    var nearAnimal = nearestAnimal(40), nearPlay = nearestPlayItem(40);
+    var bd = ballDist();
+    var playDist = nearPlay ? Math.hypot(playAnchor(nearPlay).x - player.x, playAnchor(nearPlay).y - player.y) : 1e9;
+    if (playing) prompt = tap ? "Tap to hop off" : "Press Space to hop off";
+    else if (bd <= 36 && bd <= playDist && (!nearAnimal || bd <= nearAnimal.dist) &&
+             bd <= Math.hypot(mc.x - player.x, mc.y - player.y) &&
+             (!ct || chestOpened || !allFound() || bd <= Math.hypot(ct.x * TILE + 8 - player.x, ct.y * TILE + 8 - player.y)) &&
+             (!nearestPlace(48) || bd <= Math.hypot(nearestPlace(48).x * TILE + 8 - player.x, nearestPlace(48).y * TILE + 8 - player.y))) prompt = BALL.inWater ? (tap ? "Tap to retrieve ball" : "Press Space to retrieve ball") : (tap ? "Tap to kick" : "Press Space to kick");
+    else if (nearAnimal && (!nearPlay || nearAnimal.dist < Math.hypot(playAnchor(nearPlay).x - player.x, playAnchor(nearPlay).y - player.y))) {
+      prompt = tap ? "Tap to pet" : "Press Space to pet";
+    }
+    else if (nearPlay) prompt = tap ? "Tap to play" : "Press Space to play";
+    else if (nearAnimal) prompt = tap ? "Tap to pet" : "Press Space to pet";
+    else if (Math.hypot(mc.x - player.x, mc.y - player.y) <= 40) prompt = tap ? "Tap mailbox to read the letter" : "Press Space to read the letter";
+    else if (ct && !chestOpened && allFound() && Math.hypot(ct.x * TILE + 8 - player.x, ct.y * TILE + 8 - player.y) <= 52) prompt = tap ? "Tap the chest to open it" : "Press Space to open the chest";
+    else if (onWater()) prompt = "Swimming \u2014 walk out at the edge";
+    else if (nearWaterTile()) prompt = "Walk in to swim";
+    if (!prompt) return;
+    ctx.font = "bold 14px system-ui, sans-serif";
+    var tw = ctx.measureText(prompt).width;
+    var pw = tw + 28, ph = 30;
+    pw = Math.min(pw, VW - 24);
+    var px = Math.max(12, VW / 2 - pw / 2);
+    var py = VH - (coarsePointer || VW < 640 ? 168 : 92);
+    if (VW < 640 && !minimapWrap.classList.contains("collapsed")) py -= 112;
+    py = Math.max(112, py);
+    ctx.fillStyle = "rgba(22,32,47,0.94)";
+    rr(px, py, pw, ph, 15); ctx.fill();
+    ctx.strokeStyle = "#f6d743"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+    ctx.fillText(prompt, px + pw / 2, py + 20);
+    ctx.textAlign = "left";
+  }
+
   // ---- Guide arrow: a pill above the player pointing at the next place in quest order ----
   function drawGuideArrow(now) {
     if (dialog || howtoOpen) return;
@@ -1841,11 +2594,11 @@
     var k = zoom * SCALE;
     var sx = (player.x - camX) * k, sy = (player.y - camY) * k;
     var label = "Next: " + best.label;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.font = "bold 12px system-ui, sans-serif";
     var tw = ctx.measureText(label).width;
     var pw = tw + 34, ph = 24;
-    var px = Math.max(8, Math.min(canvas.width - pw - 8, sx - pw / 2));
+    var px = Math.max(8, Math.min(VW - pw - 8, sx - pw / 2));
     var py = Math.max(8, sy - 66 + Math.sin(now / 300) * 2);
     ctx.fillStyle = "rgba(22,32,47,0.92)";
     rr(px, py, pw, ph, 12); ctx.fill();
@@ -1863,26 +2616,50 @@
   }
 
   function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    var vv = window.visualViewport;
+    VW = Math.round(vv && vv.width ? vv.width : window.innerWidth);
+    VH = Math.round(vv && vv.height ? vv.height : window.innerHeight);
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(VW * DPR);
+    canvas.height = Math.round(VH * DPR);
+    canvas.style.width = VW + "px";
+    canvas.style.height = VH + "px";
+    if (dialog) dialog.pages = null; // re-wrap/re-page for new size
   }
   window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 60); });
+  if (window.visualViewport && window.visualViewport.addEventListener) {
+    window.visualViewport.addEventListener("resize", resize);
+  }
   resize();
+  if (VW <= 500) setZoom(0.8); // wider view on portrait phones
+  if (VH <= 500 && VW > 640) { minimapWrap.classList.add("collapsed"); minimapToggle.textContent = "+"; }
+  // Stop iOS Safari page pinch/scroll gestures; game pinch is handled
+  // on the canvas. Panels that scroll (how-to, quest) are exempt.
+  document.addEventListener("touchmove", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("#howto, #questPanel")) return;
+    if (e.preventDefault) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("gesturestart", function (e) { if (e.preventDefault) e.preventDefault(); });
 
   // Mini-map starts collapsed on narrow screens; the How to play popup
   // shows once, on first open, and can be reopened any time.
-  if (window.innerWidth <= 640) { minimapWrap.classList.add("collapsed"); minimapToggle.textContent = "+"; }
+  if (VW <= 640) { minimapWrap.classList.add("collapsed"); minimapToggle.textContent = "+"; }
   var howtoSeen = false;
   try { howtoSeen = localStorage.getItem("portfolioQuestHowTo") === "1"; } catch (e) {}
   if (!howtoSeen) showHowto();
 
   // ---- Loop ----
   var last = performance.now();
+  var lastStepDist = 0;
   var wasSwim = false;
   function frame(now) {
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     player.moving = false;
+    confetti.forEach(function (c) { c.age += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 150 * dt; });
+    if (!dialog && !howtoOpen) { updateAnimals(dt); updateBall(dt); }
     // A slide is a short ride that ends by itself at the bottom.
     if (playing && playing.item.type === "slide" && playSeconds() >= 1.1) stopPlaying();
     if (!dialog && !howtoOpen && !playing) {
@@ -1903,10 +2680,13 @@
         var step = (onWater() ? 40 : 70) * dt;
         var nx = player.x + dx * step;
         var movedX = false, movedY = false;
-        if (!collides(nx, player.y) || (dx !== 0 && tryPush(dx, 0, nx, player.y))) { player.dist += Math.abs(nx - player.x); player.x = nx; movedX = true; }
+        if (!collides(nx, player.y)) { player.dist += Math.abs(nx - player.x); player.x = nx; movedX = true; }
         var ny = player.y + dy * step;
-        if (!collides(player.x, ny) || (dy !== 0 && tryPush(0, dy, player.x, ny))) { player.dist += Math.abs(ny - player.y); player.y = ny; movedY = true; }
+        if (!collides(player.x, ny)) { player.dist += Math.abs(ny - player.y); player.y = ny; movedY = true; }
+        // Walking into the ball kicks it; it never blocks the player.
+        if ((movedX || movedY) && ballDist() < BALL.r + 7) kickBall(dx, dy);
         player.moving = movedX || movedY;
+        if (player.moving && player.dist - lastStepDist >= 26) { lastStepDist = player.dist; SFX.step(); }
       }
       player.x = Math.max(8, Math.min(WORLD_W - 8, player.x));
       player.y = Math.max(8, Math.min(WORLD_H - 8, player.y));
@@ -1914,13 +2694,13 @@
     var swimNow = onWater();
     if (swimNow && !wasSwim) SFX.splash();
     wasSwim = swimNow;
-    var W = canvas.width, H = canvas.height;
+    var W = VW, H = VH;
     var viewW = W / (zoom * SCALE), viewH = H / (zoom * SCALE);
     var totalW = WORLD_W + 128, totalH = WORLD_H + 128;
     var focusX = player.x + pan.x, focusY = player.y + pan.y;
     camX = viewW >= totalW ? -64 + (totalW - viewW) / 2 : Math.max(-64, Math.min(totalW - 64 - viewW, focusX - viewW / 2));
     camY = viewH >= totalH ? -64 + (totalH - viewH) / 2 : Math.max(-64, Math.min(totalH - 64 - viewH, focusY - viewH / 2));
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.scale(zoom * SCALE, zoom * SCALE);
@@ -1931,6 +2711,7 @@
       for (var tx = x0; tx <= x1; tx++) drawTile(grid[ty][tx], tx, ty);
     }
     drawPlots();
+    drawGoal();
     var drawables = [];
     for (var dty = y0; dty <= y1; dty++) {
       for (var dtx = x0; dtx <= x1; dtx++) {
@@ -1943,7 +2724,8 @@
       if (p.kind === "file") drawables.push({ y: p.y, x: p.x, kind: "file", p: p });
     });
     LAMPS.forEach(function (l) { drawables.push({ y: l.y, x: l.x, kind: "lamp", l: l }); });
-    CRATES.forEach(function (c) { drawables.push({ y: c.ty, x: c.tx, kind: "crate", c: c }); });
+    ANIMALS.forEach(function (a) { drawables.push({ y: a.y / TILE, x: a.x / TILE, kind: "animal", a: a }); });
+    drawables.push({ y: BALL.y / TILE, x: BALL.x / TILE, kind: "ball" });
     var chestT = chestTile();
     if (chestT) drawables.push({ y: chestT.y, x: chestT.x, kind: "chest" });
     var ride = riderPos();
@@ -1955,7 +2737,8 @@
       else if (d.kind === "tree") drawTree(d.x, d.y);
       else if (d.kind === "rock") drawRock(d.x, d.y);
       else if (d.kind === "lamp") drawLamp(d.l.x, d.l.y);
-      else if (d.kind === "crate") drawCrate(d.c.tx * TILE + 4, d.c.ty * TILE + 4);
+      else if (d.kind === "animal") drawAnimal(d.a);
+      else if (d.kind === "ball") drawBall();
       else if (d.kind === "chest") drawChest(d.x * TILE + 8, d.y * TILE + 8, chestOpened);
       else if (ride) {
         var sx = player.x, sy = player.y, sf = player.facing, sm = player.moving;
@@ -1963,9 +2746,13 @@
         // On the roundabout the robot rides a handle around the disc,
         // so its facing follows its direction of travel: clockwise,
         // down, left, up, right, at the disc's own spin rate.
-        player.facing = playing.item.type === "roundabout"
-          ? ["down", "left", "up", "right"][Math.floor(playSeconds() * 2.5 / (Math.PI / 2)) % 4]
-          : "down";
+        if (playing.item.type === "roundabout" && !reducedMotion) {
+          player.facing = ["down", "left", "up", "right"][Math.floor(playSeconds() * 2.5 / (Math.PI / 2)) % 4];
+        } else if (playing.item.type === "monkeybars") {
+          var dirRate = 1.7;
+          player.facing = Math.cos(playSeconds() * dirRate) >= 0 ? "right" : "left";
+        } else if (playing.item.type === "basketball") player.facing = "right";
+        else player.facing = "down";
         drawPlayer();
         // Sitting must read as sitting, not standing on the bench: draw
         // the bench front over the robot's legs, so only head and torso
@@ -2057,7 +2844,7 @@
       });
       // Fireflies: drifting, blinking sparks over the dark town.
       if (!FIREFLIES) FIREFLIES = buildFireflies();
-      var ft = performance.now() / 1000;
+      var ft = reducedMotion ? 0 : performance.now() / 1000;
       FIREFLIES.forEach(function (f) {
         var fx = (f.bx + Math.sin(ft * f.sp + f.ph) * f.rx - camX) * k;
         var fy = (f.by + Math.cos(ft * f.sp * 0.8 + f.ph) * f.ry - camY) * k;
@@ -2082,6 +2869,8 @@
         drawLabelPillScreen(lx, ly, p.label, p.cat, !!visited[p.id], 12);
       }
     });
+    drawPlayAffordances(now);
+    drawGoalBanner(now);
     drawGuideArrow(now);
     if (!minimapWrap.classList.contains("collapsed")) drawMinimap();
     drawDialog();

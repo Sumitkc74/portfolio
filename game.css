@@ -1,5 +1,11 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+html, body { margin: 0; padding: 0; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   background: #7fae6a;
@@ -13,6 +19,7 @@ a { color: #9db4ff; }
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: block;
   image-rendering: pixelated;
   touch-action: none;
@@ -72,8 +79,13 @@ a { color: #9db4ff; }
   text-decoration: none;
   cursor: pointer;
 }
-#nightToggle::before { content: "☾ "; }
-body.night #nightToggle::before { content: "☀ "; }
+#nightToggle { gap: 6px; line-height: 1; }
+#nightToggle::before {
+  content: "\263E";
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.15em; height: 1.15em; font-size: 15px; line-height: 1; flex: none;
+}
+body.night #nightToggle::before { content: "\2600"; }
 body.night { background: #0d1730; }
 body.night .hud-panel { background: rgba(8, 14, 32, 0.94); }
 body.night #backLink, body.night #questToggle, body.night #howtoBtn, body.night #nightToggle, body.night #soundToggle { background: rgba(8, 14, 32, 0.94); }
@@ -240,11 +252,65 @@ body.night #hint { background: rgba(8, 14, 32, 0.85); }
   /* On narrow screens the top-right cluster is wide enough to cover the
   top-left buttons, so drop it below that row and shrink the top buttons
   so Portfolio, How to play, and Night all fit on one row. */
-  #topRight { top: 60px; }
   #backLink, #questToggle, #howtoBtn, #nightToggle, #soundToggle { padding: 7px 10px; font-size: 13px; }
   #hint { display: none; }
   #zoomControls { padding: 3px; gap: 3px; }
-  #zoomControls button { width: 32px; height: 34px; font-size: 16px; }
   #zoomControls #zoomLabel { width: 48px; font-size: 12px; }
   #zoomControls #centerBtn { width: auto; padding: 0 8px; font-size: 14px; }
+}
+
+/* Visible keyboard focus on every HUD control. */
+button:focus-visible, a:focus-visible, canvas:focus-visible {
+  outline: 3px solid #f6d743;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .load-spinner { animation: none; }
+  * { transition: none !important; }
+}
+
+/* ---- Mobile compatibility (v53) ---- */
+body { position: fixed; inset: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
+button, a { touch-action: manipulation; }
+#topLeft { top: calc(10px + var(--safe-top)); left: calc(10px + var(--safe-left)); flex-wrap: wrap; max-width: calc(100vw - 96px - var(--safe-left) - var(--safe-right)); }
+#topRight { top: calc(10px + var(--safe-top)); right: calc(10px + var(--safe-right)); max-height: calc(100dvh - 20px - var(--safe-top) - var(--safe-bottom)); }
+#backLink, #questToggle, #howtoBtn, #nightToggle, #soundToggle {
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-small { min-height: 44px; min-width: 44px; padding: 8px 14px; }
+#hint { bottom: calc(12px + var(--safe-bottom)); left: calc(12px + var(--safe-left)); }
+#zoomControls { right: calc(10px + var(--safe-right)); bottom: calc(10px + var(--safe-bottom)); }
+#zoomControls button { width: 44px; height: 44px; }
+#zoomControls #zoomLabel { width: 58px; }
+#zoomControls #centerBtn { min-width: 64px; }
+#minimapWrap { right: calc(10px + var(--safe-right)); bottom: calc(70px + var(--safe-bottom)); padding: 6px; }
+#minimapHead { margin-bottom: 2px; min-height: 44px; }
+#minimapToggle { width: 44px; height: 44px; font-size: 20px; }
+#questPanel { max-height: calc(100dvh - 130px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; touch-action: pan-y; }
+#howto {
+  width: min(480px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+  max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+}
+#howto ul { font-size: 15px; line-height: 1.45; }
+#howtoStart { width: 100%; }
+@media (max-width: 640px), (pointer: coarse) {
+  #hint { display: none; }
+  #backLink, #questToggle, #howtoBtn, #nightToggle, #soundToggle { padding: 8px 10px; font-size: 13px; }
+  #topRight { top: calc(10px + var(--safe-top)); }
+  #minimap { width: 154px; height: 98px; }
+  #zoomControls { padding: 3px; gap: 2px; }
+  #zoomControls button { width: 44px; height: 44px; font-size: 17px; }
+  #zoomControls #zoomLabel { width: 52px; font-size: 12px; }
+  #zoomControls #centerBtn { padding: 0 8px; font-size: 13px; }
+  #howto { padding: 12px 14px; }
+  #howto h2 { font-size: 18px; margin-bottom: 4px; }
+  #howto ul { font-size: 14px; margin-bottom: 10px; padding-left: 18px; }
+  #howto li { margin: 4px 0; }
+}
+@media (max-height: 500px) {
+  #howto ul { font-size: 13px; line-height: 1.35; }
+  #howto li { margin: 2px 0; }
+  #minimap { width: 132px; height: 84px; }
+  #questPanel { max-height: calc(100dvh - 76px - var(--safe-top) - var(--safe-bottom)); }
 }
