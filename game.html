@@ -25,6 +25,14 @@
 </div>
 
 <div id="topRight">
+  <span id="visitedCounter" role="status" aria-label="Visited 0 of 15 places">0/15</span>
+  <div id="placesCol">
+    <button type="button" id="placesToggle" aria-label="Toggle places list" aria-expanded="false" aria-controls="placesPanel">Places</button>
+    <aside id="placesPanel" class="hud-panel hidden" aria-label="Places">
+      <div class="quest-head"><h2>Places</h2></div>
+      <div id="placesList"></div>
+    </aside>
+  </div>
   <div id="questCol">
     <button type="button" id="questToggle" aria-label="Toggle quest log">Quest</button>
     <aside id="questPanel" class="hud-panel hidden" aria-label="Quest log">
@@ -52,7 +60,7 @@
   <ul>
     <li><b>Move:</b> WASD / arrows, or the joystick.</li>
     <li><b>Open / play / pet / kick:</b> tap it, or Space when the prompt shows.</li>
-    <li><b>Quest:</b> follow the gold arrow; visit all 15 places.</li>
+    <li><b>Quest:</b> follow the gold arrow; visit all 15 places. Progress is saved; Reset restarts. The Places button lists every place.</li>
     <li><b>Look:</b> drag to pan, pinch or +/&minus; to zoom, Center to return.</li>
     <li><b>Night / sound:</b> use the Night and Mute buttons.</li>
   </ul>

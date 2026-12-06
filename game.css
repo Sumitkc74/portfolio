@@ -62,14 +62,45 @@ a { color: #9db4ff; }
   overflow-y: auto;
 }
 #topRight .hud-panel { position: static; }
-#questCol {
+#questCol, #placesCol {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
   flex: none;
 }
-#backLink, #questToggle, #howtoBtn, #nightToggle, #soundToggle {  background: rgba(23, 33, 58, 0.88);
+/* Small visited counter: only needed on narrow screens, where the
+   quest log starts hidden. */
+#visitedCounter {
+  display: none;
+  background: rgba(23, 33, 58, 0.88);
+  color: #f6d743;
+  border: 2px solid #d9a441;
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  min-height: 44px;
+  align-items: center;
+}
+body.night #visitedCounter { background: rgba(8, 14, 32, 0.94); }
+#placesPanel { width: 264px; max-width: calc(100vw - 24px); }
+#placesPanel.hidden { display: none; }
+#placesList { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.place-btn {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+}
+.place-btn:hover { background: rgba(255, 255, 255, 0.15); }
+#backLink, #questToggle, #placesToggle, #howtoBtn, #nightToggle, #soundToggle {  background: rgba(23, 33, 58, 0.88);
   color: #fff;
   border: 2px solid #d9a441;
   border-radius: 10px;
@@ -88,7 +119,7 @@ a { color: #9db4ff; }
 body.night #nightToggle::before { content: "\2600"; }
 body.night { background: #0d1730; }
 body.night .hud-panel { background: rgba(8, 14, 32, 0.94); }
-body.night #backLink, body.night #questToggle, body.night #howtoBtn, body.night #nightToggle, body.night #soundToggle { background: rgba(8, 14, 32, 0.94); }
+body.night #backLink, body.night #questToggle, body.night #placesToggle, body.night #howtoBtn, body.night #nightToggle, body.night #soundToggle { background: rgba(8, 14, 32, 0.94); }
 body.night #zoomControls, body.night #minimapWrap { background: rgba(8, 14, 32, 0.94); }
 body.night #hint { background: rgba(8, 14, 32, 0.85); }
 #loadScreen {
@@ -252,7 +283,7 @@ body.night #hint { background: rgba(8, 14, 32, 0.85); }
   /* On narrow screens the top-right cluster is wide enough to cover the
   top-left buttons, so drop it below that row and shrink the top buttons
   so Portfolio, How to play, and Night all fit on one row. */
-  #backLink, #questToggle, #howtoBtn, #nightToggle, #soundToggle { padding: 7px 10px; font-size: 13px; }
+  #backLink, #questToggle, #placesToggle, #howtoBtn, #nightToggle, #soundToggle { padding: 7px 10px; font-size: 13px; }
   #hint { display: none; }
   #zoomControls { padding: 3px; gap: 3px; }
   #zoomControls #zoomLabel { width: 48px; font-size: 12px; }
@@ -274,7 +305,7 @@ body { position: fixed; inset: 0; touch-action: none; -webkit-tap-highlight-colo
 button, a { touch-action: manipulation; }
 #topLeft { top: calc(10px + var(--safe-top)); left: calc(10px + var(--safe-left)); flex-wrap: wrap; max-width: calc(100vw - 96px - var(--safe-left) - var(--safe-right)); }
 #topRight { top: calc(10px + var(--safe-top)); right: calc(10px + var(--safe-right)); max-height: calc(100dvh - 20px - var(--safe-top) - var(--safe-bottom)); }
-#backLink, #questToggle, #howtoBtn, #nightToggle, #soundToggle {
+#backLink, #questToggle, #placesToggle, #howtoBtn, #nightToggle, #soundToggle {
   min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
 }
 .btn-small { min-height: 44px; min-width: 44px; padding: 8px 14px; }
@@ -286,7 +317,7 @@ button, a { touch-action: manipulation; }
 #minimapWrap { right: calc(10px + var(--safe-right)); bottom: calc(70px + var(--safe-bottom)); padding: 6px; }
 #minimapHead { margin-bottom: 2px; min-height: 44px; }
 #minimapToggle { width: 44px; height: 44px; font-size: 20px; }
-#questPanel { max-height: calc(100dvh - 130px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; touch-action: pan-y; }
+#questPanel, #placesPanel { max-height: calc(100dvh - 130px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; touch-action: pan-y; }
 #howto {
   width: min(480px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
   max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
@@ -294,9 +325,14 @@ button, a { touch-action: manipulation; }
 }
 #howto ul { font-size: 15px; line-height: 1.45; }
 #howtoStart { width: 100%; }
+@media (max-width: 640px) {
+  #visitedCounter { display: inline-flex; }
+  #topLeft { max-width: calc(100vw - 238px - var(--safe-left) - var(--safe-right)); }
+  #placesPanel { width: min(264px, calc(100vw - 24px)); }
+}
 @media (max-width: 640px), (pointer: coarse) {
   #hint { display: none; }
-  #backLink, #questToggle, #howtoBtn, #nightToggle, #soundToggle { padding: 8px 10px; font-size: 13px; }
+  #backLink, #questToggle, #placesToggle, #howtoBtn, #nightToggle, #soundToggle { padding: 8px 10px; font-size: 13px; }
   #topRight { top: calc(10px + var(--safe-top)); }
   #minimap { width: 154px; height: 98px; }
   #zoomControls { padding: 3px; gap: 2px; }

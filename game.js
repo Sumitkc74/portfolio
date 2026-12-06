@@ -127,12 +127,12 @@
     { id: "spam", cat: "projects", kind: "file", label: "Spam Detection", title: "AI-Powered Spam Detection", x: 27, y: 25,
       body: "• Team project with Megha Narendra Simha, Sai Shruthi Sridhar, and Likhitha Lakshmi Gudivada\n• SMS spam classification system comparing six classifiers using Bag-of-Words and TF-IDF text features\n• Linear SVM selected at 98.1% accuracy with the best precision and recall balance in the project evaluation" }
   ];
-  // Quest order for the guide arrow and the quest log: home first, then
-  // education and jobs by date (B.S., Aankhijhyal intern and engineer,
-  // M.S., teaching assistant), then certificates and skills, then the
-  // projects, then contact last. Visiting itself stays free: the order
-  // only steers the arrow.
-  var QUEST_ORDER = ["house", "bs", "aank", "ms", "ta", "certs", "skills", "care", "parallax", "mealmate", "drive", "ecovate", "linguo", "spam", "post"];
+  // Quest order for the guide arrow: home first, then straight to a
+  // standout project (MealMate.ai, the nearer of the standout projects
+  // to the house), the remaining projects, then education, jobs,
+  // certificates and skills, with contact last. Visiting itself stays
+  // free: the order only steers the arrow.
+  var QUEST_ORDER = ["house", "mealmate", "parallax", "care", "drive", "ecovate", "linguo", "spam", "bs", "aank", "ms", "ta", "certs", "skills", "post"];
   // Town animals: one of each species, original canvas-drawn sprites,
   // spread across the map: dog north-west, bird north avenue, duck on
   // the east pond, cat in the house garden, rabbit south-west, fox
@@ -578,51 +578,40 @@
   var zoom = 1;
   var night = false;
   try { night = localStorage.getItem("portfolioQuestNight") === "1"; } catch (e) {}
-  // Progress lives in the tab's session: going back to the portfolio
-  // and returning restores it, but refreshing the page wipes the
-  // session save before it is read, and closing the tab drops it
-  // entirely. Saves from the old localStorage versions are dropped so
-  // a stale save can never resurface.
+  // Progress persists in localStorage, so it survives refresh and
+  // returning later; the Reset button clears it. Saves left in
+  // sessionStorage by the earlier session-only version are migrated
+  // across once, then dropped.
+  var PROGRESS_KEYS = ["portfolioQuestV6", "portfolioQuestV6Reward", "portfolioQuestChest", "portfolioQuestChestSpot", "portfolioQuestChestLast"];
   try {
-    localStorage.removeItem("portfolioQuestV6");
-    localStorage.removeItem("portfolioQuestV6Reward");
-    localStorage.removeItem("portfolioQuestChest");
-    localStorage.removeItem("portfolioQuestChestSpot");
-    localStorage.removeItem("portfolioQuestChestLast");
-  } catch (e) {}
-  try {
-    var navType = "";
-    try { navType = performance.getEntriesByType("navigation")[0].type; } catch (e) {}
-    if (navType === "reload") {
-      sessionStorage.removeItem("portfolioQuestV6");
-      sessionStorage.removeItem("portfolioQuestV6Reward");
-      sessionStorage.removeItem("portfolioQuestChest");
-      sessionStorage.removeItem("portfolioQuestChestSpot");
-      sessionStorage.removeItem("portfolioQuestChestLast");
-    }
+    PROGRESS_KEYS.forEach(function (k) {
+      var old = sessionStorage.getItem(k);
+      if (old !== null && localStorage.getItem(k) === null) localStorage.setItem(k, old);
+      sessionStorage.removeItem(k);
+    });
   } catch (e) {}
   var visited = {};
   try {
-    JSON.parse(sessionStorage.getItem("portfolioQuestV6") || "[]").forEach(function (id) { visited[id] = true; });
+    JSON.parse(localStorage.getItem("portfolioQuestV6") || "[]").forEach(function (id) { if (placeById(id)) visited[id] = true; });
   } catch (e) {}
   function saveProgress() {
-    try { sessionStorage.setItem("portfolioQuestV6", JSON.stringify(Object.keys(visited))); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("portfolioQuestV6", JSON.stringify(Object.keys(visited))); } catch (e) { /* ignore */ }
   }
   var dialog = null;
   var camX = 0, camY = 0;
   var pan = { x: 0, y: 0 }; // free camera offset, set by dragging the map
   var rewardPending = false, rewardShown = false;
-  try { rewardShown = sessionStorage.getItem("portfolioQuestV6Reward") === "1"; } catch (e) {}
+  try { rewardShown = localStorage.getItem("portfolioQuestV6Reward") === "1"; } catch (e) {}
   var chestOpened = false;
-  try { chestOpened = sessionStorage.getItem("portfolioQuestChest") === "1"; } catch (e) {}
+  try { chestOpened = localStorage.getItem("portfolioQuestChest") === "1"; } catch (e) {}
   var chestSpot = null, chestLast = null;
   try {
-    var ss = sessionStorage.getItem("portfolioQuestChestSpot");
+    var ss = localStorage.getItem("portfolioQuestChestSpot");
     if (ss) { var parts = ss.split(","); chestSpot = { x: +parts[0], y: +parts[1] }; }
-    var sl = sessionStorage.getItem("portfolioQuestChestLast");
+    var sl = localStorage.getItem("portfolioQuestChestLast");
     if (sl) { var pl = sl.split(","); chestLast = { x: +pl[0], y: +pl[1] }; }
   } catch (e) {}
-  function saveChestSpot() { try { sessionStorage.setItem("portfolioQuestChestSpot", chestSpot.x + "," + chestSpot.y); } catch (e) {} }
+  function saveChestSpot() { try { localStorage.setItem("portfolioQuestChestSpot", chestSpot.x + "," + chestSpot.y); } catch (e) {} }
   // The chest's tile for this completion: the picked spot once the
   // quest is done, never the previous completion's spot.
   function chestTile() {
@@ -647,6 +636,12 @@
   var totalVisitedEl = document.getElementById("totalVisited");
   var totalBuildingsEl = document.getElementById("totalBuildings");
   var questPanel = document.getElementById("questPanel");
+  var visitedCounterEl = document.getElementById("visitedCounter");
+  var placesPanel = document.getElementById("placesPanel");
+  var placesListEl = document.getElementById("placesList");
+  var placesToggle = document.getElementById("placesToggle");
+  var placesOpen = false;
+  var placeBtns = {};
   var joystickEl = document.getElementById("joystick");
   var joyKnob = document.getElementById("joyKnob");
   var zoomLabel = document.getElementById("zoomLabel");
@@ -709,6 +704,10 @@
       all += totals[c.id].found;
     });
     totalVisitedEl.textContent = String(all);
+    if (visitedCounterEl) {
+      visitedCounterEl.textContent = all + "/" + PLACES.length;
+      visitedCounterEl.setAttribute("aria-label", "Visited " + all + " of " + PLACES.length + " places");
+    }
     return all;
   }
   function buildingVisited(bid) {
@@ -964,23 +963,62 @@
     // the last detail panel closes.
     if (rewardPending && !rewardShown) {
       rewardPending = false; rewardShown = true;
-      try { sessionStorage.setItem("portfolioQuestV6Reward", "1"); } catch (e) {}
+      try { localStorage.setItem("portfolioQuestV6Reward", "1"); } catch (e) {}
       SFX.reward();
       dialog = { b: { title: "Portfolio Master!", trophy: true,
         body: "You visited all 15 places — every school, workplace, project file, skill hall, certificate, and home. Your robot's antenna turned gold. See Sumit's resume, or reach out by email." },
         mode: "reward", page: 0, lines: null, titleLines: null, pages: null, wrapWidth: -1, modeCache: null, btnRects: null, linkRect: null, closeRect: null, box: null };
     }
   }
+  // Keyboard-focusable list of all 15 places: real buttons that open
+  // the same dialogs as walking up to a place, for visitors who cannot
+  // or do not want to navigate the canvas.
+  function renderPlaces() {
+    QUEST_ORDER.forEach(function (id) {
+      var btn = placeBtns[id];
+      if (!btn) return;
+      var p = placeById(id);
+      btn.textContent = (visited[id] ? "\u2713 " : "") + p.label;
+      btn.setAttribute("aria-label", p.label + (visited[id] ? ", visited" : ", not visited yet"));
+    });
+  }
+  function setPlacesOpen(open) {
+    placesOpen = open;
+    if (placesPanel) placesPanel.classList.toggle("hidden", !open);
+    if (placesToggle) placesToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) renderPlaces();
+  }
+  if (placesListEl) {
+    QUEST_ORDER.forEach(function (id) {
+      var p = placeById(id);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "place-btn";
+      btn.addEventListener("click", function () {
+        setPlacesOpen(false);
+        enterPlace(p);
+      });
+      placeBtns[id] = btn;
+      placesListEl.appendChild(btn);
+    });
+    renderPlaces();
+  }
+  if (placesToggle) placesToggle.addEventListener("click", function () { setPlacesOpen(!placesOpen); SFX.click(); });
   function renderQuest() {
     // The quest log is just the visited totals now; the checklist is gone.
     renderCounters();
+    renderPlaces();
   }
   renderQuest();
   document.getElementById("resetBtn").addEventListener("click", function () {
     visited = {}; rewardPending = false; rewardShown = false;
-    if (chestSpot) { try { sessionStorage.setItem("portfolioQuestChestLast", chestSpot.x + "," + chestSpot.y); } catch (e) {} chestLast = chestSpot; }
+    if (chestSpot) { try { localStorage.setItem("portfolioQuestChestLast", chestSpot.x + "," + chestSpot.y); } catch (e) {} chestLast = chestSpot; }
     chestSpot = null; chestOpened = false;
-    try { sessionStorage.removeItem("portfolioQuestChest"); sessionStorage.removeItem("portfolioQuestChestSpot"); } catch (e) {}
+    try {
+      localStorage.removeItem("portfolioQuestChest"); localStorage.removeItem("portfolioQuestChestSpot");
+      localStorage.removeItem("portfolioQuestV6Reward");
+      PROGRESS_KEYS.forEach(function (k) { sessionStorage.removeItem(k); });
+    } catch (e) {}
     saveProgress(); closeDialog(); renderQuest();
   });
   // The visited totals live inside the quest log now; one panel, not two.
@@ -1049,7 +1087,7 @@
   }
   function enterChest() {
     chestOpened = true;
-    try { sessionStorage.setItem("portfolioQuestChest", "1"); } catch (e) {}
+    try { localStorage.setItem("portfolioQuestChest", "1"); } catch (e) {}
     SFX.chest();
     dialog = { b: { title: "Hidden Treasure!",
       body: "You found the hidden treasure! You explored every place in Sumit's town — schools, workplaces, projects, skills, certificates, home, and contact. The real treasure is the whole story. Thanks for playing!" },
@@ -1109,6 +1147,11 @@
       if (e.code === "Space" || e.code === "Enter" || e.code === "Escape" || e.code === "KeyH") { e.preventDefault(); hideHowto(); }
       return;
     }
+    if (placesOpen) {
+      if (e.code === "Escape") { e.preventDefault(); setPlacesOpen(false); if (placesToggle) placesToggle.focus(); }
+      else if (e.code !== "Tab" && !(e.target && e.target.closest && e.target.closest("button, a"))) e.preventDefault();
+      return;
+    }
     if (dialog) {
       if (e.code === "Escape") { e.preventDefault(); closeDialog(); }
       else if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); dialogAdvance(); }
@@ -1117,6 +1160,9 @@
       else if (e.code === "KeyL" && dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); }
       return;
     }
+    // Let Space/Enter activate a focused HUD button or link natively
+    // instead of treating them as "enter nearest place".
+    if ((e.code === "Space" || e.code === "Enter") && e.target && e.target.closest && e.target.closest("button, a")) return;
     if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
     else if (e.code === "Escape" && playing) { e.preventDefault(); stopPlaying(); }
     else if (e.code === "Space" || e.code === "KeyE") { e.preventDefault(); tryEnter(); }
@@ -2638,7 +2684,7 @@
   // on the canvas. Panels that scroll (how-to, quest) are exempt.
   document.addEventListener("touchmove", function (e) {
     var t = e.target;
-    if (t && t.closest && t.closest("#howto, #questPanel")) return;
+    if (t && t.closest && t.closest("#howto, #questPanel, #placesPanel")) return;
     if (e.preventDefault) e.preventDefault();
   }, { passive: false });
   document.addEventListener("gesturestart", function (e) { if (e.preventDefault) e.preventDefault(); });
