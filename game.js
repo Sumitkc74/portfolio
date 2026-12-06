@@ -112,19 +112,19 @@
       body: "• Software Engineer based in Seattle, WA, open to relocation and remote work\n• Builds production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems\n• Focused on reliable, well-tested software that cuts manual work and improves performance\n• Graduating Dec 2026, available from Jan 4, 2027" },
     { id: "post", cat: "contact", kind: "building", bid: "post", label: "Contact", title: "Contact", x: 36, y: 19,
       body: "• Email: sumitkc74@gmail.com\n• LinkedIn: https://www.linkedin.com/in/sumitkc74\n• GitHub: https://github.com/Sumitkc74\n• Open to opportunities, relocation, and remote work" },
-    { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 3, y: 3,
+    { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 3, y: 3, github: "https://github.com/Sumitkc74/CarePolicyGuard",
       body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 56–58 of 84 development cases decided correctly with zero false approvals, versus 37 of 84 for the deterministic-only baseline\n• Author-written synthetic cases, not clinical or held-out validation\n• Uncertain cases defer to human review instead of guessing" },
-    { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 41, y: 16,
+    { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 41, y: 16, github: "https://github.com/Sumitkc74/Parallax-Eval",
       body: "• Solo project\n• End-to-end Flutter and FastAPI platform comparing model safety responses to equivalent English and Nepali prompts\n• Policy retrieval, Judge, Critic and Arbiter evaluation workflow\n• Statistical analysis of safety differences across languages" },
-    { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 3, y: 15, demo: "https://mealmate-ai-three.vercel.app",
+    { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 3, y: 15, demo: "https://mealmate-ai-three.vercel.app", github: "https://github.com/Sumitkc74/Mealmate.ai",
       body: "• Team project with Vishal Krishna Kumar and Thao Bui\n• React, Node.js, and FastAPI meal planning platform with a hybrid recipe recommender, backed by 850+ passing client and server tests\n• Gemini cooking assistance, pantry parsing, and ingredient capture, with deterministic offline fallbacks\n• Sumit's contribution: the RAG service, API connections, React pantry interface, and assistant integration" },
-    { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 41, y: 22, demo: "https://learn-to-drive.onrender.com",
+    { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 41, y: 22, demo: "https://learn-to-drive.onrender.com", github: "https://github.com/Sumitkc74/learn_to_drive",
       body: "• Solo project\n• Laravel and Flutter platform connecting learners, driving schools, and admins\n• English and Nepali exam practice and progress tracking\n• School scheduling, student records, and lesson bookings\n• Currently in clearly labelled practice mode with simulated payments" },
-    { id: "ecovate", cat: "projects", kind: "file", label: "EcoVate", title: "EcoVate", x: 12, y: 25, demo: "https://ecovate-insforge-x-qoder-ai-agent-hackathon-sumit-70ea.vercel.app",
+    { id: "ecovate", cat: "projects", kind: "file", label: "EcoVate", title: "EcoVate", x: 12, y: 25, demo: "https://ecovate-insforge-x-qoder-ai-agent-hackathon-sumit-70ea.vercel.app", github: "https://github.com/Sumitkc74/EcoVate-Insforge-x-Qoder-AI-Agent-Hackathon",
       body: "• Team hackathon project with Ayush Kumar Gupta, Sai Mani Ritish, and Namrata Mali\n• AI-powered circular-economy platform turning an item photo into a verified reuse plan through coordinated AI agents\n• Vision analysis, sustainability research, and DIY recommendations, checked by a verification agent\n• Sumit's contribution: the multi-agent coordination layer" },
-    { id: "linguo", cat: "projects", kind: "file", label: "LinguoAI", title: "LinguoAI", x: 33, y: 3,
+    { id: "linguo", cat: "projects", kind: "file", label: "LinguoAI", title: "LinguoAI", x: 33, y: 3, github: "https://github.com/Sumitkc74/LinguoAI",
       body: "• Team project with Namrata Mali and Likhitha Lakshmi Gudivada\n• AI-powered language learning mobile app built with React Native (Expo) and Node.js and Express\n• Interactive speaking, listening, and reading curriculum\n• Real-time streaming voice conversations with Google Gemini and local Ollama (Gemma2)" },
-    { id: "spam", cat: "projects", kind: "file", label: "Spam Detection", title: "AI-Powered Spam Detection", x: 27, y: 25,
+    { id: "spam", cat: "projects", kind: "file", label: "Spam Detection", title: "AI-Powered Spam Detection", x: 27, y: 25, github: "https://github.com/Sumitkc74/Spam_Detection",
       body: "• Team project with Megha Narendra Simha, Sai Shruthi Sridhar, and Likhitha Lakshmi Gudivada\n• SMS spam classification system comparing six classifiers using Bag-of-Words and TF-IDF text features\n• Linear SVM selected at 98.1% accuracy with the best precision and recall balance in the project evaluation" }
   ];
   // Quest order for the guide arrow: home first, then straight to a
@@ -167,13 +167,16 @@
     certs: "Five Microsoft certifications: SQL AI Developer, Fabric Data Engineer, Azure Administrator, Azure AI Fundamentals, Azure Data Fundamentals.",
     house: "Software Engineer in Seattle, open to relocation and remote work.",
     post: "Contact — sumitkc74@gmail.com, https://www.linkedin.com/in/sumitkc74, https://github.com/Sumitkc74.",
-    care: "Multi-agent system checking patient records against Medicare coverage rules — 56–58 of 84 synthetic development cases, zero false approvals.",
-    parallax: "Platform comparing model safety in English vs Nepali with a Judge, Critic and Arbiter workflow.",
-    mealmate: "Meal planning platform with a hybrid recipe recommender and Gemini cooking assistance — 850+ tests passing.",
-    drive: "Platform connecting learners, driving schools, and admins — currently in practice mode with simulated payments.",
-    ecovate: "Hackathon platform turning an item photo into a verified reuse plan via coordinated AI agents.",
-    linguo: "Language learning app with streaming voice conversations via Gemini and local Ollama (Gemma2).",
-    spam: "SMS spam classifier — Linear SVM selected at 98.1% accuracy across six classifiers."
+    // Project overviews: exactly three short sentences each — the
+    // problem, what was built, and the result — using only facts from
+    // the full descriptions below and the main portfolio cards.
+    care: "Prior-authorization reviews must check patient records against Medicare coverage rules without approving cases the evidence does not support. I built a FastAPI multi-agent system that checks EHR records against CMS NCD and LCD determinations and defers uncertain cases to human review. It decided 56–58 of 84 author-written synthetic development cases correctly with zero false approvals, versus 37 of 84 for the deterministic-only baseline.",
+    parallax: "Model safety can differ between languages, so English-only testing can miss how a model responds in Nepali. I built an end-to-end Flutter and FastAPI platform that runs equivalent English and Nepali prompts through policy retrieval and a Judge, Critic and Arbiter workflow. The result is a repeatable way to compare safety responses across the two languages with statistical analysis.",
+    mealmate: "Planning meals around what is already in the pantry takes time and can waste ingredients. With my team, I built a React, Node.js and FastAPI platform with a hybrid recipe recommender and Gemini cooking assistance, including my RAG service and pantry interface work. It is backed by 850+ passing client and server tests, with deterministic offline fallbacks when AI help is unavailable.",
+    drive: "Learners, driving schools and admins need one place for exam practice, scheduling and student records. I built a Laravel and Flutter platform with English and Nepali exam practice, progress tracking, school scheduling and lesson bookings. It now runs in clearly labelled practice mode with simulated payments.",
+    ecovate: "People often do not know whether an item can be reused or how to turn it into something useful. With my team, I built a hackathon platform that turns an item photo into a reuse plan through coordinated AI agents for vision analysis, sustainability research and DIY recommendations. A verification agent checks the plan before it is presented as verified.",
+    linguo: "Language learners need speaking, listening and reading practice that responds in real time. With my team, I built a React Native and Node.js app with an interactive curriculum, pronunciation evaluation, adaptive progress tracking and streaming voice conversations using Google Gemini and local Ollama (Gemma2). The result is a mobile tutor learners can practice with through live conversation.",
+    spam: "SMS spam filters need to catch unwanted messages without blocking legitimate ones. With my team, I compared six classifiers using Bag-of-Words and TF-IDF text features. A Linear SVM was selected at 98.1% accuracy with the best precision and recall balance in the project evaluation."
   };
   function dialogFor(entry) {
     if (entry.bid === "cityu") {
@@ -183,7 +186,7 @@
         link: "index.html", linkLabel: "See experience" };
     }
     return { title: entry.title, overview: OVERVIEWS[entry.id] || entry.body,
-      body: entry.body, link: entry.link, linkLabel: entry.linkLabel, demo: entry.demo };
+      body: entry.body, link: entry.link, linkLabel: entry.linkLabel, demo: entry.demo, github: entry.github };
   }
 
   // ---- Map ----
@@ -1157,6 +1160,7 @@
       else if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); dialogAdvance(); }
       else if (e.code === "KeyB" && dialog.mode === "details") { dialog.mode = "overview"; dialog.pages = null; }
       else if (e.code === "KeyL" && dialog.b.demo) { SFX.demo(); window.open(dialog.b.demo, "_blank"); }
+      else if (e.code === "KeyL" && dialog.b.github) { SFX.demo(); window.open(dialog.b.github, "_blank"); }
       else if (e.code === "KeyL" && dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); }
       return;
     }
@@ -1200,6 +1204,7 @@
     if (act === "details") { dialog.mode = "details"; dialog.pages = null; SFX.page(); }
     else if (act === "back") { dialog.mode = "overview"; dialog.pages = null; SFX.page(); }
     else if (act === "demo") { if (dialog.b.demo) { SFX.demo(); window.open(dialog.b.demo, "_blank"); } }
+    else if (act === "github") { if (dialog.b.github) { SFX.demo(); window.open(dialog.b.github, "_blank"); } }
     else if (act === "link") { if (dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); } }
     else if (act === "resume") { SFX.click(); window.open("Sumit_KC_Resume.pdf", "_blank"); }
     else if (act === "email") { SFX.click(); window.location.href = "mailto:sumitkc74@gmail.com"; }
@@ -2316,16 +2321,20 @@
     if (dialog.mode === "overview") {
       btnDefs = [{ label: "See details", action: "details" }];
       if (b.demo) btnDefs.push({ label: "Live Demo", action: "demo" });
+      if (b.github) btnDefs.push({ label: "GitHub", action: "github" });
       btnDefs.push({ label: "Close", action: "close" });
     } else if (dialog.mode === "details") {
       btnDefs = [{ label: "Back", action: "back" }];
       if (b.demo) btnDefs.push({ label: "Live Demo", action: "demo" });
+      if (b.github) btnDefs.push({ label: "GitHub", action: "github" });
       if (b.link) btnDefs.push({ label: b.linkLabel || "Open link", action: "link" });
       btnDefs.push({ label: "Close", action: "close" });
     } else if (dialog.mode === "letter" || dialog.mode === "animal") {
       btnDefs = [{ label: "Close", action: "close" }];
     } else {
-      btnDefs = [{ label: "View resume", action: "resume" }, { label: "Contact", action: "email" },
+      // Reward dialogs (Portfolio Master and the treasure chest) end
+      // with an easy next step: résumé, get in touch, or share.
+      btnDefs = [{ label: "View résumé", action: "resume" }, { label: "Get in touch", action: "email" },
         { label: dialog.shareLabel || "Copy share link", action: "share" }, { label: "Close", action: "close" }];
     }
     ctx.font = "bold 16px system-ui, sans-serif";
@@ -2390,7 +2399,7 @@
       hint = dialog.pages.length > 1
         ? "Page " + (dialog.page + 1) + "/" + dialog.pages.length + " — Space for more · B back · Esc close"
         : "Space to close · B back · Esc close";
-      if (b.demo || b.link) hint += " · L link";
+      if (b.demo || b.github || b.link) hint += " · L link";
     } else hint = "Tap or Space to close";
     if (W < 520) hint = dialog.pages.length > 1 && dialog.mode === "details" ? "Tap box for more" : "Tap a button below";
     ctx.fillText(hint, boxX + pad, ty + 14);
@@ -2402,9 +2411,9 @@
       btnDefs.forEach(function (bd, i) {
         var r = [bx, ty, bx + widths[i], ty + 44];
         dialog.btnRects[bd.action] = r;
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#c9a227" : "#17213a";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#c9a227" : "#17213a";
         rr(r[0], r[1], widths[i], 44, 2); ctx.fill();
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#17213a" : "#ffffff";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#17213a" : "#ffffff";
         ctx.textAlign = "left";
         ctx.fillText(bd.label, r[0] + 18, r[1] + 27);
         bx += widths[i] + 10;
@@ -2414,9 +2423,9 @@
       btnDefs.forEach(function (bd) {
         var r = [boxX + pad, by, boxX + boxW - pad, by + 44];
         dialog.btnRects[bd.action] = r;
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#c9a227" : "#17213a";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#c9a227" : "#17213a";
         rr(r[0], r[1], boxW - pad * 2, 44, 2); ctx.fill();
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#17213a" : "#ffffff";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#17213a" : "#ffffff";
         ctx.textAlign = "left";
         ctx.fillText(bd.label, r[0] + 18, r[1] + 27);
         by += 52;
@@ -2599,20 +2608,35 @@
     var prompt = null;
     var tap = coarsePointer;
     var nearAnimal = nearestAnimal(40), nearPlay = nearestPlayItem(40);
+    var nearPlace = nearestPlace(48);
     var bd = ballDist();
     var playDist = nearPlay ? Math.hypot(playAnchor(nearPlay).x - player.x, playAnchor(nearPlay).y - player.y) : 1e9;
+    var placeDist = nearPlace ? Math.hypot(nearPlace.x * TILE + 8 - player.x, nearPlace.y * TILE + 8 - player.y) : 1e9;
+    var mailboxDist = Math.hypot(mc.x - player.x, mc.y - player.y);
+    var chestDist = (ct && !chestOpened) ? Math.hypot(ct.x * TILE + 8 - player.x, ct.y * TILE + 8 - player.y) : 1e9;
+    // Same decision order as tryEnter, so the prompt always names what
+    // Space (or a tap) will actually do: ride, ball, pet, letter,
+    // place, chest — nearest wins where tryEnter compares distances.
     if (playing) prompt = tap ? "Tap to hop off" : "Press Space to hop off";
+    else if (nearPlay) {
+      prompt = (nearAnimal && nearAnimal.dist < playDist)
+        ? (tap ? "Tap to pet" : "Press Space to pet")
+        : (tap ? "Tap to play" : "Press Space to play");
+    }
     else if (bd <= 36 && bd <= playDist && (!nearAnimal || bd <= nearAnimal.dist) &&
-             bd <= Math.hypot(mc.x - player.x, mc.y - player.y) &&
-             (!ct || chestOpened || !allFound() || bd <= Math.hypot(ct.x * TILE + 8 - player.x, ct.y * TILE + 8 - player.y)) &&
-             (!nearestPlace(48) || bd <= Math.hypot(nearestPlace(48).x * TILE + 8 - player.x, nearestPlace(48).y * TILE + 8 - player.y))) prompt = BALL.inWater ? (tap ? "Tap to retrieve ball" : "Press Space to retrieve ball") : (tap ? "Tap to kick" : "Press Space to kick");
-    else if (nearAnimal && (!nearPlay || nearAnimal.dist < Math.hypot(playAnchor(nearPlay).x - player.x, playAnchor(nearPlay).y - player.y))) {
+             bd <= placeDist && bd <= mailboxDist && bd <= chestDist) {
+      prompt = BALL.inWater ? (tap ? "Tap to retrieve ball" : "Press Space to retrieve ball") : (tap ? "Tap to kick" : "Press Space to kick");
+    }
+    else if (nearAnimal && nearAnimal.dist < placeDist && nearAnimal.dist < chestDist) {
       prompt = tap ? "Tap to pet" : "Press Space to pet";
     }
-    else if (nearPlay) prompt = tap ? "Tap to play" : "Press Space to play";
-    else if (nearAnimal) prompt = tap ? "Tap to pet" : "Press Space to pet";
-    else if (Math.hypot(mc.x - player.x, mc.y - player.y) <= 40) prompt = tap ? "Tap mailbox to read the letter" : "Press Space to read the letter";
-    else if (ct && !chestOpened && allFound() && Math.hypot(ct.x * TILE + 8 - player.x, ct.y * TILE + 8 - player.y) <= 52) prompt = tap ? "Tap the chest to open it" : "Press Space to open the chest";
+    else if (mailboxDist <= 36 && mailboxDist < placeDist && mailboxDist < chestDist) {
+      prompt = tap ? "Tap mailbox to read the letter" : "Press Space to read the letter";
+    }
+    else if (nearPlace && placeDist <= chestDist) {
+      prompt = tap ? "Tap to open" : "Press Space or tap to open";
+    }
+    else if (chestDist <= 48) prompt = tap ? "Tap the chest to open it" : "Press Space to open the chest";
     else if (onWater()) prompt = "Swimming \u2014 walk out at the edge";
     else if (nearWaterTile()) prompt = "Walk in to swim";
     if (!prompt) return;
