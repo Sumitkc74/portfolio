@@ -2985,7 +2985,7 @@
                   <p class="project-desc">Policy-aware clinical coverage verification engine</p>
                   <ul class="project-bullets">
                     <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
-                    <li>On an 84-case development benchmark it reaches 56–58 correct decisions with zero false approvals; uncertain cases defer to human review instead of guessing.</li>
+                    <li>On 84 author-written synthetic development cases it reaches 56–58 correct decisions with zero false approvals, versus 37 of 84 for the deterministic-only baseline; uncertain cases defer to human review. Not clinical or held-out validation.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">FastAPI</span><span class="tag">Python 3.12</span>
@@ -3004,7 +3004,7 @@
                         <div class="meal-flow-copy"><p>Deterministic checks and judging agents verify each criterion against the source evidence; unproven criteria go to an advocate pass before any deferral.</p></div>
                       </details>
                       <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">03 / DECISION</span>Calibrated Gate &amp; Defense Packet</summary>
+                        <summary><span class="meal-flow-number">03 / DECISION</span>Abstention Gate &amp; Defense Packet</summary>
                         <div class="meal-flow-copy"><p>Applies the &tau; = 0.85 operating gate: verified cases are decided, genuine ambiguity defers to a human, and the Benchmark Lab reports every case with provenance.</p></div>
                       </details>
                     </div>
@@ -3038,11 +3038,11 @@
                   <p class="project-desc">English/Nepali LLM safety evaluation platform</p>
                   <ul class="project-bullets">
                     <li>Designed and built an end-to-end Flutter and FastAPI platform comparing model safety responses to equivalent English and Nepali prompts.</li>
-                    <li>Combines policy retrieval, Judge/Critic/Arbiter evaluation, and statistical analysis to investigate safety differences across languages.</li>
+                    <li>Combines optional lexical policy lookup, Judge/Critic/Arbiter evaluation, and statistical analysis to investigate safety differences across languages.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">FastAPI</span>
-                    <span class="tag">LangGraph</span><span class="tag">PostgreSQL</span><span class="tag">RAG</span>
+                    <span class="tag">LangGraph</span><span class="tag">PostgreSQL</span><span class="tag">Lexical Retrieval</span>
                   </div>
                   <details class="meal-flow">
                     <summary class="flow-project-toggle"><h3>Inside Parallax-Eval</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
@@ -3054,7 +3054,7 @@
                       </details>
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">02 / EVALUATION</span>Check safety judgments</summary>
-                        <div class="meal-flow-copy"><p>Policy retrieval supplies context to a LangGraph Judge/Critic/Arbiter workflow. The agents evaluate responses, challenge classifications, and reconcile disagreements. Adaptive red-teaming explores prompt variations.</p></div>
+                        <div class="meal-flow-copy"><p>A LangGraph Judge/Critic/Arbiter workflow evaluates responses, challenges classifications, and reconciles disagreements, with optional lexical policy lookup in the judge (off by default). Adaptive red-teaming explores prompt variations.</p></div>
                       </details>
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">03 / ANALYSIS</span>Inspect the differences</summary>
@@ -3113,7 +3113,7 @@
                       <details class="meal-flow-step">
                         <summary><span class="meal-flow-number">02 / PRACTICE</span>Exams, Quizzes &amp; Progress</summary>
                         <div class="meal-flow-copy">
-                          <p>Timed mock exams and category quizzes with offline progress tracking and topic readiness indicators.</p>
+                          <p>Timed mock exams and category quizzes with progress tracking and topic readiness indicators.</p>
                         </div>
                       </details>
                       <details class="meal-flow-step">
@@ -3151,7 +3151,7 @@
                   <h3 class="project-name">MealMate.ai</h3>
                   <p class="project-desc">AI-powered meal planning platform</p>
                   <ul class="project-bullets">
-                    <li>Graduate course project (CS628, City University of Seattle) built with React, Node.js, and FastAPI, backed by 850+ passing client and server tests.</li>
+                    <li>Graduate course project (CS628, City University of Seattle) built with React, Node.js, and FastAPI, backed by 850+ client and server tests.</li>
                     <li>Recipes, favorites, pantry, meal planner, grocery lists, and nutrition — guests can try the non-AI features, and their data migrates when they sign in.</li>
                     <li>My contribution: the RAG service, API connections, React pantry interface, and assistant integration.</li>
                   </ul>
@@ -3181,8 +3181,7 @@
                         <div class="meal-flow-copy"><p>Recipe edits go to an admin as suggestions, deletes are admin-only, and account deletion uses a grace period with explicit recovery on sign-in.</p></div>
                       </details>
                     </div>
-                    <p class="meal-flow-credit"><strong>Live demo:</strong> Guest and signed-in flows verified end to end — recipes, pantry, planner, grocery generation, nutrition, favorites, AI assistant, and guest-data migration on sign-in.</p>
-                    <p class="meal-flow-credit"><strong>My contribution:</strong> The RAG service, API connections, React pantry suggestion interface, and assistant integration.</p>
+                    <p class="meal-flow-credit"><strong>Live demo:</strong> guest and signed-in flows for recipes, pantry, planner, grocery generation, nutrition, favorites, AI assistant, and guest-data migration on sign-in.</p>
                   </details>
                   <div class="card-footer">
                     <a href="https://mealmate-ai-three.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://mealmate-ai-three.vercel.app/">
@@ -3277,13 +3276,12 @@
                   <svg class="more-project-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
                 </a>
               </h4>
-              <p class="more-project-desc">Interactive language tutor with streaming Gemini conversations, pronunciation evaluation, and adaptive progress tracking.</p>
+              <p class="more-project-desc">Interactive language tutor with an AI conversation partner, pronunciation feedback, and adaptive progress tracking.</p>
               <div class="tech-stack">
                 <span class="tag">React Native</span>
                 <span class="tag">TypeScript</span>
                 <span class="tag">Node.js</span>
                 <span class="tag">MongoDB</span>
-                <span class="tag">Gemini API</span>
               </div>
               <div class="avatar-stack">
                 <a class="avatar" style="background:#3454e0;" href="https://github.com/namumali" target="_blank" rel="noopener" title="Namrata Mali">NM</a>
