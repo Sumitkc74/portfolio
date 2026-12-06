@@ -701,6 +701,7 @@
   var payoffToastEl = document.getElementById("payoffToast");
   var srAnnouncerEl = document.getElementById("srAnnouncer");
   var pendingOpener = null; // element focus returns to when a dialog closes
+  var pendingPlacesBtn = null; // Places button to reopen the list on close
   function showHowto() { howtoOpen = true; howtoEl.hidden = false; }
   function hideHowto() {
     howtoOpen = false; howtoEl.hidden = true;
@@ -875,6 +876,8 @@
       opener = (ae && ae !== document.body && ae.tagName && /^(BUTTON|A)$/.test(ae.tagName)) ? ae : canvas;
     }
     state.opener = opener;
+    state.placesBtn = pendingPlacesBtn;
+    pendingPlacesBtn = null;
     dialog = state;
     keys = {};
     renderDialog();
@@ -1161,13 +1164,21 @@
       try { localStorage.setItem("portfolioQuestV6Reward", "1"); } catch (e) {}
       SFX.reward();
       pendingOpener = closing.opener;
+      pendingPlacesBtn = closing.placesBtn || null;
       showDialog({ b: { title: "Portfolio Master!", trophy: true,
         body: "You visited all 15 places \u2014 every school, workplace, project file, skill hall, certificate, and home. Your robot's antenna turned gold. See Sumit's resume, or reach out by email." },
         mode: "reward" });
       return;
     }
     SFX.close();
-    focusEl(closing.opener || canvas);
+    if (closing.placesBtn) {
+      // Opened from Places: reopen the list and focus that place's
+      // button so several projects can be browsed in a row.
+      setPlacesOpen(true);
+      focusEl(closing.placesBtn);
+    } else {
+      focusEl(closing.opener || canvas);
+    }
     if (closing.firstProject) showPayoff();
   }
   // Keyboard-focusable list of all 15 places: real buttons that open
@@ -1200,7 +1211,8 @@
       btn.className = "place-btn";
       btn.addEventListener("click", function () {
         setPlacesOpen(false);
-        pendingOpener = placesToggle;
+        pendingOpener = btn;
+        pendingPlacesBtn = btn;
         enterPlace(p);
       });
       placeBtns[id] = btn;
@@ -1211,7 +1223,8 @@
     bonusBtn.className = "place-btn";
     bonusBtn.addEventListener("click", function () {
       setPlacesOpen(false);
-      pendingOpener = placesToggle;
+      pendingOpener = bonusBtn;
+      pendingPlacesBtn = bonusBtn;
       enterPlace(BONUS);
     });
     placeBtns.devshop = bonusBtn;

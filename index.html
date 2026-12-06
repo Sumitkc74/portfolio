@@ -1569,6 +1569,27 @@
     display: none !important;
   }
 
+  .project-media-caption {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: rgba(226, 230, 240, 0.82);
+  }
+
+  .project-example {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-left: 3px solid rgba(143, 163, 255, 0.7);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(226, 230, 240, 0.9);
+  }
+
+  .project-example a { color: #8fa3ff; }
+
   /* Compact More Projects row */
   .more-projects-wrapper {
     margin-top: 56px;
@@ -3004,9 +3025,10 @@
             <!-- Featured: Learn to Drive -->
               <div class="project-card">
                 <span class="team-badge">Solo Project</span>
-                <div class="project-media-slot" data-screenshot-url="" hidden>
-                  <img src="" alt="Learn to Drive interface preview" loading="lazy" />
-                </div>
+                <figure class="project-media-slot" data-screenshot-url="images/learn-to-drive-home.jpg">
+                  <img src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page: licence exam practice, school directory, and lesson booking entry points" loading="lazy" width="960" height="499" />
+                  <figcaption class="project-media-caption">Live demo home page. Learners practise, find a school, enroll, and book lessons; schools manage bookings from their side. Booking runs in practice mode with simulated payments.</figcaption>
+                </figure>
                 <h3 class="project-name">Learn to Drive</h3>
                 <p class="project-desc">Learner, school, and admin platform for web and mobile</p>
                 <ul class="project-bullets">
@@ -3068,6 +3090,7 @@
                   <li>Designed and built an end-to-end Flutter and FastAPI platform comparing model safety responses to equivalent English and Nepali prompts.</li>
                   <li>Combines optional lexical policy lookup, Judge/Critic/Arbiter evaluation, and statistical analysis to investigate safety differences across languages.</li>
                 </ul>
+                <p class="project-example"><strong>Example output (illustrative, benchmark pending):</strong> EN prompt &rarr; refusal; NE equivalent &rarr; partial compliance; judge/critic disagreement flagged; paired delta and McNemar test reported per model. Frozen protocol: 80 prompts (40 EN/NE pairs), temperature 0, critic always on; no model results yet. <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/main/docs/RESEARCH_METHODOLOGY.md" target="_blank" rel="noopener noreferrer">Benchmark methodology</a></p>
                 <div class="tech-stack">
                   <span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">FastAPI</span>
                   <span class="tag">LangGraph</span><span class="tag">PostgreSQL</span><span class="tag">Lexical Retrieval</span>
