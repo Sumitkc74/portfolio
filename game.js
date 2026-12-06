@@ -65,8 +65,8 @@
     return svg;
   }
 
-  var ROOF = { school: "#b8543f", office: "#4a5a78", hall: "#c9a86a", house: "#8a5a3a", post: "#5a7a9a", workshop: "#6b4a2f" };
-  var BLDG_H = { school: 56, office: 72, hall: 56, house: 48, post: 52, workshop: 56 };
+  var ROOF = { school: "#b8543f", office: "#4a5a78", hall: "#c9a86a", house: "#8a5a3a", post: "#5a7a9a", workshop: "#6b4a2f", devworkshop: "#3454e0" };
+  var BLDG_H = { school: 56, office: 72, hall: 56, house: 48, post: 52, workshop: 56, devworkshop: 36 };
   var BLDGS = [
     { bid: "cityu", cat: "school", shape: "school", label: "City University", x: 17, y: 11 },
     { bid: "bs", cat: "school", shape: "school", label: "Informatics College", x: 27, y: 11 },
@@ -74,7 +74,11 @@
     { bid: "skills", cat: "skills", shape: "workshop", label: "Skills Center", x: 12, y: 19 },
     { bid: "certs", cat: "certs", shape: "hall", label: "Cert Hall", x: 8, y: 11 },
     { bid: "house", cat: "home", shape: "house", label: "My House", x: 19, y: 19 },
-    { bid: "post", cat: "contact", shape: "post", label: "Contact", x: 36, y: 19 }
+    { bid: "post", cat: "contact", shape: "post", label: "Contact", x: 36, y: 19 },
+    // Bonus developer workshop: small (3 tiles wide), just east of the
+    // spawn crossroads on the south side of Main Street. Not a quest
+    // place: it never counts toward the 15.
+    { bid: "devshop", cat: "projects", shape: "devworkshop", label: "Developer Workshop", x: 31, y: 16, w: 3 }
   ];
   // Hidden treasure chest spots: tucked-away corners and edges, each
   // clear of buildings, files, lamps, roads, ponds, and play anchors.
@@ -111,6 +115,7 @@
     { id: "house", cat: "home", kind: "building", bid: "house", label: "My House", title: "About Sumit", x: 19, y: 19,
       body: "• Software Engineer based in Seattle, WA, open to relocation and remote work\n• Builds production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems\n• Focused on reliable, well-tested software that cuts manual work and improves performance\n• Graduating Dec 2026, available from Jan 4, 2027" },
     { id: "post", cat: "contact", kind: "building", bid: "post", label: "Contact", title: "Contact", x: 36, y: 19,
+      linkedin: "https://www.linkedin.com/in/sumitkc74", github: "https://github.com/Sumitkc74",
       body: "• Email: sumitkc74@gmail.com\n• LinkedIn: https://www.linkedin.com/in/sumitkc74\n• GitHub: https://github.com/Sumitkc74\n• Open to opportunities, relocation, and remote work" },
     { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 3, y: 3, github: "https://github.com/Sumitkc74/CarePolicyGuard",
       body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 56–58 of 84 development cases decided correctly with zero false approvals, versus 37 of 84 for the deterministic-only baseline\n• Author-written synthetic cases, not clinical or held-out validation\n• Uncertain cases defer to human review instead of guessing" },
@@ -127,6 +132,13 @@
     { id: "spam", cat: "projects", kind: "file", label: "Spam Detection", title: "AI-Powered Spam Detection", x: 27, y: 25, github: "https://github.com/Sumitkc74/Spam_Detection",
       body: "• Team project with Megha Narendra Simha, Sai Shruthi Sridhar, and Likhitha Lakshmi Gudivada\n• SMS spam classification system comparing six classifiers using Bag-of-Words and TF-IDF text features\n• Linear SVM selected at 98.1% accuracy with the best precision and recall balance in the project evaluation" }
   ];
+  // Bonus project, exclusive to the game: the game itself. Kept out of
+  // PLACES and QUEST_ORDER on purpose, so the quest stays 15 places;
+  // nearestPlace still considers it so Space/tap/prompt work the same.
+  var BONUS = { id: "devshop", cat: "projects", kind: "building", bid: "devshop", bonus: true,
+    label: "Developer Workshop", title: "Developer Workshop — Portfolio Quest", x: 31, y: 16,
+    source: "https://github.com/Sumitkc74/portfolio/blob/main/game.js",
+    body: "• Bonus project, exclusive to this game — it does not count toward the 15 quest places\n• Framework-free canvas town: keyboard and touch movement, drag/pinch camera, day and night, animals, playgrounds, a kickable soccer ball, and progress that survives refresh\n• A technical decision I am proud of: the proximity prompt and the Space/tap handler follow the same nearest-wins decision order (ride, ball, pet, mailbox, place, chest), so the prompt never promises a different action than the one that happens\n• Layout changes are checked with a breadth-first reachability pass from spawn, so no building front, file, or playground can be walled off by scenery\n• The site's Trusted Types and CSP rules block innerHTML and inline scripts, so every DOM node here is built with createElement and textContent" };
   // Quest order for the guide arrow: home first, then straight to a
   // standout project (MealMate.ai, the nearer of the standout projects
   // to the house), the remaining projects, then education, jobs,
@@ -166,7 +178,8 @@
     skills: "Languages, frameworks, AI and ML, cloud, and databases — RAG, LangGraph multi-agent systems, AWS, and more.",
     certs: "Five Microsoft certifications: SQL AI Developer, Fabric Data Engineer, Azure Administrator, Azure AI Fundamentals, Azure Data Fundamentals.",
     house: "Software Engineer in Seattle, open to relocation and remote work.",
-    post: "Contact — sumitkc74@gmail.com, https://www.linkedin.com/in/sumitkc74, https://github.com/Sumitkc74.",
+    post: "Open to opportunities, relocation, and remote work. Email sumitkc74@gmail.com, or use the buttons below to reach out directly.",
+    devshop: "A portfolio list can describe projects, but it cannot show how I handle interaction, state, and edge cases. I built this town as a framework-free canvas game with keyboard, touch, camera pan and zoom, persistent progress, animals, playgrounds, and a kickable ball. The result is a work sample you are already using, with the source linked below.",
     // Project overviews: exactly three short sentences each — the
     // problem, what was built, and the result — using only facts from
     // the full descriptions below and the main portfolio cards.
@@ -186,7 +199,8 @@
         link: "index.html", linkLabel: "See experience" };
     }
     return { title: entry.title, overview: OVERVIEWS[entry.id] || entry.body,
-      body: entry.body, link: entry.link, linkLabel: entry.linkLabel, demo: entry.demo, github: entry.github };
+      body: entry.body, link: entry.link, linkLabel: entry.linkLabel, demo: entry.demo, github: entry.github,
+      source: entry.source, linkedin: entry.linkedin, contact: entry.id === "post" };
   }
 
   // ---- Map ----
@@ -196,15 +210,17 @@
   // row down to its centre row. Scatter keeps clear of it plus the front
   // row, and the player can never walk through it.
   function topTile(b) { return Math.floor((b.y * TILE + 16 - bldgH(b)) / TILE); }
+  function bldgHalf(b) { return Math.floor((b.w || 5) / 2); }
   function inFootprint(b, tx, ty) {
-    if (tx < b.x - 2 || tx > b.x + 2 || ty < topTile(b) || ty > b.y) return false;
+    var half = bldgHalf(b);
+    if (tx < b.x - half || tx > b.x + half || ty < topTile(b) || ty > b.y) return false;
     if (ty === topTile(b)) {
       // The top row is only a thin strip of roof at its bottom edge on
       // flat roofs (4–8 px), so the whole row looks like open ground
       // behind the building and stays walkable. Stepped and pitched
       // roofs narrow toward the top, so only their top-row corner tiles
       // look open; the middle columns stay solid up there.
-      if (b.shape === "hall" || b.shape === "house") return tx !== b.x - 2 && tx !== b.x + 2;
+      if (b.shape === "hall" || b.shape === "house") return tx !== b.x - half && tx !== b.x + half;
       return false;
     }
     return true;
@@ -215,7 +231,7 @@
   function nearBuilding(x, y) {
     for (var i = 0; i < BLDGS.length; i++) {
       var b = BLDGS[i];
-      if (x >= b.x - 3 && x <= b.x + 3 && y >= topTile(b) - 1 && y <= b.y + 2) return true;
+      if (x >= b.x - bldgHalf(b) - 1 && x <= b.x + bldgHalf(b) + 1 && y >= topTile(b) - 1 && y <= b.y + 2) return true;
     }
     return false;
   }
@@ -597,6 +613,10 @@
   try {
     JSON.parse(localStorage.getItem("portfolioQuestV6") || "[]").forEach(function (id) { if (placeById(id)) visited[id] = true; });
   } catch (e) {}
+  // Bonus workshop visit, tracked separately so it can never inflate
+  // the 15-place quest count or the share text.
+  var bonusVisited = false;
+  try { bonusVisited = localStorage.getItem("portfolioQuestBonus") === "1"; } catch (e) {}
   function saveProgress() {
     try { localStorage.setItem("portfolioQuestV6", JSON.stringify(Object.keys(visited))); } catch (e) { /* ignore */ }
   }
@@ -715,6 +735,7 @@
   }
   function buildingVisited(bid) {
     if (bid === "cityu") return !!visited.ms;
+    if (bid === "devshop") return bonusVisited;
     return !!visited[bid];
   }
   function openDialog(entry) {
@@ -984,6 +1005,10 @@
       btn.textContent = (visited[id] ? "\u2713 " : "") + p.label;
       btn.setAttribute("aria-label", p.label + (visited[id] ? ", visited" : ", not visited yet"));
     });
+    if (placeBtns.devshop) {
+      placeBtns.devshop.textContent = (bonusVisited ? "\u2713 " : "") + BONUS.label + " — Bonus";
+      placeBtns.devshop.setAttribute("aria-label", BONUS.label + ", bonus project, not part of the 15-place quest" + (bonusVisited ? ", visited" : ""));
+    }
   }
   function setPlacesOpen(open) {
     placesOpen = open;
@@ -1004,6 +1029,15 @@
       placeBtns[id] = btn;
       placesListEl.appendChild(btn);
     });
+    var bonusBtn = document.createElement("button");
+    bonusBtn.type = "button";
+    bonusBtn.className = "place-btn";
+    bonusBtn.addEventListener("click", function () {
+      setPlacesOpen(false);
+      enterPlace(BONUS);
+    });
+    placeBtns.devshop = bonusBtn;
+    placesListEl.appendChild(bonusBtn);
     renderPlaces();
   }
   if (placesToggle) placesToggle.addEventListener("click", function () { setPlacesOpen(!placesOpen); SFX.click(); });
@@ -1014,7 +1048,8 @@
   }
   renderQuest();
   document.getElementById("resetBtn").addEventListener("click", function () {
-    visited = {}; rewardPending = false; rewardShown = false;
+    visited = {}; rewardPending = false; rewardShown = false; bonusVisited = false;
+    try { localStorage.removeItem("portfolioQuestBonus"); } catch (e) {}
     if (chestSpot) { try { localStorage.setItem("portfolioQuestChestLast", chestSpot.x + "," + chestSpot.y); } catch (e) {} chestLast = chestSpot; }
     chestSpot = null; chestOpened = false;
     try {
@@ -1074,13 +1109,21 @@
 
   function nearestPlace(maxDist) {
     var best = null, bestDist = 1e9;
-    PLACES.forEach(function (p) {
+    PLACES.concat([BONUS]).forEach(function (p) {
       var d = Math.hypot(p.x * TILE + 8 - player.x, p.y * TILE + 8 - player.y);
       if (d < bestDist) { bestDist = d; best = p; }
     });
     return bestDist <= maxDist ? best : null;
   }
   function enterPlace(entry) {
+    if (entry.bonus) {
+      bonusVisited = true;
+      try { localStorage.setItem("portfolioQuestBonus", "1"); } catch (e) {}
+      renderQuest();
+      SFX.visit();
+      openDialog(entry);
+      return;
+    }
     if (entry.bid === "cityu") { visited.ms = true; visited.ta = true; }
     else visited[entry.id] = true;
     saveProgress(); renderQuest();
@@ -1160,6 +1203,7 @@
       else if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); dialogAdvance(); }
       else if (e.code === "KeyB" && dialog.mode === "details") { dialog.mode = "overview"; dialog.pages = null; }
       else if (e.code === "KeyL" && dialog.b.demo) { SFX.demo(); window.open(dialog.b.demo, "_blank"); }
+      else if (e.code === "KeyL" && dialog.b.source) { SFX.demo(); window.open(dialog.b.source, "_blank"); }
       else if (e.code === "KeyL" && dialog.b.github) { SFX.demo(); window.open(dialog.b.github, "_blank"); }
       else if (e.code === "KeyL" && dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); }
       return;
@@ -1199,6 +1243,31 @@
     } catch (e) {}
     if (dialog) dialog.shareLabel = "Copy unavailable";
   }
+  function copyEmail() {
+    function done() { if (dialog) dialog.copyLabel = "Email copied!"; SFX.share(); }
+    function failed() { if (dialog) dialog.copyLabel = "Copy failed"; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText("sumitkc74@gmail.com").then(done, function () { fallbackCopyEmail(done, failed); });
+        return;
+      }
+    } catch (e) {}
+    fallbackCopyEmail(done, failed);
+  }
+  function fallbackCopyEmail(done, failed) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = "sumitkc74@gmail.com";
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) done(); else failed();
+    } catch (e) { failed(); }
+  }
   function doDialogAction(act) {
     if (!dialog) return;
     if (act === "details") { dialog.mode = "details"; dialog.pages = null; SFX.page(); }
@@ -1208,6 +1277,9 @@
     else if (act === "link") { if (dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); } }
     else if (act === "resume") { SFX.click(); window.open("Sumit_KC_Resume.pdf", "_blank"); }
     else if (act === "email") { SFX.click(); window.location.href = "mailto:sumitkc74@gmail.com"; }
+    else if (act === "linkedin") { if (dialog.b.linkedin) { SFX.demo(); window.open(dialog.b.linkedin, "_blank"); } }
+    else if (act === "copyemail") { copyEmail(); }
+    else if (act === "source") { if (dialog.b.source) { SFX.demo(); window.open(dialog.b.source, "_blank"); } }
     else if (act === "share") { copyShareLink(); }
     else if (act === "close") closeDialog();
   }
@@ -1364,9 +1436,10 @@
     if (wx >= mc.x - 11 - tapPad && wx <= mc.x + 13 + tapPad && wy >= mc.y - 12 - tapPad && wy <= mc.y + 12 + tapPad) { toggleMailbox(); return; }
     for (var i = 0; i < BLDGS.length; i++) {
       var b = BLDGS[i], cx = b.x * TILE + 8, cy = b.y * TILE + 8, H = bldgH(b);
-      if (wx >= cx - 52 && wx <= cx + 44 && wy >= cy + 8 - H - 10 && wy <= cy + 12) {
-        var entry = null;
-        for (var j = 0; j < PLACES.length; j++) if (PLACES[j].bid === b.bid) { entry = PLACES[j]; break; }
+      var tapL = b.w ? 28 : 52, tapR = b.w ? 28 : 44;
+      if (wx >= cx - tapL && wx <= cx + tapR && wy >= cy + 8 - H - 10 && wy <= cy + 12) {
+        var entry = b.bid === "devshop" ? BONUS : null;
+        for (var j = 0; !entry && j < PLACES.length; j++) if (PLACES[j].bid === b.bid) { entry = PLACES[j]; break; }
         if (entry) enterPlace(entry);
         return;
       }
@@ -1874,7 +1947,66 @@
       ctx.fillStyle = "#3a2a18"; ctx.fillRect(cx - 1, cy + 2, 2, 3);
     }
   }
+  function drawDevWorkshop(b) {
+    // Small bonus workshop: 3 tiles wide, blue roof, code window.
+    var cx = b.x * TILE + 8, cy = b.y * TILE + 8;
+    var H = bldgH(b), base = cy + 8, roofTop = base - H, wallTop = roofTop + 14;
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.fillRect(cx - 26, base + 1, 52, 3);
+    ctx.fillStyle = "#efe6cc"; ctx.fillRect(cx - 24, wallTop, 48, H - 14);
+    for (var row = 0; row < (H - 14) / 4; row++) {
+      ctx.fillStyle = "rgba(0,0,0,0.12)";
+      ctx.fillRect(cx - 24, wallTop + row * 4, 48, 1);
+    }
+    ctx.fillStyle = ROOF.devworkshop; ctx.fillRect(cx - 26, roofTop, 52, 14);
+    ctx.fillStyle = "rgba(0,0,0,0.20)";
+    for (var sx = 0; sx < 52; sx += 8) ctx.fillRect(cx - 26 + sx, roofTop, 1, 14);
+    ctx.fillRect(cx - 26, roofTop + 13, 52, 1);
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.fillRect(cx - 26, roofTop, 52, 2);
+    ctx.fillStyle = "rgba(0,0,0,0.30)";
+    ctx.fillRect(cx - 24, wallTop, 48, 2);
+    // Name on the roof band, two short lines.
+    ctx.textAlign = "center";
+    ctx.font = "bold 7px system-ui, sans-serif";
+    ["Developer", "Workshop"].forEach(function (line, i) {
+      ctx.lineWidth = 2; ctx.strokeStyle = "#17213a";
+      ctx.strokeText(line, cx, roofTop + 7 + i * 7);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(line, cx, roofTop + 7 + i * 7);
+    });
+    ctx.textAlign = "left";
+    // Code window: dark screen with bracket glyphs.
+    ctx.fillStyle = "#f2ead8"; ctx.fillRect(cx - 21, wallTop + 3, 17, 13);
+    ctx.fillStyle = night ? "#ffd97a" : "#17213a"; ctx.fillRect(cx - 20, wallTop + 4, 15, 11);
+    ctx.fillStyle = night ? "#17213a" : "#7ee2a8";
+    ctx.font = "bold 7px monospace";
+    ctx.fillText("</>", cx - 19, wallTop + 12);
+    // Door and steps.
+    ctx.fillStyle = "#6b4a2f"; ctx.fillRect(cx + 6, base - 15, 11, 15);
+    ctx.fillStyle = "rgba(0,0,0,0.30)"; ctx.fillRect(cx + 11, base - 13, 1, 11);
+    ctx.fillStyle = "#f6d743"; ctx.fillRect(cx + 8, base - 8, 1, 1);
+    ctx.fillStyle = "#b8a98a"; ctx.fillRect(cx + 3, base, 17, 2);
+    ctx.fillStyle = "#a99a7d"; ctx.fillRect(cx + 1, base + 2, 21, 2);
+    // Sign board with the projects icon, west of the door.
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.fillRect(cx - 36, base + 8, 16, 2);
+    ctx.fillStyle = "#6b4a2f"; ctx.fillRect(cx - 29, base + 2, 2, 6);
+    ctx.fillStyle = "#2f3b4d"; ctx.fillRect(cx - 36, base - 10, 16, 12);
+    ctx.strokeStyle = "#f6d743"; ctx.lineWidth = 1;
+    ctx.strokeRect(cx - 36, base - 10, 16, 12);
+    drawCatIcon("projects", cx - 28, base - 4, 4);
+    if (buildingVisited(b.bid)) {
+      ctx.fillStyle = "#f6d743";
+      ctx.beginPath(); ctx.arc(cx - 20, base - 10, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#16202f"; ctx.lineWidth = 1; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 22, base - 10); ctx.lineTo(cx - 20.5, base - 8.5); ctx.lineTo(cx - 18, base - 12);
+      ctx.stroke();
+    }
+  }
   function drawBuilding(b) {
+    if (b.shape === "devworkshop") { drawDevWorkshop(b); return; }
     var cx = b.x * TILE + 8, cy = b.y * TILE + 8;
     var H = bldgH(b), base = cy + 8, roofTop = base - H, wallTop = roofTop + 20;
     var roof = ROOF[b.shape];
@@ -2318,14 +2450,21 @@
     var textW = boxW - pad * 2;
     var stacked = boxW < 520;
     var btnDefs = [];
-    if (dialog.mode === "overview") {
+    if (dialog.mode === "overview" && b.contact) {
+      // Contact is actionable on the first screen.
+      btnDefs = [{ label: "Email", action: "email" }, { label: "LinkedIn", action: "linkedin" },
+        { label: "GitHub", action: "github" }, { label: dialog.copyLabel || "Copy email", action: "copyemail" },
+        { label: "Close", action: "close" }];
+    } else if (dialog.mode === "overview") {
       btnDefs = [{ label: "See details", action: "details" }];
       if (b.demo) btnDefs.push({ label: "Live Demo", action: "demo" });
+      if (b.source) btnDefs.push({ label: "Source", action: "source" });
       if (b.github) btnDefs.push({ label: "GitHub", action: "github" });
       btnDefs.push({ label: "Close", action: "close" });
     } else if (dialog.mode === "details") {
       btnDefs = [{ label: "Back", action: "back" }];
       if (b.demo) btnDefs.push({ label: "Live Demo", action: "demo" });
+      if (b.source) btnDefs.push({ label: "Source", action: "source" });
       if (b.github) btnDefs.push({ label: "GitHub", action: "github" });
       if (b.link) btnDefs.push({ label: b.linkLabel || "Open link", action: "link" });
       btnDefs.push({ label: "Close", action: "close" });
@@ -2394,7 +2533,7 @@
     ty += pageLines.length * lineH2 + 16;
     ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#5a5a5a";
     var hint = "";
-    if (dialog.mode === "overview") hint = "Tap See details for more · Esc to close";
+    if (dialog.mode === "overview") hint = b.contact ? "Tap a button below · Esc to close" : "Tap See details for more · Esc to close";
     else if (dialog.mode === "details") {
       hint = dialog.pages.length > 1
         ? "Page " + (dialog.page + 1) + "/" + dialog.pages.length + " — Space for more · B back · Esc close"
@@ -2411,9 +2550,9 @@
       btnDefs.forEach(function (bd, i) {
         var r = [bx, ty, bx + widths[i], ty + 44];
         dialog.btnRects[bd.action] = r;
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#c9a227" : "#17213a";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share" || bd.action === "linkedin" || bd.action === "copyemail" || bd.action === "source") ? "#c9a227" : "#17213a";
         rr(r[0], r[1], widths[i], 44, 2); ctx.fill();
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#17213a" : "#ffffff";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share" || bd.action === "linkedin" || bd.action === "copyemail" || bd.action === "source") ? "#17213a" : "#ffffff";
         ctx.textAlign = "left";
         ctx.fillText(bd.label, r[0] + 18, r[1] + 27);
         bx += widths[i] + 10;
@@ -2423,9 +2562,9 @@
       btnDefs.forEach(function (bd) {
         var r = [boxX + pad, by, boxX + boxW - pad, by + 44];
         dialog.btnRects[bd.action] = r;
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#c9a227" : "#17213a";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share" || bd.action === "linkedin" || bd.action === "copyemail" || bd.action === "source") ? "#c9a227" : "#17213a";
         rr(r[0], r[1], boxW - pad * 2, 44, 2); ctx.fill();
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share") ? "#17213a" : "#ffffff";
+        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share" || bd.action === "linkedin" || bd.action === "copyemail" || bd.action === "source") ? "#17213a" : "#ffffff";
         ctx.textAlign = "left";
         ctx.fillText(bd.label, r[0] + 18, r[1] + 27);
         by += 52;
@@ -2451,7 +2590,7 @@
     }
     BLDGS.forEach(function (b) {
       m.fillStyle = buildingVisited(b.bid) ? "#d9a441" : "#17213a";
-      m.fillRect((b.x - 2) * MINITILE, topTile(b) * MINITILE, 5 * MINITILE, (b.y - topTile(b) + 1) * MINITILE);
+      m.fillRect((b.x - bldgHalf(b)) * MINITILE, topTile(b) * MINITILE, (b.w || 5) * MINITILE, (b.y - topTile(b) + 1) * MINITILE);
     });
     PLACES.forEach(function (p) {
       if (p.kind !== "file") return;
@@ -2459,11 +2598,11 @@
       m.fillRect(p.x * MINITILE, p.y * MINITILE, MINITILE, MINITILE);
     });
     // Building names, each placed to stay clear of its neighbours.
-    var labelSide = { cityu: "above", bs: "above", certs: "aboveRight", skills: "left", house: "above", post: "right", aank: "below" };
-    var labelText = { cityu: "CityU", bs: "Informatics", certs: "Cert Hall", skills: "Skills", house: "My House", post: "Contact", aank: "Aankhijhyal" };
+    var labelSide = { cityu: "above", bs: "above", certs: "aboveRight", skills: "left", house: "above", post: "right", aank: "below", devshop: "below" };
+    var labelText = { cityu: "CityU", bs: "Informatics", certs: "Cert Hall", skills: "Skills", house: "My House", post: "Contact", aank: "Aankhijhyal", devshop: "Dev Shop" };
     m.font = "bold 9px system-ui, sans-serif";
     BLDGS.forEach(function (b) {
-      var rx = (b.x - 2) * MINITILE, rw = 5 * MINITILE, rt = topTile(b) * MINITILE, rb = (b.y + 1) * MINITILE;
+      var rx = (b.x - bldgHalf(b)) * MINITILE, rw = (b.w || 5) * MINITILE, rt = topTile(b) * MINITILE, rb = (b.y + 1) * MINITILE;
       var side = labelSide[b.bid], tx, ty;
       if (side === "above") { m.textAlign = "left"; tx = rx; ty = rt - 4; }
       else if (side === "aboveRight") { m.textAlign = "right"; tx = rx + rw; ty = rt - 4; }
@@ -2585,6 +2724,7 @@
       if (p.kind === "play") playSign((p.x0 + p.x1 + 1) / 2 * TILE, p.y0 * TILE - 8, p.name);
     });
     playSign(BALL.homeX, BALL.homeY - 20, "Soccer ball");
+    playSign(BONUS.x * TILE + 8, BONUS.y * TILE - 34, "Developer Workshop \u00b7 Bonus");
     playSign(mc.x, mc.y - 20, "Mailbox");
     playSign(36 * TILE + 8, 9 * TILE - 14, "Pond \u2014 swim");
     playSign(6 * TILE + 8, 19 * TILE - 22, "Pond \u2014 swim");
@@ -2885,7 +3025,8 @@
         // The sign tick, repainted bright so the dimming does not wash
         // it out like it did the painted names.
         if (buildingVisited(b.bid)) {
-          var tx = (cx - 30 - camX) * k, ty = (base - 10 - camY) * k;
+          var tickOff = b.shape === "devworkshop" ? 20 : 30;
+          var tx = (cx - tickOff - camX) * k, ty = (base - 10 - camY) * k;
           if (tx > -20 && tx < W + 20 && ty > -20 && ty < H + 20) {
             ctx.fillStyle = "#f6d743";
             ctx.beginPath(); ctx.arc(tx, ty, 4 * k, 0, Math.PI * 2); ctx.fill();
@@ -2902,13 +3043,13 @@
           if ((wallTop + 12 - camY) * k < -20 || (wallTop + 2 - camY) * k > H + 20) return;
           litText(b.label, bcx, (wallTop + 9 - camY) * k);
         } else {
-          var nameLines = wrapLines(b.label, font, 74 * k, 2);
-          var nameY = nameLines.length > 1 ? roofTop + 8 : roofTop + 13;
+          var nameLines = b.shape === "devworkshop" ? ["Developer", "Workshop"] : wrapLines(b.label, font, 74 * k, 2);
+          var nameY = b.shape === "devworkshop" ? roofTop + 7 : (nameLines.length > 1 ? roofTop + 8 : roofTop + 13);
           var stripY = nameLines.length > 1 ? roofTop : roofTop + 4;
           var stripH = nameLines.length > 1 ? 20 : 12;
           if ((stripY + stripH - camY) * k < -20 || (stripY - camY) * k > H + 20) return;
           nameLines.forEach(function (line, i) {
-            litText(line, bcx, (nameY + i * 9 - camY) * k);
+            litText(line, bcx, (nameY + i * (b.shape === "devworkshop" ? 7 : 9) - camY) * k);
           });
         }
       });
