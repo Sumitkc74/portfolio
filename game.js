@@ -4,8 +4,9 @@
 // and hand), redrawn as a small game sprite. All buildings sit close to
 // the spawn crossroads, each building type looks different, the player
 // can never walk through a building, and the camera can be dragged to
-// look around without moving the character. Dialogs show a short
-// overview first and the full description only on "See details".
+// look around without moving the character. Dialogs are accessible
+// HTML over the map (real heading, text, links and buttons), showing a
+// short overview first and the full description only on "See details".
 (function () {
   "use strict";
 
@@ -617,6 +618,16 @@
   // the 15-place quest count or the share text.
   var bonusVisited = false;
   try { bonusVisited = localStorage.getItem("portfolioQuestBonus") === "1"; } catch (e) {}
+  // First-featured-project payoff: shown once per progress, when the
+  // first project dialog closes. Progress that already includes a
+  // project (from before this payoff existed) counts as shown, so it
+  // never fires late as a "first" project that is not one.
+  var payoffShown = false;
+  try { payoffShown = localStorage.getItem("portfolioQuestFirstProjectPayoff") === "1"; } catch (e) {}
+  if (!payoffShown && PLACES.some(function (pl) { return pl.cat === "projects" && visited[pl.id]; })) {
+    payoffShown = true;
+    try { localStorage.setItem("portfolioQuestFirstProjectPayoff", "1"); } catch (e) {}
+  }
   function saveProgress() {
     try { localStorage.setItem("portfolioQuestV6", JSON.stringify(Object.keys(visited))); } catch (e) { /* ignore */ }
   }
@@ -680,6 +691,16 @@
   var howtoEl = document.getElementById("howto");
   var loadMsgEl = document.getElementById("loadScreen");
   var howtoOpen = false;
+  var dialogBackdropEl = document.getElementById("dialogBackdrop");
+  var dialogEl = document.getElementById("gameDialog");
+  var dialogTitleEl = document.getElementById("dialogTitle");
+  var dialogBodyEl = document.getElementById("dialogBody");
+  var dialogHintEl = document.getElementById("dialogHint");
+  var dialogActionsEl = document.getElementById("dialogActions");
+  var dialogTrophyEl = document.getElementById("dialogTrophy");
+  var payoffToastEl = document.getElementById("payoffToast");
+  var srAnnouncerEl = document.getElementById("srAnnouncer");
+  var pendingOpener = null; // element focus returns to when a dialog closes
   function showHowto() { howtoOpen = true; howtoEl.hidden = false; }
   function hideHowto() {
     howtoOpen = false; howtoEl.hidden = true;
@@ -743,10 +764,155 @@
     if (bid === "devshop") return bonusVisited;
     return !!visited[bid];
   }
-  function openDialog(entry) {
-    dialog = { b: dialogFor(entry), mode: "overview", page: 0, lines: null, titleLines: null, pages: null, wrapWidth: -1, modeCache: null, btnRects: null, linkRect: null, closeRect: null, box: null };
-    SFX.open();
+
+  // ---- Accessible HTML dialogs (v65) ----
+  // Every dialog (place/project, workshop bonus, contact, chest and
+  // completion rewards, mailbox letter, animal) is real DOM over the
+  // map: heading, text, and real links/buttons, built only with
+  // createElement/textContent for Trusted Types/CSP. Focus moves into
+  // the dialog on open, Tab cycles inside it, Esc closes, and focus
+  // returns to whatever opened it (a Places item's toggle, or canvas).
+  function announce(msg) { if (srAnnouncerEl) srAnnouncerEl.textContent = msg; }
+  function focusEl(el) { if (el && typeof el.focus === "function") el.focus(); }
+  function clearChildren(el) { while (el && el.firstChild) el.removeChild(el.firstChild); }
+  function dialogActionDefs() {
+    var b = dialog.b;
+    if (dialog.mode === "overview" && b.contact) {
+      return [{ label: "Email", href: "mailto:sumitkc74@gmail.com" },
+        { label: "LinkedIn", href: b.linkedin }, { label: "GitHub", href: b.github },
+        { label: dialog.copyLabel || "Copy email", action: "copyemail" },
+        { label: "Close", action: "close" }];
+    }
+    if (dialog.mode === "overview") {
+      var defs = [{ label: "See details", action: "details", gold: true }];
+      if (b.demo) defs.push({ label: "Live Demo", href: b.demo, gold: true });
+      if (b.source) defs.push({ label: "Source", href: b.source, gold: true });
+      if (b.github) defs.push({ label: "GitHub", href: b.github, gold: true });
+      defs.push({ label: "Close", action: "close" });
+      return defs;
+    }
+    if (dialog.mode === "details") {
+      var ddefs = [{ label: "Back", action: "back" }];
+      if (b.demo) ddefs.push({ label: "Live Demo", href: b.demo, gold: true });
+      if (b.source) ddefs.push({ label: "Source", href: b.source, gold: true });
+      if (b.github) ddefs.push({ label: "GitHub", href: b.github, gold: true });
+      if (b.link) ddefs.push({ label: b.linkLabel || "Open link", href: b.link, gold: true });
+      ddefs.push({ label: "Close", action: "close" });
+      return ddefs;
+    }
+    if (dialog.mode === "letter" || dialog.mode === "animal") return [{ label: "Close", action: "close" }];
+    // Reward dialogs (Portfolio Master and the treasure chest).
+    return [{ label: "View r\u00e9sum\u00e9", href: "Sumit_KC_Resume.pdf", gold: true },
+      { label: "Get in touch", href: "mailto:sumitkc74@gmail.com", gold: true },
+      { label: dialog.shareLabel || "Copy share link", action: "share", gold: true },
+      { label: "Close", action: "close" }];
+  }
+  function renderDialogBody() {
+    clearChildren(dialogBodyEl);
+    var b = dialog.b;
+    var text = dialog.mode === "overview" ? (b.overview || b.body) : b.body;
+    var list = null;
+    String(text || "").split("\n").forEach(function (line) {
+      var trimmed = line.trim();
+      if (!trimmed) { list = null; return; }
+      if (trimmed.charAt(0) === "\u2022") {
+        if (!list) { list = document.createElement("ul"); dialogBodyEl.appendChild(list); }
+        var li = document.createElement("li");
+        li.textContent = trimmed.replace(/^\u2022\s*/, "");
+        list.appendChild(li);
+      } else if (dialog.mode === "details" && trimmed.length <= 40 && !/[.!?]$/.test(trimmed)) {
+        list = null;
+        var h = document.createElement("h3");
+        h.textContent = trimmed;
+        dialogBodyEl.appendChild(h);
+      } else {
+        list = null;
+        var para = document.createElement("p");
+        para.textContent = trimmed;
+        dialogBodyEl.appendChild(para);
+      }
+    });
+  }
+  function renderDialog() {
+    if (!dialog || !dialogEl) return;
+    var b = dialog.b;
+    dialogTitleEl.textContent = b.title || "";
+    if (dialogTrophyEl) dialogTrophyEl.hidden = !b.trophy;
+    renderDialogBody();
+    dialogHintEl.textContent = dialog.mode === "overview"
+      ? (b.contact ? "Use the buttons below \u00b7 Esc to close" : "See details for more \u00b7 Esc to close")
+      : dialog.mode === "details" ? "Back for the overview \u00b7 Esc to close"
+      : "Esc to close";
+    clearChildren(dialogActionsEl);
+    dialogActionDefs().forEach(function (def) {
+      var el;
+      if (def.href) {
+        el = document.createElement("a");
+        el.setAttribute("href", def.href);
+        if (def.href.indexOf("mailto:") !== 0) {
+          el.setAttribute("target", "_blank");
+          el.setAttribute("rel", "noopener");
+        }
+        el.addEventListener("click", function () { SFX.demo(); });
+      } else {
+        el = document.createElement("button");
+        el.type = "button";
+        el.addEventListener("click", function () { doDialogAction(def.action); });
+        if (def.action === "copyemail") dialog.copyBtn = el;
+        if (def.action === "share") dialog.shareBtn = el;
+      }
+      el.className = "dialog-btn" + (def.gold || def.href ? " dialog-btn-gold" : "");
+      el.textContent = def.label;
+      dialogActionsEl.appendChild(el);
+    });
+    if (dialogBackdropEl) dialogBackdropEl.hidden = false;
+  }
+  function showDialog(state) {
+    var opener = pendingOpener;
+    pendingOpener = null;
+    if (!opener) {
+      var ae = document.activeElement;
+      opener = (ae && ae !== document.body && ae.tagName && /^(BUTTON|A)$/.test(ae.tagName)) ? ae : canvas;
+    }
+    state.opener = opener;
+    dialog = state;
+    keys = {};
+    renderDialog();
+    announce((state.b.title || "Dialog") + " opened");
+    focusEl(dialogEl);
     joyEnd();
+  }
+  function hideDialogDom() { if (dialogBackdropEl) dialogBackdropEl.hidden = true; }
+  function showPayoff() {
+    if (payoffShown) return;
+    payoffShown = true;
+    try { localStorage.setItem("portfolioQuestFirstProjectPayoff", "1"); } catch (e) {}
+    if (payoffToastEl) payoffToastEl.hidden = false;
+    announce("First project found. R\u00e9sum\u00e9 and contact are here anytime.");
+    SFX.reward();
+    if (!reducedMotion) {
+      confetti = [];
+      var cols = ["#f6d743", "#ff7aa2", "#4db6e2", "#7ed37e", "#ffffff"];
+      for (var ci = 0; ci < 40; ci++) confetti.push({
+        x: player.x, y: player.y - 10,
+        vx: (Math.random() - 0.5) * 110, vy: -40 - Math.random() * 80,
+        life: 1.0 + Math.random() * 0.6, age: 0, color: cols[ci % cols.length],
+        size: 1.6 + Math.random() * 1.8 });
+    }
+  }
+  function hidePayoff() { if (payoffToastEl) payoffToastEl.hidden = true; }
+  if (dialogBackdropEl) dialogBackdropEl.addEventListener("click", function (e) {
+    if (e.target === dialogBackdropEl) closeDialog();
+  });
+  var payoffDismissEl = document.getElementById("payoffDismiss");
+  if (payoffDismissEl) payoffDismissEl.addEventListener("click", function () { hidePayoff(); SFX.click(); focusEl(canvas); });
+  ["payoffResume", "payoffContact"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("click", function () { SFX.demo(); });
+  });
+  function openDialog(entry, firstProject) {
+    SFX.open();
+    showDialog({ b: dialogFor(entry), mode: "overview", firstProject: !!firstProject });
   }
   function nearestAnimal(maxDist) {
     var best = null, bestDist = 1e9;
@@ -760,10 +926,8 @@
     a.happyUntil = performance.now() + 2800;
     ANIMALS.forEach(function (o) { if (o !== a) { o.followUntil = 0; o.returning = true; } });
     a.dir = player.x >= a.x ? 1 : -1;
-    dialog = { b: { title: a.name + " the " + a.species, body: a.note },
-      mode: "animal", animal: a, page: 0, lines: null, titleLines: null, pages: null, wrapWidth: -1, modeCache: null, btnRects: null, linkRect: null, closeRect: null, box: null };
     SFX.animal(a.kind);
-    joyEnd();
+    showDialog({ b: { title: a.name + " the " + a.species, body: a.note }, mode: "animal", animal: a });
   }
   function animalTileOk(a, tx, ty) {
     if (tx < 1 || ty < 1 || tx >= COLS - 1 || ty >= ROWS - 1) return false;
@@ -979,25 +1143,32 @@
     } else BALL.stuckT = 0;
   }
   function closeDialog() {
-    var hadDialog = !!dialog;
+    if (!dialog) { hideDialogDom(); return; }
+    var closing = dialog;
     // After petting, the animal follows briefly, then heads home.
-    if (dialog && dialog.mode === "animal" && dialog.animal) {
-      dialog.animal.followUntil = performance.now() + 20000;
-      dialog.animal.returning = false;
-      dialog.animal.wait = 0;
+    if (closing.mode === "animal" && closing.animal) {
+      closing.animal.followUntil = performance.now() + 20000;
+      closing.animal.returning = false;
+      closing.animal.wait = 0;
     }
     dialog = null;
-    if (hadDialog && !(rewardPending && !rewardShown)) SFX.close();
+    hideDialogDom();
+    keys = {};
     // Visiting everything earns the Portfolio Master reward, shown once
     // the last detail panel closes.
     if (rewardPending && !rewardShown) {
       rewardPending = false; rewardShown = true;
       try { localStorage.setItem("portfolioQuestV6Reward", "1"); } catch (e) {}
       SFX.reward();
-      dialog = { b: { title: "Portfolio Master!", trophy: true,
-        body: "You visited all 15 places — every school, workplace, project file, skill hall, certificate, and home. Your robot's antenna turned gold. See Sumit's resume, or reach out by email." },
-        mode: "reward", page: 0, lines: null, titleLines: null, pages: null, wrapWidth: -1, modeCache: null, btnRects: null, linkRect: null, closeRect: null, box: null };
+      pendingOpener = closing.opener;
+      showDialog({ b: { title: "Portfolio Master!", trophy: true,
+        body: "You visited all 15 places \u2014 every school, workplace, project file, skill hall, certificate, and home. Your robot's antenna turned gold. See Sumit's resume, or reach out by email." },
+        mode: "reward" });
+      return;
     }
+    SFX.close();
+    focusEl(closing.opener || canvas);
+    if (closing.firstProject) showPayoff();
   }
   // Keyboard-focusable list of all 15 places: real buttons that open
   // the same dialogs as walking up to a place, for visitors who cannot
@@ -1029,6 +1200,7 @@
       btn.className = "place-btn";
       btn.addEventListener("click", function () {
         setPlacesOpen(false);
+        pendingOpener = placesToggle;
         enterPlace(p);
       });
       placeBtns[id] = btn;
@@ -1039,6 +1211,7 @@
     bonusBtn.className = "place-btn";
     bonusBtn.addEventListener("click", function () {
       setPlacesOpen(false);
+      pendingOpener = placesToggle;
       enterPlace(BONUS);
     });
     placeBtns.devshop = bonusBtn;
@@ -1054,6 +1227,8 @@
   renderQuest();
   document.getElementById("resetBtn").addEventListener("click", function () {
     visited = {}; rewardPending = false; rewardShown = false; bonusVisited = false;
+    payoffShown = false; hidePayoff();
+    try { localStorage.removeItem("portfolioQuestFirstProjectPayoff"); } catch (e) {}
     try { localStorage.removeItem("portfolioQuestBonus"); } catch (e) {}
     if (chestSpot) { try { localStorage.setItem("portfolioQuestChestLast", chestSpot.x + "," + chestSpot.y); } catch (e) {} chestLast = chestSpot; }
     chestSpot = null; chestOpened = false;
@@ -1129,21 +1304,22 @@
       openDialog(entry);
       return;
     }
+    var firstProject = entry.cat === "projects" &&
+      !PLACES.some(function (pl) { return pl.cat === "projects" && visited[pl.id]; });
     if (entry.bid === "cityu") { visited.ms = true; visited.ta = true; }
     else visited[entry.id] = true;
     saveProgress(); renderQuest();
     SFX.visit();
     if (allFound()) rewardPending = true;
-    openDialog(entry);
+    openDialog(entry, firstProject);
   }
   function enterChest() {
     chestOpened = true;
     try { localStorage.setItem("portfolioQuestChest", "1"); } catch (e) {}
     SFX.chest();
-    dialog = { b: { title: "Hidden Treasure!",
-      body: "You found the hidden treasure! You explored every place in Sumit's town — schools, workplaces, projects, skills, certificates, home, and contact. The real treasure is the whole story. Thanks for playing!" },
-      mode: "reward", page: 0, lines: null, titleLines: null, pages: null, wrapWidth: -1, modeCache: null, btnRects: null, linkRect: null, closeRect: null, box: null };
-    joyEnd();
+    showDialog({ b: { title: "Hidden Treasure!", trophy: true,
+      body: "You found the hidden treasure! You explored every place in Sumit's town \u2014 schools, workplaces, projects, skills, certificates, home, and contact. The real treasure is the whole story. Thanks for playing!" },
+      mode: "reward" });
   }
   function mailboxCenter() {
     var post = null;
@@ -1154,11 +1330,10 @@
   function toggleMailbox() {
     mailboxOpen = !mailboxOpen;
     if (mailboxOpen) {
-      dialog = { b: { title: "You've got mail!",
-        body: "A letter from Sumit: Hello, traveller! Thanks for visiting my little town. Every building and file here is a piece of my story — school, work, projects, and home. Enjoy exploring, and don't miss the hidden treasure. — Sumit" },
-        mode: "letter", page: 0, lines: null, titleLines: null, pages: null, wrapWidth: -1, modeCache: null, btnRects: null, linkRect: null, closeRect: null, box: null };
-      joyEnd();
       SFX.mail();
+      showDialog({ b: { title: "You've got mail!",
+        body: "A letter from Sumit: Hello, traveller! Thanks for visiting my little town. Every building and file here is a piece of my story \u2014 school, work, projects, and home. Enjoy exploring, and don't miss the hidden treasure. \u2014 Sumit" },
+        mode: "letter" });
     }
   }
   function tryEnter() {
@@ -1204,13 +1379,28 @@
       return;
     }
     if (dialog) {
+      // Movement keys never leak to the game while a dialog is open;
+      // Space/Enter activate the focused link/button natively.
+      if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = false; e.preventDefault(); return; }
       if (e.code === "Escape") { e.preventDefault(); closeDialog(); }
-      else if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); dialogAdvance(); }
-      else if (e.code === "KeyB" && dialog.mode === "details") { dialog.mode = "overview"; dialog.pages = null; }
-      else if (e.code === "KeyL" && dialog.b.demo) { SFX.demo(); window.open(dialog.b.demo, "_blank"); }
-      else if (e.code === "KeyL" && dialog.b.source) { SFX.demo(); window.open(dialog.b.source, "_blank"); }
-      else if (e.code === "KeyL" && dialog.b.github) { SFX.demo(); window.open(dialog.b.github, "_blank"); }
-      else if (e.code === "KeyL" && dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); }
+      else if (e.code === "Tab") {
+        e.preventDefault();
+        var focusables = dialogActionsEl ? Array.prototype.slice.call(dialogActionsEl.children) : [];
+        if (!focusables.length) { focusEl(dialogEl); return; }
+        var idx = focusables.indexOf(document.activeElement);
+        var next = e.shiftKey
+          ? (idx <= 0 ? focusables[focusables.length - 1] : focusables[idx - 1])
+          : (idx === -1 || idx === focusables.length - 1 ? focusables[0] : focusables[idx + 1]);
+        focusEl(next);
+      }
+      else if ((e.code === "Space" || e.code === "Enter") &&
+               !(e.target && e.target.closest && e.target.closest("button, a"))) {
+        e.preventDefault(); dialogAdvance();
+      }
+      else if (e.code === "KeyB" && dialog.mode === "details") doDialogAction("back");
+      else if (e.code === "KeyL" && (dialog.b.demo || dialog.b.source || dialog.b.github || dialog.b.link)) {
+        SFX.demo(); window.open(dialog.b.demo || dialog.b.source || dialog.b.github || dialog.b.link, "_blank");
+      }
       return;
     }
     // Let Space/Enter activate a focused HUD button or link natively
@@ -1230,27 +1420,24 @@
   document.addEventListener("keyup", function (e) { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
   function dialogAdvance() {
     if (!dialog) return;
-    if (dialog.mode === "overview") { dialog.mode = "details"; dialog.pages = null; SFX.page(); }
-    else if (dialog.mode === "details") {
-      if (dialog.page < dialog.pages.length - 1) { dialog.page++; SFX.page(); }
-      else closeDialog();
-    } else closeDialog();
+    if (dialog.mode === "overview" && !dialog.b.contact) doDialogAction("details");
+    else closeDialog();
   }
   function visitedCount() { return Object.keys(visited).length; }
   function copyShareLink() {
     var text = "I visited " + visitedCount() + "/15 places in Sumit K C's Portfolio Quest: " + window.location.href;
-    function done() { if (dialog) dialog.shareLabel = "Link copied!"; SFX.share(); }
+    function done() { if (dialog) { dialog.shareLabel = "Link copied!"; if (dialog.shareBtn) dialog.shareBtn.textContent = "Link copied!"; } SFX.share(); }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function () { if (dialog) dialog.shareLabel = "Copy failed"; });
+        navigator.clipboard.writeText(text).then(done, function () { if (dialog) { dialog.shareLabel = "Copy failed"; if (dialog.shareBtn) dialog.shareBtn.textContent = "Copy failed"; } });
         return;
       }
     } catch (e) {}
-    if (dialog) dialog.shareLabel = "Copy unavailable";
+    if (dialog) { dialog.shareLabel = "Copy unavailable"; if (dialog.shareBtn) dialog.shareBtn.textContent = "Copy unavailable"; }
   }
   function copyEmail() {
-    function done() { if (dialog) dialog.copyLabel = "Email copied!"; SFX.share(); }
-    function failed() { if (dialog) dialog.copyLabel = "Copy failed"; }
+    function done() { if (dialog) { dialog.copyLabel = "Email copied!"; if (dialog.copyBtn) dialog.copyBtn.textContent = "Email copied!"; } SFX.share(); }
+    function failed() { if (dialog) { dialog.copyLabel = "Copy failed"; if (dialog.copyBtn) dialog.copyBtn.textContent = "Copy failed"; } }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText("sumitkc74@gmail.com").then(done, function () { fallbackCopyEmail(done, failed); });
@@ -1275,8 +1462,8 @@
   }
   function doDialogAction(act) {
     if (!dialog) return;
-    if (act === "details") { dialog.mode = "details"; dialog.pages = null; SFX.page(); }
-    else if (act === "back") { dialog.mode = "overview"; dialog.pages = null; SFX.page(); }
+    if (act === "details") { dialog.mode = "details"; SFX.page(); renderDialog(); focusEl(dialogEl); announce(dialog.b.title + " details"); }
+    else if (act === "back") { dialog.mode = "overview"; SFX.page(); renderDialog(); focusEl(dialogEl); }
     else if (act === "demo") { if (dialog.b.demo) { SFX.demo(); window.open(dialog.b.demo, "_blank"); } }
     else if (act === "github") { if (dialog.b.github) { SFX.demo(); window.open(dialog.b.github, "_blank"); } }
     else if (act === "link") { if (dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); } }
@@ -1426,18 +1613,7 @@
   function handleTap(sx, sy) {
     unlockAudio();
     if (howtoOpen) return;
-    if (dialog) {
-      var d = dialog;
-      var acts = d.btnRects || {};
-      for (var act in acts) {
-        var r = acts[act];
-        if (sx >= r[0] && sx <= r[2] && sy >= r[1] && sy <= r[3]) { doDialogAction(act); return; }
-      }
-      if (d.box && sx >= d.box[0] && sx <= d.box[2] && sy >= d.box[1] && sy <= d.box[3]) {
-        dialogAdvance(); return;
-      }
-      return;
-    }
+    if (dialog) return; // HTML dialog above the canvas handles its own taps
     // The prompt pill is drawn on the canvas, so a tap on it would
     // otherwise map to the world behind it (tapping "Tap to play" by
     // the Classic playground landed on the house-garden bench's tap
@@ -2502,145 +2678,6 @@
       }
     }
   }
-  // In-game dialog: drawn on the canvas itself, never an outside popup.
-  // Overview first; the full description only after "See details".
-  function drawDialog() {
-    if (!dialog) return;
-    var W = VW, H = VH;
-    var b = dialog.b;
-    ctx.save();
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = "rgba(10,16,32,0.35)";
-    ctx.fillRect(0, 0, W, H);
-    var pad = W < 520 ? 20 : 28;
-    var boxW = Math.min(W - 24, 640), boxX = (W - boxW) / 2;
-    var textW = boxW - pad * 2;
-    var stacked = boxW < 520;
-    var btnDefs = [];
-    if (dialog.mode === "overview" && b.contact) {
-      // Contact is actionable on the first screen.
-      btnDefs = [{ label: "Email", action: "email" }, { label: "LinkedIn", action: "linkedin" },
-        { label: "GitHub", action: "github" }, { label: dialog.copyLabel || "Copy email", action: "copyemail" },
-        { label: "Close", action: "close" }];
-    } else if (dialog.mode === "overview") {
-      btnDefs = [{ label: "See details", action: "details" }];
-      if (b.demo) btnDefs.push({ label: "Live Demo", action: "demo" });
-      if (b.source) btnDefs.push({ label: "Source", action: "source" });
-      if (b.github) btnDefs.push({ label: "GitHub", action: "github" });
-      btnDefs.push({ label: "Close", action: "close" });
-    } else if (dialog.mode === "details") {
-      btnDefs = [{ label: "Back", action: "back" }];
-      if (b.demo) btnDefs.push({ label: "Live Demo", action: "demo" });
-      if (b.source) btnDefs.push({ label: "Source", action: "source" });
-      if (b.github) btnDefs.push({ label: "GitHub", action: "github" });
-      if (b.link) btnDefs.push({ label: b.linkLabel || "Open link", action: "link" });
-      btnDefs.push({ label: "Close", action: "close" });
-    } else if (dialog.mode === "letter" || dialog.mode === "animal") {
-      btnDefs = [{ label: "Close", action: "close" }];
-    } else {
-      // Reward dialogs (Portfolio Master and the treasure chest) end
-      // with an easy next step: résumé, get in touch, or share.
-      btnDefs = [{ label: "View résumé", action: "resume" }, { label: "Get in touch", action: "email" },
-        { label: dialog.shareLabel || "Copy share link", action: "share" }, { label: "Close", action: "close" }];
-    }
-    ctx.font = "bold 16px system-ui, sans-serif";
-    var widths = btnDefs.map(function (bd) { return ctx.measureText(bd.label).width + 36; });
-    var totalBtnW = widths.reduce(function (a, c) { return a + c; }, 0) + (btnDefs.length - 1) * 10;
-    var fitsRow = !stacked && totalBtnW <= boxW - pad * 2;
-    var buttonsH = fitsRow ? 44 : btnDefs.length * 52 - 8;
-    if (!dialog.pages || dialog.wrapWidth !== textW || dialog.modeCache !== dialog.mode) {
-      var titleLines = wrapLines(b.title, "bold 22px system-ui, sans-serif", textW, 3);
-      var contentText = dialog.mode === "overview" ? (b.overview || b.body) : b.body;
-      var contentLines = wrapLines(contentText, "18px system-ui, sans-serif", textW, 0);
-      var titleH = titleLines.length * 30;
-      var trophyH = b.trophy ? 48 : 0;
-      var maxBoxH = H - 24;
-      var lineH = W < 520 || H < 500 ? 27 : 30;
-      dialog.lineH = lineH;
-      var perPage = Math.max(1, Math.floor((maxBoxH - (118 + trophyH + titleH + buttonsH)) / lineH));
-      var pages = [];
-      for (var i = 0; i < contentLines.length; i += perPage) pages.push(contentLines.slice(i, i + perPage));
-      if (pages.length === 0) pages = [[]];
-      dialog.titleLines = titleLines; dialog.pages = pages; dialog.wrapWidth = textW; dialog.modeCache = dialog.mode; dialog.page = 0;
-    }
-    var pageLines = dialog.pages[dialog.page] || [];
-    var titleH2 = dialog.titleLines.length * 30;
-    var trophyH2 = b.trophy ? 48 : 0;
-    var lineH2 = dialog.lineH || 30;
-    var boxH = 118 + trophyH2 + titleH2 + pageLines.length * lineH2 + buttonsH;
-    var boxY = Math.max(12, Math.min((H - boxH) / 2, H - boxH - 12));
-    dialog.box = [boxX, boxY, boxX + boxW, boxY + boxH];
-    ctx.fillStyle = "#fdfdf5";
-    rr(boxX, boxY, boxW, boxH, 2); ctx.fill();
-    ctx.strokeStyle = "#17213a"; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = "#17213a"; ctx.textAlign = "left";
-    var ty = boxY + 28;
-    if (b.trophy) {
-      var tcx = boxX + boxW / 2;
-      ctx.fillStyle = "#c9a227";
-      ctx.fillRect(tcx - 14, ty, 28, 18);
-      ctx.fillRect(tcx - 3, ty + 18, 6, 8);
-      ctx.fillRect(tcx - 12, ty + 26, 24, 5);
-      ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(tcx - 14, ty + 9, 6, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
-      ctx.beginPath(); ctx.arc(tcx + 14, ty + 9, 6, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      ctx.fillRect(tcx - 10, ty + 3, 4, 6);
-      ty += 48;
-    }
-    ctx.font = "bold 22px system-ui, sans-serif";
-    dialog.titleLines.forEach(function (line, i) { ctx.fillText(line, boxX + pad, ty + 22 + i * 30); });
-    ty += titleH2 + 10;
-    ctx.fillStyle = "rgba(23,33,58,0.25)";
-    ctx.fillRect(boxX + pad, ty, boxW - pad * 2, 2);
-    ty += 2 + 14;
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillStyle = "#17213a";
-    pageLines.forEach(function (line, i) { ctx.fillText(line, boxX + pad, ty + 21 + i * lineH2); });
-    ty += pageLines.length * lineH2 + 16;
-    ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#5a5a5a";
-    var hint = "";
-    if (dialog.mode === "overview") hint = b.contact ? "Tap a button below · Esc to close" : "Tap See details for more · Esc to close";
-    else if (dialog.mode === "details") {
-      hint = dialog.pages.length > 1
-        ? "Page " + (dialog.page + 1) + "/" + dialog.pages.length + " — Space for more · B back · Esc close"
-        : "Space to close · B back · Esc close";
-      if (b.demo || b.github || b.link) hint += " · L link";
-    } else hint = "Tap or Space to close";
-    if (W < 520) hint = dialog.pages.length > 1 && dialog.mode === "details" ? "Tap box for more" : "Tap a button below";
-    ctx.fillText(hint, boxX + pad, ty + 14);
-    ty += 14 + 14;
-    dialog.btnRects = {};
-    ctx.font = "bold 16px system-ui, sans-serif";
-    if (fitsRow) {
-      var bx = boxX + boxW - pad - totalBtnW;
-      btnDefs.forEach(function (bd, i) {
-        var r = [bx, ty, bx + widths[i], ty + 44];
-        dialog.btnRects[bd.action] = r;
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share" || bd.action === "linkedin" || bd.action === "copyemail" || bd.action === "source") ? "#c9a227" : "#17213a";
-        rr(r[0], r[1], widths[i], 44, 2); ctx.fill();
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share" || bd.action === "linkedin" || bd.action === "copyemail" || bd.action === "source") ? "#17213a" : "#ffffff";
-        ctx.textAlign = "left";
-        ctx.fillText(bd.label, r[0] + 18, r[1] + 27);
-        bx += widths[i] + 10;
-      });
-    } else {
-      var by = ty;
-      btnDefs.forEach(function (bd) {
-        var r = [boxX + pad, by, boxX + boxW - pad, by + 44];
-        dialog.btnRects[bd.action] = r;
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share" || bd.action === "linkedin" || bd.action === "copyemail" || bd.action === "source") ? "#c9a227" : "#17213a";
-        rr(r[0], r[1], boxW - pad * 2, 44, 2); ctx.fill();
-        ctx.fillStyle = (bd.action === "details" || bd.action === "link" || bd.action === "demo" || bd.action === "github" || bd.action === "resume" || bd.action === "email" || bd.action === "share" || bd.action === "linkedin" || bd.action === "copyemail" || bd.action === "source") ? "#17213a" : "#ffffff";
-        ctx.textAlign = "left";
-        ctx.fillText(bd.label, r[0] + 18, r[1] + 27);
-        by += 52;
-      });
-    }
-    ctx.textAlign = "left";
-    ctx.restore();
-  }
-
   // ---- Resize ----
   // ---- Mini-map: terrain, buildings, files, player, and the camera view ----
   var MINITILE = 5; // minimap pixels per world tile
@@ -2904,7 +2941,6 @@
     canvas.height = Math.round(VH * DPR);
     canvas.style.width = VW + "px";
     canvas.style.height = VH + "px";
-    if (dialog) dialog.pages = null; // re-wrap/re-page for new size
   }
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", function () { setTimeout(resize, 60); });
@@ -2918,7 +2954,7 @@
   // on the canvas. Panels that scroll (how-to, quest) are exempt.
   document.addEventListener("touchmove", function (e) {
     var t = e.target;
-    if (t && t.closest && t.closest("#howto, #questPanel, #placesPanel")) return;
+    if (t && t.closest && t.closest("#howto, #questPanel, #placesPanel, #dialogBody, #payoffToast")) return;
     if (e.preventDefault) e.preventDefault();
   }, { passive: false });
   document.addEventListener("gesturestart", function (e) { if (e.preventDefault) e.preventDefault(); });
@@ -3154,7 +3190,6 @@
     drawGoalBanner(now);
     drawGuideArrow(now);
     if (!minimapWrap.classList.contains("collapsed")) drawMinimap();
-    drawDialog();
     // First fully drawn frame: the game is alive, so the static
     // loading screen can go away. If the script died before this,
     // the screen stays as the failure notice.

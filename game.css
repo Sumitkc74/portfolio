@@ -350,3 +350,80 @@ button, a { touch-action: manipulation; }
   #minimap { width: 132px; height: 84px; }
   #questPanel { max-height: calc(100dvh - 76px - var(--safe-top) - var(--safe-bottom)); }
 }
+
+/* ---- Accessible HTML dialogs + first-project payoff (v65) ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#dialogBackdrop {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(10, 16, 32, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+}
+#dialogBackdrop[hidden] { display: none; }
+#gameDialog {
+  background: #fdfdf5; color: #17213a;
+  border: 3px solid #17213a; border-radius: 6px;
+  width: min(640px, 100%);
+  max-height: 100%;
+  display: flex; flex-direction: column;
+  padding: 20px 28px;
+  box-shadow: 0 12px 40px rgba(10, 16, 32, 0.45);
+  -webkit-user-select: text; user-select: text;
+}
+body.night #gameDialog { background: #131f3d; color: #f2f4fb; border-color: #d9a441; }
+#dialogTrophy { text-align: center; font-size: 40px; line-height: 1.1; color: #c9a227; }
+#dialogTrophy[hidden] { display: none; }
+#dialogTitle { margin: 0; font-size: 22px; line-height: 1.3; }
+#dialogBody {
+  margin-top: 10px; padding-top: 14px;
+  border-top: 2px solid rgba(23, 33, 58, 0.25);
+  font-size: 18px; line-height: 1.55;
+  overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  min-height: 0;
+}
+body.night #dialogBody { border-top-color: rgba(242, 244, 251, 0.3); }
+#dialogBody p { margin: 0 0 10px; }
+#dialogBody h3 { margin: 14px 0 6px; font-size: 18px; }
+#dialogBody h3:first-child { margin-top: 0; }
+#dialogBody ul { margin: 0 0 10px; padding-left: 22px; }
+#dialogBody li { margin: 5px 0; }
+#dialogHint { margin: 12px 0 0; font-size: 14px; color: #5a5a5a; }
+body.night #dialogHint { color: #b9c2d8; }
+#dialogActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.dialog-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 18px;
+  background: #17213a; color: #fff;
+  border: 2px solid #17213a; border-radius: 6px;
+  font: inherit; font-size: 16px; font-weight: 700;
+  text-decoration: none; cursor: pointer; text-align: center;
+}
+.dialog-btn-gold { background: #c9a227; color: #17213a; }
+.dialog-btn:hover { filter: brightness(1.12); }
+body.night .dialog-btn { border-color: #d9a441; }
+#payoffToast {
+  position: fixed; z-index: 35;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(76px + var(--safe-bottom));
+  width: min(560px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+  background: rgba(23, 33, 58, 0.95); color: #fff;
+  border: 2px solid #d9a441; border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 10px 32px rgba(10, 16, 32, 0.45);
+}
+body.night #payoffToast { background: rgba(8, 14, 32, 0.96); }
+#payoffToast[hidden] { display: none; }
+#payoffText { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
+#payoffActions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 640px) {
+  #gameDialog { padding: 16px 20px; }
+  #dialogBody { font-size: 17px; }
+  #dialogActions { flex-direction: column; }
+  #dialogActions .dialog-btn { width: 100%; }
+  #payoffActions .dialog-btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #gameDialog { animation: dialogIn 0.16s ease-out; }
+  #payoffToast { animation: dialogIn 0.2s ease-out; }
+  @keyframes dialogIn { from { opacity: 0; } to { opacity: 1; } }
+}

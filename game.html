@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="game.css?v=20261115">
 </head>
 <body>
-<canvas id="gameCanvas" aria-label="Full-screen town map. Use WASD or arrow keys, or the bottom-left joystick, to walk. Click a building or stand next to it and press Space to enter it."></canvas>
+<canvas id="gameCanvas" tabindex="0" aria-label="Full-screen town map. Use WASD or arrow keys, or the bottom-left joystick, to walk. Click a building or stand next to it and press Space to enter it."></canvas>
 <div id="loadScreen">
   <div class="load-title">Portfolio Quest</div>
   <div class="load-spinner" aria-hidden="true"></div>
@@ -77,6 +77,27 @@
   <button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
   <button type="button" id="centerBtn" aria-label="Recenter camera">Center</button>
 </div>
+
+<div id="dialogBackdrop" hidden>
+  <div id="gameDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogBody" tabindex="-1">
+    <div id="dialogTrophy" aria-hidden="true" hidden>&#9733;</div>
+    <h2 id="dialogTitle"></h2>
+    <div id="dialogBody"></div>
+    <p id="dialogHint"></p>
+    <div id="dialogActions"></div>
+  </div>
+</div>
+
+<div id="payoffToast" hidden>
+  <p id="payoffText" aria-live="polite">First project found &mdash; r&eacute;sum&eacute; and contact are here anytime. Keep exploring, or jump straight in:</p>
+  <div id="payoffActions">
+    <a id="payoffResume" class="dialog-btn dialog-btn-gold" href="Sumit_KC_Resume.pdf" target="_blank" rel="noopener">View r&eacute;sum&eacute;</a>
+    <a id="payoffContact" class="dialog-btn dialog-btn-gold" href="mailto:sumitkc74@gmail.com">Get in touch</a>
+    <button type="button" id="payoffDismiss" class="dialog-btn">Keep exploring</button>
+  </div>
+</div>
+
+<div id="srAnnouncer" class="sr-only" aria-live="polite"></div>
 
 <script src="game.js?v=20261115"></script>
 </body>

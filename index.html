@@ -17,7 +17,7 @@
   "url": "https://sumitkc74.com.np/",
   "image": "https://sumitkc74.com.np/images/og-image.jpg",
   "jobTitle": "Software Engineer",
-  "description": "Software engineer with experience building production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems.",
+  "description": "Software engineer who has shipped 15+ client platforms and integrated payment and booking APIs, with AWS cloud and applied-AI experience from teaching and production-style projects.",
   "affiliation": {
     "@type": "CollegeOrUniversity",
     "name": "City University of Seattle",
@@ -64,7 +64,7 @@
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sumit K C — Software Engineer">
-<meta property="og:description" content="Software engineer with experience building production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems.">
+<meta property="og:description" content="Software engineer who has shipped 15+ client platforms and integrated payment and booking APIs, with AWS cloud and applied-AI experience from teaching and production-style projects.">
 <meta property="og:image" content="https://sumitkc74.com.np/images/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -72,7 +72,7 @@
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sumit K C — Software Engineer">
-<meta name="twitter:description" content="Software engineer with experience building production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems.">
+<meta name="twitter:description" content="Software engineer who has shipped 15+ client platforms and integrated payment and booking APIs, with AWS cloud and applied-AI experience from teaching and production-style projects.">
 <meta name="twitter:image" content="https://sumitkc74.com.np/images/og-image.jpg">
 <link rel="preload" as="image" href="images/bg-cityu.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1346,6 +1346,40 @@
 
   @media (max-width: 480px) {
     .carousel-counter { display: inline-block; }
+  }
+
+
+  /* FEATURED PROJECTS */
+  .featured-projects-wrapper {
+    margin-bottom: 40px;
+  }
+
+  .featured-projects-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0 0 24px;
+  }
+
+  .featured-projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .project-contribution {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(240, 244, 255, 0.92);
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .featured-projects-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   .team-badge {
@@ -2795,7 +2829,7 @@
         <span>Graduating Dec 2026 &bull; Available from Jan 4, 2027</span>
       </div>
       <p class="hero-desc">
-        Software engineer with experience building production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems. Focused on reliable, well-tested software that cuts manual work and improves performance.
+        Software engineer who has shipped 15+ client platforms and integrated payment and booking APIs, with AWS cloud and applied-AI experience from teaching and production-style projects.
       </p>
       <div class="hero-links">
         <a href="mailto:sumitkc74@gmail.com" class="btn btn-primary">
@@ -2964,6 +2998,120 @@
         <h2 class="tagline">Systems built to solve real problems.</h2>
       </div>
 
+        <div class="container featured-projects-wrapper">
+          <h3 class="featured-projects-title">Featured projects</h3>
+          <div class="featured-projects-grid">
+            <!-- Featured: Learn to Drive -->
+              <div class="project-card">
+                <span class="team-badge">Solo Project</span>
+                <div class="project-media-slot" data-screenshot-url="" hidden>
+                  <img src="" alt="Learn to Drive interface preview" loading="lazy" />
+                </div>
+                <h3 class="project-name">Learn to Drive</h3>
+                <p class="project-desc">Learner, school, and admin platform for web and mobile</p>
+                <ul class="project-bullets">
+                  <li>Laravel and Flutter platform connecting learners, driving schools, and admins through shared services.</li>
+                  <li>English/Nepali exam practice and progress tracking, plus school enrollment, course and private-lesson booking, waitlists, and Premium study tools.</li>
+                </ul>
+                <div class="tech-stack">
+                  <span class="tag">Flutter</span><span class="tag">Laravel</span>
+                  <span class="tag">REST API</span><span class="tag">PostgreSQL</span><span class="tag">Gemini</span>
+                </div>
+                <details class="meal-flow">
+                  <summary class="flow-project-toggle"><h3>Inside Learn to Drive</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
+                  <p class="meal-flow-intro">From reviewed learning content to learner progress and driving school operations across web and mobile. Select a step to learn more.</p>
+                  <div class="meal-flow-grid">
+                    <details class="meal-flow-step">
+                      <summary><span class="meal-flow-number">01 / INGESTION</span>Official Content &amp; AI Screening</summary>
+                      <div class="meal-flow-copy">
+                        <p>Ingests official transport notices and rulebooks, running automated Gemini screening alongside human review before publishing.</p>
+                      </div>
+                    </details>
+                    <details class="meal-flow-step">
+                      <summary><span class="meal-flow-number">02 / PRACTICE</span>Exams, Quizzes &amp; Progress</summary>
+                      <div class="meal-flow-copy">
+                        <p>Timed mock exams and category quizzes with progress tracking and topic readiness indicators.</p>
+                      </div>
+                    </details>
+                    <details class="meal-flow-step">
+                      <summary><span class="meal-flow-number">03 / OPERATIONS</span>Schools &amp; Lesson Scheduling</summary>
+                      <div class="meal-flow-copy">
+                        <p>Learners enroll with a school, book courses or request private lessons, join waitlists with 24-hour seat offers, and accept instructor-proposed prices — currently in clearly labelled practice mode with simulated payments.</p>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+                <div class="card-footer">
+                  <a href="https://learn-to-drive.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://learn-to-drive.onrender.com">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                    Live Demo
+                  </a>
+                  <a href="https://github.com/Sumitkc74/learn_to_drive" target="_blank" rel="noopener noreferrer" class="btn btn-dark" aria-label="View Learn to Drive repository on GitHub">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+                    View on GitHub
+                  </a>
+                  <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/learn_to_drive" aria-label="Copy project link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    <span class="copy-tooltip" aria-hidden="true">Copied!</span>
+                  </button>
+                </div>
+              </div>
+            <!-- Featured: Parallax-Eval -->
+              <div class="project-card" data-citation-url="">
+                <span class="team-badge">Solo Project</span>
+                <div class="project-media-slot" data-screenshot-url="" hidden>
+                  <img src="" alt="Parallax-Eval interface preview" loading="lazy" />
+                </div>
+                <h3 class="project-name">Parallax-Eval</h3>
+                <p class="project-desc">English/Nepali LLM safety evaluation platform</p>
+                <ul class="project-bullets">
+                  <li>Designed and built an end-to-end Flutter and FastAPI platform comparing model safety responses to equivalent English and Nepali prompts.</li>
+                  <li>Combines optional lexical policy lookup, Judge/Critic/Arbiter evaluation, and statistical analysis to investigate safety differences across languages.</li>
+                </ul>
+                <div class="tech-stack">
+                  <span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">FastAPI</span>
+                  <span class="tag">LangGraph</span><span class="tag">PostgreSQL</span><span class="tag">Lexical Retrieval</span>
+                </div>
+                <details class="meal-flow">
+                  <summary class="flow-project-toggle"><h3>Inside Parallax-Eval</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
+                  <p class="meal-flow-intro">From paired prompts to a comparison of model safety behavior. Select a step to learn more.</p>
+                  <div class="meal-flow-grid">
+                    <details class="meal-flow-step">
+                      <summary><span class="meal-flow-number">01 / EXPERIMENT</span>Compare two languages</summary>
+                      <div class="meal-flow-copy"><p>Run equivalent English and Nepali prompts through the model gateway. The Flutter client connects to FastAPI to monitor experiments and inspect paired responses.</p></div>
+                    </details>
+                    <details class="meal-flow-step">
+                      <summary><span class="meal-flow-number">02 / EVALUATION</span>Check safety judgments</summary>
+                      <div class="meal-flow-copy"><p>A LangGraph Judge/Critic/Arbiter workflow evaluates responses, challenges classifications, and reconciles disagreements, with optional lexical policy lookup in the judge (off by default). Adaptive red-teaming explores prompt variations.</p></div>
+                    </details>
+                    <details class="meal-flow-step">
+                      <summary><span class="meal-flow-number">03 / ANALYSIS</span>Inspect the differences</summary>
+                      <div class="meal-flow-copy"><p>Compare refusal, unsafe compliance, and over-refusal behavior using paired statistical tests and bootstrap confidence intervals. Execution traces track latency, token usage, and estimated costs; CLI tools support dataset verification and regression checks.</p></div>
+                    </details>
+                  </div>
+                </details>
+                <div class="card-footer">
+                  <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                    Live Demo
+                  </a>
+                  <a aria-label="View Parallax-Eval repository on GitHub" class="btn btn-dark" href="https://github.com/Sumitkc74/Parallax-Eval" rel="noopener noreferrer" target="_blank">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path></svg>
+                    View on GitHub
+                  </a>
+                  <button class="btn btn-dark" data-copy-bibtex aria-label="Copy BibTeX citation for Parallax-Eval" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+                    <span class="btn-text">BibTeX</span>
+                  </button>
+                  <button aria-label="Copy project link" class="icon-btn" data-copy-url="https://github.com/Sumitkc74/Parallax-Eval">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="12" rx="2" width="12" x="9" y="9"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+                    <span aria-hidden="true" class="copy-tooltip">Copied!</span>
+                  </button>
+                </div>
+              </div>
+          </div>
+        </div>
+
         <div class="carousel" id="projectCarousel">
           <button class="carousel-side-arrow carousel-side-arrow-left" id="carouselSidePrev" aria-label="Previous project">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
@@ -3027,121 +3175,7 @@
                 </div>
               </div>
 
-              <!-- 02: Parallax-Eval -->
-              <div class="carousel-slide" aria-hidden="true" inert>
-                <div class="project-card" data-citation-url="">
-                  <span class="team-badge">Solo Project</span>
-                  <div class="project-media-slot" data-screenshot-url="" hidden>
-                    <img src="" alt="Parallax-Eval interface preview" loading="lazy" />
-                  </div>
-                  <h3 class="project-name">Parallax-Eval</h3>
-                  <p class="project-desc">English/Nepali LLM safety evaluation platform</p>
-                  <ul class="project-bullets">
-                    <li>Designed and built an end-to-end Flutter and FastAPI platform comparing model safety responses to equivalent English and Nepali prompts.</li>
-                    <li>Combines optional lexical policy lookup, Judge/Critic/Arbiter evaluation, and statistical analysis to investigate safety differences across languages.</li>
-                  </ul>
-                  <div class="tech-stack">
-                    <span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">FastAPI</span>
-                    <span class="tag">LangGraph</span><span class="tag">PostgreSQL</span><span class="tag">Lexical Retrieval</span>
-                  </div>
-                  <details class="meal-flow">
-                    <summary class="flow-project-toggle"><h3>Inside Parallax-Eval</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
-                    <p class="meal-flow-intro">From paired prompts to a comparison of model safety behavior. Select a step to learn more.</p>
-                    <div class="meal-flow-grid">
-                      <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">01 / EXPERIMENT</span>Compare two languages</summary>
-                        <div class="meal-flow-copy"><p>Run equivalent English and Nepali prompts through the model gateway. The Flutter client connects to FastAPI to monitor experiments and inspect paired responses.</p></div>
-                      </details>
-                      <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">02 / EVALUATION</span>Check safety judgments</summary>
-                        <div class="meal-flow-copy"><p>A LangGraph Judge/Critic/Arbiter workflow evaluates responses, challenges classifications, and reconciles disagreements, with optional lexical policy lookup in the judge (off by default). Adaptive red-teaming explores prompt variations.</p></div>
-                      </details>
-                      <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">03 / ANALYSIS</span>Inspect the differences</summary>
-                        <div class="meal-flow-copy"><p>Compare refusal, unsafe compliance, and over-refusal behavior using paired statistical tests and bootstrap confidence intervals. Execution traces track latency, token usage, and estimated costs; CLI tools support dataset verification and regression checks.</p></div>
-                      </details>
-                    </div>
-                  </details>
-                  <div class="card-footer">
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="" hidden>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                      Live Demo
-                    </a>
-                    <a aria-label="View Parallax-Eval repository on GitHub" class="btn btn-dark" href="https://github.com/Sumitkc74/Parallax-Eval" rel="noopener noreferrer" target="_blank">
-                      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path></svg>
-                      View on GitHub
-                    </a>
-                    <button class="btn btn-dark" data-copy-bibtex aria-label="Copy BibTeX citation for Parallax-Eval" hidden>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
-                      <span class="btn-text">BibTeX</span>
-                    </button>
-                    <button aria-label="Copy project link" class="icon-btn" data-copy-url="https://github.com/Sumitkc74/Parallax-Eval">
-                      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="12" rx="2" width="12" x="9" y="9"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
-                      <span aria-hidden="true" class="copy-tooltip">Copied!</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 03: Learn to Drive -->
-              <div class="carousel-slide" aria-hidden="true" inert>
-                <div class="project-card">
-                  <span class="team-badge">Solo Project</span>
-                  <div class="project-media-slot" data-screenshot-url="" hidden>
-                    <img src="" alt="Learn to Drive interface preview" loading="lazy" />
-                  </div>
-                  <h3 class="project-name">Learn to Drive</h3>
-                  <p class="project-desc">Learner, school, and admin platform for web and mobile</p>
-                  <ul class="project-bullets">
-                    <li>Laravel and Flutter platform connecting learners, driving schools, and admins through shared services.</li>
-                    <li>English/Nepali exam practice and progress tracking, plus school enrollment, course and private-lesson booking, waitlists, and Premium study tools.</li>
-                  </ul>
-                  <div class="tech-stack">
-                    <span class="tag">Flutter</span><span class="tag">Laravel</span>
-                    <span class="tag">REST API</span><span class="tag">PostgreSQL</span><span class="tag">Gemini</span>
-                  </div>
-                  <details class="meal-flow">
-                    <summary class="flow-project-toggle"><h3>Inside Learn to Drive</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
-                    <p class="meal-flow-intro">From reviewed learning content to learner progress and driving school operations across web and mobile. Select a step to learn more.</p>
-                    <div class="meal-flow-grid">
-                      <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">01 / INGESTION</span>Official Content &amp; AI Screening</summary>
-                        <div class="meal-flow-copy">
-                          <p>Ingests official transport notices and rulebooks, running automated Gemini screening alongside human review before publishing.</p>
-                        </div>
-                      </details>
-                      <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">02 / PRACTICE</span>Exams, Quizzes &amp; Progress</summary>
-                        <div class="meal-flow-copy">
-                          <p>Timed mock exams and category quizzes with progress tracking and topic readiness indicators.</p>
-                        </div>
-                      </details>
-                      <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">03 / OPERATIONS</span>Schools &amp; Lesson Scheduling</summary>
-                        <div class="meal-flow-copy">
-                          <p>Learners enroll with a school, book courses or request private lessons, join waitlists with 24-hour seat offers, and accept instructor-proposed prices — currently in clearly labelled practice mode with simulated payments.</p>
-                        </div>
-                      </details>
-                    </div>
-                  </details>
-                  <div class="card-footer">
-                    <a href="https://learn-to-drive.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://learn-to-drive.onrender.com">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                      Live Demo
-                    </a>
-                    <a href="https://github.com/Sumitkc74/learn_to_drive" target="_blank" rel="noopener noreferrer" class="btn btn-dark" aria-label="View Learn to Drive repository on GitHub">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
-                      View on GitHub
-                    </a>
-                    <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/learn_to_drive" aria-label="Copy project link">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                      <span class="copy-tooltip" aria-hidden="true">Copied!</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 04: MealMate.ai -->
+              <!-- 02: MealMate.ai -->
               <div class="carousel-slide" aria-hidden="true" inert>
                 <div class="project-card">
                   <span class="team-badge">Team Project</span>
@@ -3208,7 +3242,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
             <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select project"></div>
-            <span class="carousel-counter" id="carouselCounter" aria-hidden="true">1 / 4</span>
+            <span class="carousel-counter" id="carouselCounter" aria-hidden="true">1 / 2</span>
             <button class="carousel-arrow" id="carouselNext" aria-label="Next project">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
             </button>
@@ -3242,6 +3276,7 @@
                 </a>
               </h4>
               <p class="more-project-desc">Photo-to-reuse platform: scan packaging for material identification and recycling guidance, then generate feasible DIY reuse ideas that fit your tools and supplies.</p>
+              <p class="project-contribution">My contribution: the multi-agent coordination layer.</p>
               <div class="tech-stack">
                 <span class="tag">Next.js</span>
                 <span class="tag">TypeScript</span>
@@ -3277,6 +3312,7 @@
                 </a>
               </h4>
               <p class="more-project-desc">Interactive language tutor with an AI conversation partner, pronunciation feedback, and adaptive progress tracking.</p>
+              <p class="project-contribution">My contribution: part of the team that built the React Native (Expo) and Node.js/Express mobile tutor.</p>
               <div class="tech-stack">
                 <span class="tag">React Native</span>
                 <span class="tag">TypeScript</span>
@@ -3310,6 +3346,7 @@
                 </a>
               </h4>
               <p class="more-project-desc">SMS spam classification benchmarking six models; deployed Linear SVM at 98.1% accuracy with high precision and recall.</p>
+              <p class="project-contribution">My contribution: part of the team that compared six classifiers using Bag-of-Words and TF-IDF text features.</p>
               <div class="tech-stack">
                 <span class="tag">Python</span>
                 <span class="tag">scikit-learn</span>
