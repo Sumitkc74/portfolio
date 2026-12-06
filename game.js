@@ -621,6 +621,11 @@
     try { localStorage.setItem("portfolioQuestV6", JSON.stringify(Object.keys(visited))); } catch (e) { /* ignore */ }
   }
   var dialog = null;
+  // Screen rect of the canvas-drawn proximity prompt pill, refreshed
+  // every frame it is drawn (null when no prompt shows). Tapping the
+  // pill must run the prompted action, never tap through to whatever
+  // world object happens to sit behind it on screen.
+  var promptRect = null;
   var camX = 0, camY = 0;
   var pan = { x: 0, y: 0 }; // free camera offset, set by dragging the map
   var rewardPending = false, rewardShown = false;
@@ -1401,6 +1406,23 @@
     e.preventDefault();
     setZoom(zoom * (e.deltaY < 0 ? 1.1 : 0.9));
   }, { passive: false });
+  // Tap box half-extents per play item, sized to the sprite: a bench
+  // is a small target, the wide rides a bigger one. The old uniform
+  // 60x60 world-px box (anchor +-20 plus touch padding) made items
+  // overlap each other and the scenery behind the prompt pill, and
+  // the first box in list order won regardless of where the tap fell.
+  function playTapHalf(it) {
+    switch (it.type) {
+      case "bench": return [11, 8];
+      case "swing": return [11, 13];
+      case "seesaw": return [17, 11];
+      case "slide": return [15, 15];
+      case "monkeybars": return [19, 15];
+      case "trampoline": case "roundabout": return [17, 13];
+      case "springrider": return [13, 13];
+      default: return [15, 13]; // basketball, hopscotch
+    }
+  }
   function handleTap(sx, sy) {
     unlockAudio();
     if (howtoOpen) return;
@@ -1416,44 +1438,89 @@
       }
       return;
     }
+    // The prompt pill is drawn on the canvas, so a tap on it would
+    // otherwise map to the world behind it (tapping "Tap to play" by
+    // the Classic playground landed on the house-garden bench's tap
+    // box and sat the player down there). Run the prompted action —
+    // the same nearest-wins decision Space makes — instead.
+    if (promptRect && sx >= promptRect[0] && sx <= promptRect[2] &&
+        sy >= promptRect[1] && sy <= promptRect[3]) { tryEnter(); return; }
     var wx = camX + sx / (zoom * SCALE), wy = camY + sy / (zoom * SCALE);
     if (playing) { stopPlaying(); return; }
-    var tapPad = coarsePointer ? 10 : 0;
-    if (Math.hypot(wx - BALL.x, wy - BALL.y) <= 14 + tapPad) {
+    var tapPad = coarsePointer ? 6 : 0;
+    if (Math.hypot(wx - BALL.x, wy - BALL.y) <= 13 + tapPad) {
       kickBall(BALL.x - player.x, BALL.y - player.y);
       return;
     }
+    // Animals: nearest sprite centre wins where boxes overlap.
+    var bestAnimal = null, bestAnimalD = 1e9;
     for (var ai = 0; ai < ANIMALS.length; ai++) {
       var an = ANIMALS[ai];
-      if (wx >= an.x - 14 - tapPad && wx <= an.x + 14 + tapPad && wy >= an.y - 16 - tapPad && wy <= an.y + 10 + tapPad) { openAnimalDialog(an); return; }
+      if (wx >= an.x - 11 - tapPad && wx <= an.x + 11 + tapPad &&
+          wy >= an.y - 13 - tapPad && wy <= an.y + 8 + tapPad) {
+        var ad = Math.hypot(wx - an.x, wy - (an.y - 3));
+        if (ad < bestAnimalD) { bestAnimalD = ad; bestAnimal = an; }
+      }
     }
+    if (bestAnimal) { openAnimalDialog(bestAnimal); return; }
+    // Play items: the item whose anchor is nearest the tap point
+    // wins, and only mounts when the player is within prompt range
+    // (40, as in tryEnter) — tapping a far ride does nothing instead
+    // of teleporting onto it. The tap is consumed either way, so it
+    // cannot fall through to a building behind the ride.
+    var playPad = coarsePointer ? 4 : 0;
+    var bestPlay = null, bestPlayD = 1e9;
     for (var i = 0; i < PLAY_ITEMS.length; i++) {
       var it = PLAY_ITEMS[i];
-      var a = playAnchor(it);
-      if (wx >= a.x - 20 - tapPad && wx <= a.x + 20 + tapPad && wy >= a.y - 20 - tapPad && wy <= a.y + 20 + tapPad) { mountPlay(it); return; }
+      var a = playAnchor(it), half = playTapHalf(it);
+      if (wx >= a.x - half[0] - playPad && wx <= a.x + half[0] + playPad &&
+          wy >= a.y - half[1] - playPad && wy <= a.y + half[1] + playPad) {
+        var pd = Math.hypot(wx - a.x, wy - a.y);
+        if (pd < bestPlayD) { bestPlayD = pd; bestPlay = it; }
+      }
+    }
+    if (bestPlay) {
+      var ba = playAnchor(bestPlay);
+      if (Math.hypot(ba.x - player.x, ba.y - player.y) <= 40) mountPlay(bestPlay);
+      return;
     }
     var mc = mailboxCenter();
     if (wx >= mc.x - 11 - tapPad && wx <= mc.x + 13 + tapPad && wy >= mc.y - 12 - tapPad && wy <= mc.y + 12 + tapPad) { toggleMailbox(); return; }
-    for (var i = 0; i < BLDGS.length; i++) {
-      var b = BLDGS[i], cx = b.x * TILE + 8, cy = b.y * TILE + 8, H = bldgH(b);
+    // Buildings: nearest centre wins where sprite boxes overlap
+    // (the small workshop's box touches Aankhijhyal's).
+    var bestBldg = null, bestBldgD = 1e9;
+    for (var bi = 0; bi < BLDGS.length; bi++) {
+      var b = BLDGS[bi], cx = b.x * TILE + 8, cy = b.y * TILE + 8, H = bldgH(b);
       var tapL = b.w ? 28 : 52, tapR = b.w ? 28 : 44;
       if (wx >= cx - tapL && wx <= cx + tapR && wy >= cy + 8 - H - 10 && wy <= cy + 12) {
-        var entry = b.bid === "devshop" ? BONUS : null;
-        for (var j = 0; !entry && j < PLACES.length; j++) if (PLACES[j].bid === b.bid) { entry = PLACES[j]; break; }
-        if (entry) enterPlace(entry);
-        return;
+        var bd2 = Math.hypot(wx - cx, wy - cy);
+        if (bd2 < bestBldgD) { bestBldgD = bd2; bestBldg = b; }
       }
     }
+    if (bestBldg) {
+      var entry = bestBldg.bid === "devshop" ? BONUS : null;
+      for (var j = 0; !entry && j < PLACES.length; j++) if (PLACES[j].bid === bestBldg.bid) { entry = PLACES[j]; break; }
+      if (entry) enterPlace(entry);
+      return;
+    }
+    // Project files: nearest centre wins where boxes overlap.
+    var bestFile = null, bestFileD = 1e9;
     for (var k = 0; k < PLACES.length; k++) {
       var p = PLACES[k];
       if (p.kind !== "file") continue;
       var fx = p.x * TILE + 8, fy = p.y * TILE + 8;
-      if (wx >= fx - 20 - tapPad && wx <= fx + 20 + tapPad && wy >= fy - 20 - tapPad && wy <= fy + 16 + tapPad) { enterPlace(p); return; }
+      if (wx >= fx - 14 - tapPad && wx <= fx + 14 + tapPad &&
+          wy >= fy - 14 - tapPad && wy <= fy + 12 + tapPad) {
+        var fd = Math.hypot(wx - fx, wy - fy);
+        if (fd < bestFileD) { bestFileD = fd; bestFile = p; }
+      }
     }
+    if (bestFile) { enterPlace(bestFile); return; }
     var ct = chestTile();
     if (ct && !chestOpened) {
       var ccx = ct.x * TILE + 8, ccy = ct.y * TILE + 8;
-      if (wx >= ccx - 20 - tapPad && wx <= ccx + 20 + tapPad && wy >= ccy - 20 - tapPad && wy <= ccy + 16 + tapPad) { enterChest(); return; }
+      if (wx >= ccx - 14 - tapPad && wx <= ccx + 14 + tapPad &&
+          wy >= ccy - 14 - tapPad && wy <= ccy + 12 + tapPad) { enterChest(); return; }
     }
   }
 
@@ -2744,7 +2811,7 @@
     });
     // Proximity prompt: one unobtrusive pill, nearest interaction wins
     // in the same priority order as tryEnter.
-    if (dialog || howtoOpen) return;
+    if (dialog || howtoOpen) { promptRect = null; return; }
     var prompt = null;
     var tap = coarsePointer;
     var nearAnimal = nearestAnimal(40), nearPlay = nearestPlayItem(40);
@@ -2779,7 +2846,7 @@
     else if (chestDist <= 48) prompt = tap ? "Tap the chest to open it" : "Press Space to open the chest";
     else if (onWater()) prompt = "Swimming \u2014 walk out at the edge";
     else if (nearWaterTile()) prompt = "Walk in to swim";
-    if (!prompt) return;
+    if (!prompt) { promptRect = null; return; }
     ctx.font = "bold 14px system-ui, sans-serif";
     var tw = ctx.measureText(prompt).width;
     var pw = tw + 28, ph = 30;
@@ -2788,6 +2855,9 @@
     var py = VH - (coarsePointer || VW < 640 ? 168 : 92);
     if (VW < 640 && !minimapWrap.classList.contains("collapsed")) py -= 112;
     py = Math.max(112, py);
+    // Remember where the pill is so handleTap can run the prompted
+    // action instead of tapping through to the world behind it.
+    promptRect = [px, py, px + pw, py + ph];
     ctx.fillStyle = "rgba(22,32,47,0.94)";
     rr(px, py, pw, ph, 15); ctx.fill();
     ctx.strokeStyle = "#f6d743"; ctx.lineWidth = 2; ctx.stroke();
