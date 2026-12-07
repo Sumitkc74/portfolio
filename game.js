@@ -131,7 +131,7 @@
     { id: "linguo", cat: "projects", kind: "file", label: "LinguoAI", title: "LinguoAI", x: 33, y: 3, github: "https://github.com/Sumitkc74/LinguoAI",
       body: "• Team project with Namrata Mali and Likhitha Lakshmi Gudivada\n• AI-powered language learning mobile app built with React Native (Expo) and Node.js and Express\n• Interactive speaking, listening, and reading curriculum\n• AI conversation partner with pronunciation feedback and adaptive progress tracking" },
     { id: "spam", cat: "projects", kind: "file", label: "Spam Detection", title: "AI-Powered Spam Detection", x: 27, y: 25, github: "https://github.com/Sumitkc74/Spam_Detection",
-      body: "• Team project with Megha Narendra Simha, Sai Shruthi Sridhar, and Likhitha Lakshmi Gudivada\n• SMS spam classification system comparing six classifiers using Bag-of-Words and TF-IDF text features\n• Linear SVM selected at 98.1% accuracy with the best precision and recall balance in the project evaluation" }
+      body: "• Team project with Megha Narendra Simha, Sai Shruthi Sridhar, and Likhitha Lakshmi Gudivada\n• SMS spam classification system comparing six classifiers using Bag-of-Words and TF-IDF text features\n• Linear SVM selected at 98.2% accuracy with the best precision and recall balance in the project evaluation" }
   ];
   // Bonus project, exclusive to the game: the game itself. Kept out of
   // PLACES and QUEST_ORDER on purpose, so the quest stays 15 places;
@@ -190,7 +190,7 @@
     drive: "Learners, driving schools and admins need one place for exam practice, scheduling and student records. I built a Laravel and Flutter platform with English and Nepali exam practice, progress tracking, school scheduling and lesson bookings. It now runs in clearly labelled practice mode with simulated payments.",
     ecovate: "People often do not know whether an item can be reused or how to turn it into something useful. With my team, I built a hackathon platform that turns an item photo into a reuse plan through coordinated AI agents for vision analysis, sustainability research and DIY recommendations. Completed projects are verified from a photo showing the server-issued challenge code before points are awarded.",
     linguo: "Language learners need speaking, listening and reading practice with feedback. With my team, I built a React Native and Node.js app with an interactive curriculum, an AI conversation partner, pronunciation feedback and adaptive progress tracking. The result is a mobile tutor learners can practice with through conversation.",
-    spam: "SMS spam filters need to catch unwanted messages without blocking legitimate ones. With my team, I compared six classifiers using Bag-of-Words and TF-IDF text features. A Linear SVM was selected at 98.1% accuracy with the best precision and recall balance in the project evaluation."
+    spam: "SMS spam filters need to catch unwanted messages without blocking legitimate ones. With my team, I compared six classifiers using Bag-of-Words and TF-IDF text features. A Linear SVM was selected at 98.2% accuracy with the best precision and recall balance in the project evaluation."
   };
   function dialogFor(entry) {
     if (entry.bid === "cityu") {
