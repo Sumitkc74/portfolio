@@ -6,6 +6,7 @@
 <title>Sumit K C — Software Engineer</title>
 <meta name="author" content="Sumit K C">
 <meta name="theme-color" content="#f5f1e7">
+<link rel="stylesheet" href="portfolio-chat.css">
 <meta name="description" content="Sumit K C — software engineer with experience building production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems. Currently pursuing an M.S. in Computer Science at City University of Seattle. Open to opportunities.">
 <link rel="canonical" href="https://sumitkc74.com.np/">
 
@@ -2929,7 +2930,7 @@
 
     <!-- HERO -->
     <section class="hero" id="home">
-      <button type="button" class="pixel-robot" id="pixelRobot" aria-label="Pixel robot companion. Click to say hello" title="Click to say hello">
+      <button type="button" class="pixel-robot" id="pixelRobot" aria-label="Ask the portfolio robot" title="Ask the robot">
         <svg viewBox="0 0 80 80" fill="none" shape-rendering="crispEdges" aria-hidden="true">
           <path fill="#e3dbc5" d="M20 72h40v4H20z"/>
           <path fill="#17213a" d="M38 9h4v10h-4z"/>
@@ -3825,6 +3826,33 @@
 </footer>
 
 <script src="main.js?v=20261205"></script>
+
+<button type="button" id="portfolioChatLauncher" aria-haspopup="dialog" aria-controls="portfolioChat">Ask the robot</button>
+<dialog id="portfolioChat" aria-labelledby="portfolioChatTitle">
+  <div class="chat-heading">
+    <h2 id="portfolioChatTitle">Ask the robot</h2>
+    <button type="button" id="portfolioChatClose" aria-label="Close portfolio chat">&times;</button>
+  </div>
+  <p>Ask about Sumit&rsquo;s work, projects, or availability.</p>
+  <div class="chat-topics" aria-label="Suggested questions">
+    <button type="button">What has Sumit shipped?</button>
+    <button type="button">What is Parallax-Eval?</button>
+    <button type="button">What did Sumit build for MealMate.ai?</button>
+    <button type="button">When is Sumit available?</button>
+  </div>
+  <div id="portfolioChatLog" role="log" aria-label="Conversation"></div>
+  <form id="portfolioChatForm">
+    <label for="portfolioChatInput">Your question</label>
+    <div class="chat-input-row">
+      <input id="portfolioChatInput" required maxlength="400" autocomplete="off" />
+      <button type="submit">Send</button>
+    </div>
+  </form>
+  <small>Answers come from this portfolio&rsquo;s public information, matched in your browser. Nothing you type is sent anywhere.</small>
+  <p><a href="#projects">Projects</a> &middot; <a href="#resume">R&eacute;sum&eacute;</a> &middot; <a href="#contact">Contact</a></p>
+</dialog>
+<script src="portfolio-chat.js" defer></script>
+
 
 </body>
 </html>

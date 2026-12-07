@@ -1,0 +1,47 @@
+#portfolioChatLauncher {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 30;
+  padding: .55rem .8rem;
+  border: 1px solid #d3a448;
+  border-radius: 8px;
+  background: #172033;
+  color: #faf6eb;
+  font: inherit;
+  cursor: pointer;
+}
+#portfolioChat {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  margin: 0;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 2px solid #d3a448;
+  border-radius: 12px;
+  background: #faf6eb;
+  color: #172033;
+}
+#portfolioChat::backdrop { background: rgb(13 21 39 / 45%); }
+#portfolioChat :is(p, h2) { margin: 0 0 .75rem; }
+#portfolioChat a { color: #244781; text-decoration: underline; }
+#portfolioChat button, #portfolioChat input { font: inherit; }
+#portfolioChat button {
+  border: 1px solid #8890a0;
+  border-radius: 6px;
+  padding: .45rem .65rem;
+  background: #fff;
+  color: #172033;
+  cursor: pointer;
+}
+#portfolioChat button:disabled { opacity: .65; cursor: wait; }
+.chat-heading, .chat-input-row { display: flex; align-items: center; gap: .5rem; }
+.chat-heading { justify-content: space-between; }
+.chat-topics { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+#portfolioChatLog { max-height: min(13rem, 26dvh); overflow: auto; }
+#portfolioChatForm { margin-bottom: .6rem; }
+#portfolioChatInput { flex: 1; min-width: 0; padding: .45rem; }
+#portfolioChat small { display: block; margin-bottom: .6rem; }
