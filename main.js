@@ -812,7 +812,12 @@ if (pixelRobot && robotSpeech && robotSpeechText && robotSpeechClose) {
     if (robotRemove) {
       clearTimeout(robotRemoveTimer);
       robotRemove.hidden = false;
-      robotRemoveTimer = setTimeout(() => { robotRemove.hidden = true; }, 3000);
+      robotRemoveTimer = setTimeout(() => {
+        // Keep it visible while the robot chat is open (portfolio-chat.js
+        // moves it inside the modal dialog); it hides when the chat closes.
+        const chat = document.getElementById('portfolioChat');
+        if (!chat || !chat.open) robotRemove.hidden = true;
+      }, 3000);
     }
     positionRobotSpeech();
     hintTimer = setTimeout(hideRobotSpeech, 3000);
