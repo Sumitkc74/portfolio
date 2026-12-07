@@ -132,6 +132,7 @@
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  img { -webkit-user-drag: none; }
   html { scroll-behavior: smooth; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -411,13 +412,17 @@
   .robot-remove {
     position: fixed;
     z-index: 86;
+    display: grid;
+    place-items: center;
     width: 28px;
     height: 28px;
+    padding: 0;
     border: 1px solid var(--cream-border);
     border-radius: 50%;
     background: var(--cream-card);
     color: var(--muted);
     font-size: 18px;
+    line-height: 1;
     cursor: pointer;
   }
   .robot-remove[hidden], .pixel-robot[hidden] { display: none; }
@@ -1169,11 +1174,14 @@
 
   .carousel-viewport {
     overflow: hidden;
+    /* Height follows the active slide (set in JS), so an expanded
+       card does not drag the controls down after sliding away */
+    transition: height 0.5s cubic-bezier(.25,.8,.35,1);
   }
 
   .carousel-track {
     display: flex;
-    align-items: stretch;
+    align-items: flex-start;
     transition: transform 0.5s cubic-bezier(.25,.8,.35,1);
     cursor: grab;
     touch-action: pan-y;
@@ -1192,6 +1200,7 @@
     box-sizing: border-box;
     opacity: 0.65;
     transform: scale(0.93);
+    transform-origin: center top;
     transition: opacity 0.4s ease, transform 0.4s ease;
     cursor: pointer;
   }
@@ -1205,6 +1214,28 @@
     opacity: 1;
     transform: scale(1);
     cursor: default;
+  }
+
+  /* Written text on the active card stays selectable/copyable;
+     carousel drag/swipe starts only from non-text areas (image/empty) */
+  .carousel-slide.active :is(p, li, h3, .tag, .project-team-tag, .project-category-tag) {
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+  .carousel-slide.active summary,
+  .carousel-slide.active summary :is(h3, span) {
+    cursor: pointer;
+  }
+  .carousel-track img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  /* Expanding one card's Inside section grows only that card */
+  .carousel-slide .project-card {
+    height: auto;
   }
 
   .project-card {
@@ -1401,7 +1432,7 @@
     color: rgba(235, 240, 250, 0.92);
     font-size: 13.5px;
     margin-bottom: 16px;
-    text-align: justify;
+    text-align: left;
     line-height: 1.65;
   }
 
@@ -1468,15 +1499,23 @@
   .card-footer .btn-dark { margin-left: auto; }
   .more-project-card .project-demo-btn { margin-top: 16px; align-self: flex-start; }
 
+  /* Copy icon beside GitHub, bottom-right (Live Demo stays bottom-left) */
+  .project-card .card-footer { gap: 8px; }
+  .project-card .card-footer .project-demo-btn { order: 1; }
+  .project-card .card-footer .btn-dark { order: 3; margin-left: 0; }
   .project-card .card-footer .icon-btn {
-    position: absolute;
-    top: 24px;
-    right: 24px;
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    order: 2;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .project-card .card-footer .copy-tooltip {
-    bottom: auto;
-    top: 120%;
+    bottom: 120%;
+    top: auto;
   }
 
   .card-footer .btn-dark {
@@ -1564,8 +1603,9 @@
   }
 
   .project-media-caption {
-    margin: 0;
-    padding: 8px 12px;
+    margin: -8px 0 16px;
+    padding: 0;
+    text-align: left;
     font-size: 12px;
     line-height: 1.5;
     color: rgba(226, 230, 240, 0.82);
@@ -1597,12 +1637,6 @@
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
-  .project-card.has-featured-media .card-footer .icon-btn {
-    top: 16px;
-    right: auto;
-    left: 16px;
-    background: rgba(32, 45, 71, 0.85);
-  }
   .more-project-card .project-featured-media {
     margin: -28px -28px 18px;
   }
@@ -1624,6 +1658,10 @@
   @media (max-width: 400px) {
     .project-card .project-featured-media { margin: -20px -20px 18px; }
   }
+  /* Image top full-width, name below — same as More Projects */
+  .project-card.has-featured-media .project-featured-media { margin: -32px -32px 20px; border-radius: 14px 14px 0 0; }
+  @media (max-width: 720px) { .project-card.has-featured-media .project-featured-media { margin: -24px -24px 18px; } }
+  @media (max-width: 400px) { .project-card.has-featured-media .project-featured-media { margin: -20px -20px 18px; } }
 
 
   /* Category tag top-right; Team/Solo tag beside title */
@@ -1655,7 +1693,41 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
+    text-align: left;
+    margin-bottom: 10px;
   }
+  .project-title-row .project-team-tag { margin-left: auto; }
+  .more-project-card .project-title-row {
+    width: 100%;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .more-project-card .more-project-name { text-align: left; margin-right: auto; }
+  .more-project-card .project-team-tag { margin-left: auto; }
+  .project-card .project-desc, .project-card .project-bullets,
+  .project-card .tech-stack, .project-card .meal-flow,
+  .more-project-card .more-project-desc, .more-project-card .project-contribution,
+  .more-project-card .tech-stack { text-align: left; }
+  /* Body/description copy justified; headings, tags, and buttons unchanged */
+  .hero-desc, .exp-summary, .item-bullets li,
+  .project-card .project-desc, .project-bullets li,
+  .more-project-card .project-contribution,
+  .project-media-caption, .project-example,
+  .more-project-card .more-project-desc,
+  .meal-flow-intro, .meal-flow-copy p, .meal-flow-credit,
+  .skill-list, .edu-note, .resume-card-desc,
+  .form-consent label {
+    text-align: justify;
+    hyphens: auto;
+  }
+  /* Work experience body text justified */
+  .experience-card .exp-summary,
+  .experience-card .item-bullets li {
+    text-align: justify;
+    hyphens: auto;
+  }
+  .project-name.long { font-size: 17px; }
+  .more-project-name.long { font-size: 16px; }
   .project-title-row .project-name,
   .project-title-row .more-project-name { margin-bottom: 6px; }
   .project-title-row .more-project-name { margin-bottom: 8px; }
@@ -1793,6 +1865,17 @@
     background: rgba(255, 178, 140, 0.18);
   }
 
+  .more-project-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .more-project-footer .avatar-stack { margin-top: 0; }
+  .more-project-footer .more-project-actions { margin-left: auto; flex-shrink: 0; }
+
   .more-project-name {
     font-family: var(--font-display);
     font-size: 20px;
@@ -1814,35 +1897,38 @@
     color: #ffd0ba;
   }
 
-  .more-project-arrow {
-    width: 14px;
-    height: 14px;
-    color: #ffb28c;
-    opacity: 0.8;
-    transition: transform 0.2s ease, opacity 0.2s ease;
-  }
 
-  .more-project-name a:hover .more-project-arrow {
-    transform: translate(2px, -2px);
-    opacity: 1;
-    color: #ffd0ba;
-  }
 
   .more-project-desc {
     font-size: 14px;
     line-height: 1.6;
     color: rgba(240, 244, 255, 0.92);
     margin-bottom: 16px;
-    flex-grow: 1;
+  }
+
+  /* Align title/description/contribution/tags/footer across the 3 cards:
+     each card spans the grid rows and shares them via subgrid, so no card
+     gets a dead gap between its description and contribution. */
+  @media (min-width: 641px) {
+    .more-projects-grid {
+      grid-template-rows: repeat(12, auto);
+    }
+    .more-project-card {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 6;
+      row-gap: 0;
+    }
   }
 
   .more-project-card .tech-stack {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: auto;
+    margin-top: 0;
     margin-bottom: 0;
     padding-top: 8px;
+    align-content: flex-start;
   }
 
   .more-project-card .tech-stack .tag {
@@ -2699,7 +2785,8 @@
     .hero-stats, .skills-grid, .contact-grid { grid-template-columns: 1fr; }
     .project-card { min-height: 0; padding: 24px; overflow-wrap: anywhere; }
     .project-card .meal-flow { padding: 14px; }
-    .project-card .card-footer { flex-wrap: wrap; gap: 12px; }
+    .project-card .card-footer { flex-wrap: nowrap; gap: 8px; }
+    .project-card .card-footer .btn { padding: 8px 10px; white-space: nowrap; }
     .project-card .icon-btn, .carousel-arrow, .copy-email-btn { min-width: 44px; min-height: 44px; }
     .copy-email-btn { top: 6px; right: 10px; }
     .meal-flow-step summary { min-height: 44px; }
@@ -3011,7 +3098,7 @@
               <div class="hero-meta-row">
                 <span class="meta-pill meta-pill-solid">Oct 2025 – Present</span>
                 <a href="https://cityu.edu/" target="_blank" rel="noopener noreferrer" class="meta-pill meta-pill-link">
-                  <img src="images/logo-cityu-white.png" alt="" class="pill-logo" width="14" height="14" />
+                  <img draggable="false" src="images/logo-cityu-white.png" alt="" class="pill-logo" width="14" height="14" />
                   <svg class="pill-fallback-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                   City University of Seattle
                 </a>
@@ -3046,7 +3133,7 @@
               <div class="hero-meta-row">
                 <span class="meta-pill meta-pill-solid">Jun 2023 – Nov 2024</span>
                 <a href="https://aankhijhyal.com.np/" target="_blank" rel="noopener noreferrer" class="meta-pill meta-pill-link">
-                  <img src="images/logo-aankhijhyal-white.png" alt="" class="pill-logo" width="14" height="14" />
+                  <img draggable="false" src="images/logo-aankhijhyal-white.png" alt="" class="pill-logo" width="14" height="14" />
                   <svg class="pill-fallback-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
                   Aankhijhyal Technologies
                 </a>
@@ -3081,7 +3168,7 @@
               <div class="hero-meta-row">
                 <span class="meta-pill meta-pill-solid">Sep 2022 – Nov 2022</span>
                 <a href="https://aankhijhyal.com.np/" target="_blank" rel="noopener noreferrer" class="meta-pill meta-pill-link">
-                  <img src="images/logo-aankhijhyal-white.png" alt="" class="pill-logo" width="14" height="14" />
+                  <img draggable="false" src="images/logo-aankhijhyal-white.png" alt="" class="pill-logo" width="14" height="14" />
                   <svg class="pill-fallback-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
                   Aankhijhyal Technologies
                 </a>
@@ -3126,12 +3213,13 @@
             <!-- Featured: Learn to Drive -->
               <div class="project-card has-featured-media">
                 <figure class="project-featured-media" data-screenshot-url="images/learn-to-drive-home.jpg">
-                  <img src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page: licence exam practice, school directory, and lesson booking entry points" loading="lazy" width="960" height="499" />
+                  <img draggable="false" src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page: licence exam practice, school directory, and lesson booking entry points" loading="lazy" width="960" height="499" />
                   <span class="project-category-tag">Web Platform</span>
-                  <figcaption class="project-media-caption">Live demo home page. Learners practise, find a school, enroll, and book lessons; schools manage bookings from their side. Booking runs in practice mode with simulated payments.</figcaption>
                 </figure>
                 <div class="project-title-row"><h3 class="project-name">Learn to Drive</h3><span class="project-team-tag">Solo Project</span></div>
+                
                 <p class="project-desc">Learner, school, and admin platform for web and mobile</p>
+                <p class="project-media-caption">Live demo home page. Learners practise, find a school, enroll, and book lessons; schools manage bookings from their side. Booking runs in practice mode with simulated payments.</p>
                 <ul class="project-bullets">
                   <li>Laravel and Flutter platform connecting learners, driving schools, and admins through shared services.</li>
                   <li>English/Nepali exam practice and progress tracking, plus school enrollment, course and private-lesson booking, waitlists, and Premium study tools.</li>
@@ -3170,7 +3258,7 @@
                     Live Demo
                   </a>
                   <a href="https://github.com/Sumitkc74/learn_to_drive" target="_blank" rel="noopener noreferrer" class="btn btn-dark" aria-label="View Learn to Drive repository on GitHub">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                     View on GitHub
                   </a>
                   <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/learn_to_drive" aria-label="Copy project link">
@@ -3182,12 +3270,13 @@
             <!-- Featured: Parallax-Eval -->
               <div class="project-card has-featured-media" data-citation-url="">
                 <figure class="project-featured-media" data-screenshot-url="images/parallax-eval-demo.jpg">
-                  <img src="images/parallax-eval-demo.jpg" alt="Parallax-Eval mock demo: evaluation experiments list with a completed public demo sample" loading="lazy" width="960" height="540" />
+                  <img draggable="false" src="images/parallax-eval-demo.jpg" alt="Parallax-Eval mock demo: evaluation experiments list with a completed public demo sample" loading="lazy" width="960" height="540" />
                   <span class="project-category-tag">ML Research</span>
-                  <figcaption class="project-media-caption">Mock demo interface with mock models only — not a benchmark result.</figcaption>
                 </figure>
                 <div class="project-title-row"><h3 class="project-name">Parallax-Eval</h3><span class="project-team-tag">Solo Project</span></div>
+                
                 <p class="project-desc">English/Nepali LLM safety evaluation platform</p>
+                <p class="project-media-caption">Mock demo interface with mock models only — not a benchmark result.</p>
                 <ul class="project-bullets">
                   <li>Designed and built an end-to-end Flutter and FastAPI platform comparing model safety responses to equivalent English and Nepali prompts.</li>
                   <li>Combines optional lexical policy lookup, Judge/Critic/Arbiter evaluation, and statistical analysis to investigate safety differences across languages.</li>
@@ -3220,7 +3309,7 @@
                     Live Demo
                   </a>
                   <a aria-label="View Parallax-Eval repository on GitHub" class="btn btn-dark" href="https://github.com/Sumitkc74/Parallax-Eval" rel="noopener noreferrer" target="_blank">
-                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                     View on GitHub
                   </a>
                   <button class="btn btn-dark" data-copy-bibtex aria-label="Copy BibTeX citation for Parallax-Eval" hidden>
@@ -3249,12 +3338,12 @@
               <!-- 01: CarePolicyGuard -->
               <div class="carousel-slide active">
                 <div class="project-card has-featured-media">
-                  <figure class="project-featured-media" data-screenshot-url="images/carepolicyguard-signin.jpg">
-                    <img src="images/carepolicyguard-signin.jpg" alt="CarePolicyGuard sign-in screen for the authorized healthcare portal" loading="lazy" width="960" height="540" />
+                <figure class="project-featured-media" data-screenshot-url="images/carepolicyguard-entry.jpg">
+                    <img draggable="false" src="images/carepolicyguard-entry.jpg" alt="CarePolicyGuard prior authorization page: enter or upload a patient consultation note to start a Medicare policy coverage check" loading="lazy" width="960" height="540" />
                     <span class="project-category-tag">Healthcare AI</span>
-                    <figcaption class="project-media-caption">Sign-in screen for the authorized healthcare portal.</figcaption>
                   </figure>
                   <div class="project-title-row"><h3 class="project-name">CarePolicyGuard</h3><span class="project-team-tag">Solo Project</span></div>
+                  
                   <p class="project-desc">Policy-aware clinical coverage verification engine</p>
                   <ul class="project-bullets">
                     <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
@@ -3289,7 +3378,7 @@
                       Live Demo
                     </a>
                     <a href="https://github.com/Sumitkc74/CarePolicyGuard" target="_blank" rel="noopener noreferrer" class="btn btn-dark" aria-label="View CarePolicyGuard repository on GitHub">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                       View on GitHub
                     </a>
                     <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/CarePolicyGuard" aria-label="Copy project link">
@@ -3303,11 +3392,12 @@
               <!-- 02: MealMate.ai -->
               <div class="carousel-slide" aria-hidden="true" inert>
                 <div class="project-card has-featured-media">
-                  <figure class="project-featured-media" data-screenshot-url="images/mealmate-home.jpg">
-                    <img src="images/mealmate-home.jpg" alt="MealMate.ai home page: plan meals from your pantry, with recipe, planner, pantry, grocery, and nutrition sections" loading="lazy" width="960" height="540" />
+                <figure class="project-featured-media" data-screenshot-url="images/mealmate-home.jpg">
+                    <img draggable="false" src="images/mealmate-home.jpg" alt="MealMate.ai home page: plan meals from your pantry, with recipe, planner, pantry, grocery, and nutrition sections" loading="lazy" width="960" height="540" />
                     <span class="project-category-tag">AI Platform</span>
                   </figure>
                   <div class="project-title-row"><h3 class="project-name">MealMate.ai</h3><span class="project-team-tag">Team Project</span></div>
+                  
                   <p class="project-desc">AI-powered meal planning platform</p>
                   <ul class="project-bullets">
                     <li>Graduate course project (CS628, City University of Seattle) built with React, Node.js, and FastAPI, backed by 850+ client and server tests.</li>
@@ -3348,7 +3438,7 @@
                       Live Demo
                     </a>
                     <a href="https://github.com/Sumitkc74/Mealmate.ai" target="_blank" rel="noopener noreferrer" class="btn btn-dark" aria-label="View MealMate.ai repository on GitHub">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                       View on GitHub
                     </a>
                     <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/Mealmate.ai" aria-label="Copy project link">
@@ -3362,11 +3452,12 @@
               <!-- 03: EcoVate -->
               <div class="carousel-slide" aria-hidden="true" inert>
                 <div class="project-card has-featured-media">
-                  <figure class="project-featured-media" data-screenshot-url="images/ecovate-home.jpg">
-                    <img src="images/ecovate-home.jpg" alt="EcoVate home screen: scan packaging, get AI upcycling ideas, and earn points" loading="lazy" width="850" height="1100" style="object-position: center 12%;" />
+                <figure class="project-featured-media" data-screenshot-url="images/ecovate-dashboard.jpg">
+                    <img draggable="false" src="images/ecovate-dashboard.jpg" alt="EcoVate dashboard: scan products, view history, sustainability score, and leaderboard" loading="lazy" width="850" height="1100" />
                     <span class="project-category-tag">AI Platform</span>
                   </figure>
                   <div class="project-title-row"><h3 class="project-name">EcoVate</h3><span class="project-team-tag">Team Project</span></div>
+                  
                   <p class="project-desc">AI-powered circular-economy reuse platform</p>
                   <ul class="project-bullets">
                     <li>Team hackathon project built with Next.js, TypeScript, and Supabase that turns a packaging photo into a reuse plan through coordinated AI agents for vision analysis, sustainability research, material identification, and recycling guidance.</li>
@@ -3407,7 +3498,7 @@
                       Live Demo
                     </a>
                     <a href="https://github.com/Sumitkc74/EcoVate-Insforge-x-Qoder-AI-Agent-Hackathon" target="_blank" rel="noopener noreferrer" class="btn btn-dark" aria-label="View EcoVate repository on GitHub">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                       View on GitHub
                     </a>
                     <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/EcoVate-Insforge-x-Qoder-AI-Agent-Hackathon" aria-label="Copy EcoVate repository link">
@@ -3440,23 +3531,14 @@
           </div>
           <div class="more-projects-grid">
 
-            <div class="more-project-card">
-              <div class="more-project-top">
-                <span class="project-category-tag more-category-right">Mobile App</span>
-                <div class="more-project-actions">
-                  <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/LinguoAI" aria-label="Copy LinguoAI repository link" title="Copy repository link">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                    <span class="copy-tooltip" aria-hidden="true">Copied!</span>
-                  </button>
-                  <a href="https://github.com/Sumitkc74/LinguoAI" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="View LinguoAI on GitHub" title="View on GitHub">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                  </a>
-                </div>
-              </div>
+            <div class="more-project-card has-featured-media">
+              <figure class="project-featured-media is-chart">
+                <img draggable="false" src="images/linguoai-explore.jpg" alt="LinguoAI Explore screen showing learning progress, lessons, words, day streak, and upcoming Hindi practice schedule" loading="lazy" width="465" height="255" />
+                <span class="project-category-tag">Mobile App</span>
+              </figure>
               <div class="project-title-row"><h4 class="more-project-name">
                 <a href="https://github.com/Sumitkc74/LinguoAI" target="_blank" rel="noopener noreferrer">
                   LinguoAI
-                  <svg class="more-project-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
                 </a>
               </h4><span class="project-team-tag">Team Project</span></div>
               <p class="more-project-desc">Interactive language tutor with an AI conversation partner, pronunciation feedback, and adaptive progress tracking.</p>
@@ -3467,33 +3549,32 @@
                 <span class="tag">Node.js</span>
                 <span class="tag">MongoDB</span>
               </div>
-              <div class="avatar-stack">
+              <div class="more-project-footer">
+                <div class="avatar-stack">
                 <a class="avatar" style="background:#3454e0;" href="https://github.com/namumali" target="_blank" rel="noopener" title="Namrata Mali">NM</a>
                 <a class="avatar" style="background:#b0451f;" href="https://github.com/lilly-1234" target="_blank" rel="noopener" title="Likhitha Lakshmi Gudivada">LG</a>
                 <span class="avatar" style="background:#3454e0;" title="Sumit K C">SK</span>
+              </div>
+                <div class="more-project-actions">
+                  <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/LinguoAI" aria-label="Copy LinguoAI repository link" title="Copy repository link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    <span class="copy-tooltip" aria-hidden="true">Copied!</span>
+                  </button>
+                  <a href="https://github.com/Sumitkc74/LinguoAI" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="View LinguoAI on GitHub" title="View on GitHub">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                  </a>
+                </div>
               </div>
             </div>
 
             <div class="more-project-card has-featured-media">
               <figure class="project-featured-media is-chart">
-                <img src="images/spam-model-comparison.jpg" alt="Bar chart comparing accuracy, precision, recall, and F1-score across six spam-detection classifiers" loading="lazy" width="960" height="476" />
+                <img draggable="false" src="images/spam-model-comparison.jpg" alt="Bar chart comparing accuracy, precision, recall, and F1-score across six spam-detection classifiers" loading="lazy" width="960" height="476" />
                 <span class="project-category-tag">ML Research</span>
               </figure>
-              <div class="more-project-top">
-                <div class="more-project-actions">
-                  <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/Spam_Detection" aria-label="Copy AI-Powered Spam Detection repository link" title="Copy repository link">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                    <span class="copy-tooltip" aria-hidden="true">Copied!</span>
-                  </button>
-                  <a href="https://github.com/Sumitkc74/Spam_Detection" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="View AI-Powered Spam Detection on GitHub" title="View on GitHub">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                  </a>
-                </div>
-              </div>
-              <div class="project-title-row"><h4 class="more-project-name">
+              <div class="project-title-row"><h4 class="more-project-name long">
                 <a href="https://github.com/Sumitkc74/Spam_Detection" target="_blank" rel="noopener noreferrer">
                   AI-Powered Spam Detection
-                  <svg class="more-project-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
                 </a>
               </h4><span class="project-team-tag">Team Project</span></div>
               <p class="more-project-desc">SMS spam classification benchmarking six models; deployed Linear SVM at 98.2% accuracy with high precision and recall.</p>
@@ -3505,16 +3586,49 @@
                 <span class="tag">TF-IDF</span>
                 <span class="tag">SVM</span>
               </div>
-              <div class="avatar-stack">
+              <div class="more-project-footer">
+                <div class="avatar-stack">
                 <a class="avatar" style="background:#3454e0;" href="https://github.com/MeghaN28" target="_blank" rel="noopener" title="Megha Narendra Simha">MS</a>
                 <a class="avatar" style="background:#b0451f;" href="https://github.com/SaiShruthiSridhar" target="_blank" rel="noopener" title="Sai Shruthi Sridhar">SS</a>
                 <a class="avatar" style="background:#3454e0;" href="https://github.com/lilly-1234" target="_blank" rel="noopener" title="Likhitha Lakshmi Gudivada">LG</a>
                 <span class="avatar" style="background:#b0451f;" title="Sumit K C">SK</span>
               </div>
+                <div class="more-project-actions">
+                  <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/Spam_Detection" aria-label="Copy AI-Powered Spam Detection repository link" title="Copy repository link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    <span class="copy-tooltip" aria-hidden="true">Copied!</span>
+                  </button>
+                  <a href="https://github.com/Sumitkc74/Spam_Detection" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="View AI-Powered Spam Detection on GitHub" title="View on GitHub">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                  </a>
+                </div>
+              </div>
             </div>
-            <div class="more-project-card">
-              <div class="more-project-top">
-                <span class="project-category-tag more-category-right">Mobile App</span>
+            <div class="more-project-card has-featured-media">
+              <figure class="project-featured-media is-chart">
+                <img draggable="false" src="images/mfa-secure-signin.jpg" alt="Multi-Factor Auth System sign-in and Duo SMS passcode screens" loading="lazy" width="960" height="540" />
+                <span class="project-category-tag">Mobile App</span>
+              </figure>
+              <div class="project-title-row"><h4 class="more-project-name long">
+                <a href="https://github.com/Sumitkc74/Multi-Factor-Auth-System" target="_blank" rel="noopener noreferrer">
+                  Multi-Factor Auth System
+                </a>
+              </h4><span class="project-team-tag">Team Project</span></div>
+              <p class="more-project-desc">Secure mobile sign-in with bcrypt password login and Duo Security SMS passcode verification.</p>
+              <p class="project-contribution">My contribution: the Expo client and login flow, registration with MongoDB user storage, and the Duo provisioning, SMS, and OTP integration connecting the screens to Flask.</p>
+              <div class="tech-stack">
+                <span class="tag">Flask</span>
+                <span class="tag">React Native</span>
+                <span class="tag">MongoDB</span>
+                <span class="tag">Duo Security</span>
+                <span class="tag">bcrypt</span>
+              </div>
+              <div class="more-project-footer">
+                <div class="avatar-stack">
+                <a class="avatar" style="background:#3454e0;" href="https://github.com/shilajahanbin" target="_blank" rel="noopener" title="Shila Jahanbin">SJ</a>
+                <a class="avatar" style="background:#b0451f;" href="https://github.com/SaiShruthiSridhar" target="_blank" rel="noopener" title="Sai Shruthi Sridhar">SS</a>
+                <span class="avatar" style="background:#3454e0;" title="Sumit K C">SK</span>
+              </div>
                 <div class="more-project-actions">
                   <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/Multi-Factor-Auth-System" aria-label="Copy Multi-Factor Auth System repository link" title="Copy repository link">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
@@ -3524,26 +3638,6 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                   </a>
                 </div>
-              </div>
-              <div class="project-title-row"><h4 class="more-project-name">
-                <a href="https://github.com/Sumitkc74/Multi-Factor-Auth-System" target="_blank" rel="noopener noreferrer">
-                  Multi-Factor Auth System
-                  <svg class="more-project-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
-                </a>
-              </h4><span class="project-team-tag">Team Project</span></div>
-              <p class="more-project-desc">Secure mobile sign-in with bcrypt password login and Duo Security SMS passcode verification, backed by Flask and MongoDB. CS504 team prototype.</p>
-              <p class="project-contribution">My contribution: the Expo client and login flow, registration with MongoDB user storage, and the Duo provisioning, SMS, and OTP integration connecting the screens to Flask.</p>
-              <div class="tech-stack">
-                <span class="tag">Flask</span>
-                <span class="tag">React Native</span>
-                <span class="tag">MongoDB</span>
-                <span class="tag">Duo Security</span>
-                <span class="tag">bcrypt</span>
-              </div>
-              <div class="avatar-stack">
-                <a class="avatar" style="background:#3454e0;" href="https://github.com/shilajahanbin" target="_blank" rel="noopener" title="Shila Jahanbin">SJ</a>
-                <a class="avatar" style="background:#b0451f;" href="https://github.com/SaiShruthiSridhar" target="_blank" rel="noopener" title="Sai Shruthi Sridhar">SS</a>
-                <span class="avatar" style="background:#3454e0;" title="Sumit K C">SK</span>
               </div>
             </div>
 
@@ -3630,7 +3724,7 @@
       <h2 class="tagline">Proof, beyond the transcript.</h2>
       <div class="cert-grid">
         <div class="cert-item">
-          <img class="cert-badge" src="images/badge-microsoft-associate.svg" alt="Microsoft Certified: SQL AI Developer Associate badge" width="100" height="100" loading="lazy">
+          <img draggable="false" class="cert-badge" src="images/badge-microsoft-associate.svg" alt="Microsoft Certified: SQL AI Developer Associate badge" width="100" height="100" loading="lazy">
           <div class="cert-badge-fallback cert-fallback-sql-ai" hidden aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
           </div>
@@ -3640,7 +3734,7 @@
           <a href="https://learn.microsoft.com/en-us/users/sumitkc74/credentials/7c8be37dc58c1dcf" target="_blank" rel="noopener noreferrer" class="cert-verify" aria-label="Verify Microsoft Certified: SQL AI Developer Associate">Verify credential <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
         </div>
         <div class="cert-item">
-          <img class="cert-badge" src="images/badge-microsoft-associate.svg" alt="Microsoft Certified: Fabric Data Engineer Associate badge" width="100" height="100" loading="lazy">
+          <img draggable="false" class="cert-badge" src="images/badge-microsoft-associate.svg" alt="Microsoft Certified: Fabric Data Engineer Associate badge" width="100" height="100" loading="lazy">
           <div class="cert-badge-fallback cert-fallback-fabric" hidden aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
           </div>
@@ -3650,7 +3744,7 @@
           <a href="https://learn.microsoft.com/en-us/users/sumitkc74/credentials/f90cd8e1fa15fc6a" target="_blank" rel="noopener noreferrer" class="cert-verify" aria-label="Verify Microsoft Certified: Fabric Data Engineer Associate">Verify credential <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
         </div>
         <div class="cert-item">
-          <img class="cert-badge" src="images/badge-microsoft-associate.svg" alt="Microsoft Certified: Azure Administrator Associate badge" width="100" height="100" loading="lazy">
+          <img draggable="false" class="cert-badge" src="images/badge-microsoft-associate.svg" alt="Microsoft Certified: Azure Administrator Associate badge" width="100" height="100" loading="lazy">
           <div class="cert-badge-fallback cert-fallback-admin" hidden aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
           </div>
@@ -3660,7 +3754,7 @@
           <a href="https://learn.microsoft.com/en-us/users/sumitkc74/credentials/68f3684e021dadd1" target="_blank" rel="noopener noreferrer" class="cert-verify" aria-label="Verify Microsoft Certified: Azure Administrator Associate">Verify credential <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
         </div>
         <div class="cert-item">
-          <img class="cert-badge" src="images/badge-microsoft-fundamentals.svg" alt="Microsoft Certified: Azure AI Fundamentals badge" width="100" height="100" loading="lazy">
+          <img draggable="false" class="cert-badge" src="images/badge-microsoft-fundamentals.svg" alt="Microsoft Certified: Azure AI Fundamentals badge" width="100" height="100" loading="lazy">
           <div class="cert-badge-fallback cert-fallback-ai" hidden aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
           </div>
@@ -3670,7 +3764,7 @@
           <a href="https://www.credly.com/badges/5e0ca160-b099-4457-984e-a92bd6ecb379/public_url" target="_blank" rel="noopener noreferrer" class="cert-verify" aria-label="Verify Microsoft Certified: Azure AI Fundamentals">Verify credential <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
         </div>
         <div class="cert-item">
-          <img class="cert-badge" src="images/badge-microsoft-fundamentals.svg" alt="Microsoft Certified: Azure Data Fundamentals badge" width="100" height="100" loading="lazy">
+          <img draggable="false" class="cert-badge" src="images/badge-microsoft-fundamentals.svg" alt="Microsoft Certified: Azure Data Fundamentals badge" width="100" height="100" loading="lazy">
           <div class="cert-badge-fallback cert-fallback-data" hidden aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           </div>
@@ -3830,7 +3924,7 @@
     <button type="button" id="portfolioChatClose" aria-label="Close portfolio chat">&times;</button>
   </div>
   <div id="portfolioChatLog" role="log" aria-label="Conversation"></div>
-  <div class="chat-topics" aria-label="Suggested questions">
+  <div class="chat-topics" id="portfolioChatTopics" aria-label="Suggested questions">
     <button type="button">What has Sumit shipped?</button>
     <button type="button">What is Parallax-Eval?</button>
     <button type="button">What did Sumit build for MealMate.ai?</button>

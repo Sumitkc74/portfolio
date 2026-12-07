@@ -139,7 +139,7 @@
   var BONUS = { id: "devshop", cat: "projects", kind: "building", bid: "devshop", bonus: true,
     label: "Developer Workshop", title: "Developer Workshop — Portfolio Quest", x: 31, y: 16,
     source: "https://github.com/Sumitkc74/portfolio/blob/main/game.js",
-    body: "• Bonus project, exclusive to this game — it does not count toward the 15 quest places\n• Framework-free canvas town: keyboard and touch movement, drag/pinch camera, day and night, animals, playgrounds, a kickable soccer ball, and progress that survives refresh\n• A technical decision I am proud of: the proximity prompt and the Space/tap handler follow the same nearest-wins decision order (ride, ball, pet, mailbox, place, chest), so the prompt never promises a different action than the one that happens\n• Layout changes are checked with a breadth-first reachability pass from spawn, so no building front, file, or playground can be walled off by scenery\n• The site's Trusted Types and CSP rules block innerHTML and inline scripts, so every DOM node here is built with createElement and textContent" };
+    body: "• Bonus project, exclusive to this game — it does not count toward the 15 quest places\n• Framework-free canvas town: keyboard and touch movement, drag/pinch camera, day and night, animals, playgrounds, a kickable soccer ball, and progress that survives refresh\n• A technical decision I am proud of: the proximity prompt and the Space/tap handler follow the same nearest-wins decision order (ride, ball, pet, mailbox, place, chest), so the prompt never promises a different action than the one that happens\n• Layout changes are checked with a breadth-first reachability pass from spawn, so no building front, file, or playground can be walled off by scenery\n• The site's Trusted Types and CSP rules block innerHTML and inline scripts, so every DOM node here is built with createElement and textContent\n• Optional: try the short debugging puzzle below — it does not count toward the 15 quest places" };
   // Quest order for the guide arrow: home first, then straight to a
   // standout project (MealMate.ai, the nearer of the standout projects
   // to the house), the remaining projects, then education, jobs,
@@ -201,7 +201,7 @@
     }
     return { title: entry.title, overview: OVERVIEWS[entry.id] || entry.body,
       body: entry.body, link: entry.link, linkLabel: entry.linkLabel, demo: entry.demo, github: entry.github,
-      source: entry.source, linkedin: entry.linkedin, contact: entry.id === "post" };
+      source: entry.source, linkedin: entry.linkedin, contact: entry.id === "post", bonus: !!entry.bonus };
   }
 
   // ---- Map ----
@@ -618,6 +618,8 @@
   // the 15-place quest count or the share text.
   var bonusVisited = false;
   try { bonusVisited = localStorage.getItem("portfolioQuestBonus") === "1"; } catch (e) {}
+  var puzzleSolved = false;
+  try { puzzleSolved = localStorage.getItem("portfolioQuestPuzzle") === "1"; } catch (e) {}
   // First-featured-project payoff: shown once per progress, when the
   // first project dialog closes. Progress that already includes a
   // project (from before this payoff existed) counts as shown, so it
@@ -784,8 +786,18 @@
         { label: dialog.copyLabel || "Copy email", action: "copyemail" },
         { label: "Close", action: "close" }];
     }
+    if (dialog.mode === "puzzle") {
+      return [{ label: "Share one nearest-wins order", action: "puzzle-right", gold: true },
+        { label: "Remove the prompt", action: "puzzle-wrong" },
+        { label: "Pet from farther away", action: "puzzle-wrong" },
+        { label: "Back", action: "back" }];
+    }
+    if (dialog.mode === "puzzleDone") {
+      return [{ label: "Back", action: "back", gold: true }, { label: "Close", action: "close" }];
+    }
     if (dialog.mode === "overview") {
       var defs = [{ label: "See details", action: "details", gold: true }];
+      if (b.bonus) defs.push({ label: puzzleSolved ? "Debug puzzle \u2713" : "Try debug puzzle", action: "puzzle", gold: true });
       if (b.demo) defs.push({ label: "Live Demo", href: b.demo, gold: true });
       if (b.source) defs.push({ label: "Source", href: b.source, gold: true });
       if (b.github) defs.push({ label: "GitHub", href: b.github, gold: true });
@@ -811,7 +823,7 @@
   function renderDialogBody() {
     clearChildren(dialogBodyEl);
     var b = dialog.b;
-    var text = dialog.mode === "overview" ? (b.overview || b.body) : b.body;
+    var text = dialog.puzzleText || (dialog.mode === "overview" ? (b.overview || b.body) : b.body);
     var list = null;
     String(text || "").split("\n").forEach(function (line) {
       var trimmed = line.trim();
@@ -840,7 +852,8 @@
     dialogTitleEl.textContent = b.title || "";
     if (dialogTrophyEl) dialogTrophyEl.hidden = !b.trophy;
     renderDialogBody();
-    dialogHintEl.textContent = dialog.mode === "overview"
+    dialogHintEl.textContent = dialog.mode === "puzzle" ? "Optional puzzle \u00b7 Esc to close"
+      : dialog.mode === "overview"
       ? (b.contact ? "Use the buttons below \u00b7 Esc to close" : "See details for more \u00b7 Esc to close")
       : dialog.mode === "details" ? "Back for the overview \u00b7 Esc to close"
       : "Esc to close";
@@ -1239,10 +1252,10 @@
   }
   renderQuest();
   document.getElementById("resetBtn").addEventListener("click", function () {
-    visited = {}; rewardPending = false; rewardShown = false; bonusVisited = false;
+    visited = {}; rewardPending = false; rewardShown = false; bonusVisited = false; puzzleSolved = false;
     payoffShown = false; hidePayoff();
     try { localStorage.removeItem("portfolioQuestFirstProjectPayoff"); } catch (e) {}
-    try { localStorage.removeItem("portfolioQuestBonus"); } catch (e) {}
+    try { localStorage.removeItem("portfolioQuestBonus"); localStorage.removeItem("portfolioQuestPuzzle"); } catch (e) {}
     if (chestSpot) { try { localStorage.setItem("portfolioQuestChestLast", chestSpot.x + "," + chestSpot.y); } catch (e) {} chestLast = chestSpot; }
     chestSpot = null; chestOpened = false;
     try {
@@ -1476,7 +1489,10 @@
   function doDialogAction(act) {
     if (!dialog) return;
     if (act === "details") { dialog.mode = "details"; SFX.page(); renderDialog(); focusEl(dialogEl); announce(dialog.b.title + " details"); }
-    else if (act === "back") { dialog.mode = "overview"; SFX.page(); renderDialog(); focusEl(dialogEl); }
+    else if (act === "back") { dialog.mode = "overview"; dialog.puzzleText = null; SFX.page(); renderDialog(); focusEl(dialogEl); }
+    else if (act === "puzzle") { dialog.mode = "puzzle"; dialog.puzzleText = "Debug puzzle (optional)\nBug report: the prompt says \u201cPress Space to pet\u201d, but pressing Space opens a nearby building instead. What is the fix?"; SFX.page(); renderDialog(); focusEl(dialogEl); announce("Debug puzzle opened"); }
+    else if (act === "puzzle-wrong") { dialog.puzzleText = "Debug puzzle (optional)\nNot quite \u2014 that hides the symptom or changes the range, but the prompt and Space can still disagree. Try again: what makes them always agree?"; SFX.click(); renderDialog(); focusEl(dialogEl); announce("Not quite, try again"); }
+    else if (act === "puzzle-right") { dialog.mode = "puzzleDone"; puzzleSolved = true; try { localStorage.setItem("portfolioQuestPuzzle", "1"); } catch (e) {} dialog.puzzleText = "Solved \u2713\nThe prompt and the Space/tap handler share the same nearest-wins decision order, so the prompt never promises a different action than the one that happens. That is the decision this Workshop describes \u2014 and the quest still stays 15 places."; SFX.reward(); renderDialog(); focusEl(dialogEl); announce("Puzzle solved"); }
     else if (act === "demo") { if (dialog.b.demo) { SFX.demo(); window.open(dialog.b.demo, "_blank"); } }
     else if (act === "github") { if (dialog.b.github) { SFX.demo(); window.open(dialog.b.github, "_blank"); } }
     else if (act === "link") { if (dialog.b.link) { SFX.demo(); window.open(dialog.b.link, "_blank"); } }

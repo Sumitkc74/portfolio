@@ -8,8 +8,8 @@
   right: 1rem;
   top: 1rem;
   margin: 0;
-  width: min(300px, calc(100vw - 1rem));
-  font-size: .85rem;
+  width: min(340px, calc(100vw - 1rem));
+  font-size: .9rem;
   max-height: calc(100dvh - 2rem);
   overflow: visible;
   padding: 0;
@@ -118,6 +118,8 @@
 #portfolioChat .robot-remove {
   position: fixed;
   z-index: 1;
+  display: grid;
+  place-items: center;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -129,6 +131,7 @@
   line-height: 1;
   cursor: pointer;
 }
+#portfolioChat .robot-remove[hidden] { display: none; }
 #portfolioChat .robot-remove:hover { color: var(--coral); }
 #portfolioChat .robot-remove.on-dark {
   background: rgba(28, 42, 69, 0.95);
@@ -138,14 +141,14 @@
 
 .chat-topics { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .5rem; }
 .chat-topics[hidden] { display: none; }
-.chat-topics button { font-size: .75rem; }
+.chat-topics button { font-size: .78rem; }
 
 /* Conversation log. */
 #portfolioChatLog {
   display: flex;
   flex-direction: column;
   gap: .45rem;
-  max-height: min(9.5rem, 26dvh);
+  max-height: min(17rem, 44dvh);
   overflow: auto;
   padding: .25rem .1rem;
   margin-bottom: .5rem;
@@ -163,9 +166,9 @@
 }
 .chat-bubble {
   margin: 0;
-  padding: .4rem .6rem;
+  padding: .5rem .65rem;
   border-radius: 13px;
-  line-height: 1.35;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .chat-msg.is-robot { align-self: flex-start; }

@@ -213,8 +213,10 @@
   }
 
   const topicsRow = chat.querySelector('.chat-topics');
-  // Extra suggestions rotated in as earlier ones are answered, so the row
-  // keeps showing three unasked questions until the pool runs out. Entries
+  // Extra suggestions rotated in as earlier ones are answered. Three show
+  // initially; after the first message only one shows at a time, rotating
+  // to the next unasked question, so the log keeps the reading space.
+  // Entries
   // whose topic was already answered (clicked or typed) are dropped, so
   // e.g. teaching experience never follows the shipped/experience answer.
   const suggestionPool = [
@@ -345,6 +347,27 @@
     positionRobotRemove();
   });
   document.getElementById('portfolioChatClose').addEventListener('click', () => chat.close());
+  // Click/tap anywhere outside the chat (the dialog backdrop) closes it.
+  // Backdrop clicks land on the dialog element itself; clicks inside land
+  // on its children. The robot's hide button is moved inside the dialog
+  // but sits outside the bubble, so it is excluded here and keeps its own
+  // handler. Require the press to start outside too, so selecting text
+  // inside and releasing outside does not close the chat.
+  let pressStartedOutside = false;
+  function isOutsideChat(event) {
+    if (robotRemove && robotRemove.contains(event.target)) return false;
+    const rect = chat.getBoundingClientRect();
+    const tail = 14; // speech-bubble tail pokes just past the box
+    return event.clientX < rect.left - tail || event.clientX > rect.right + tail ||
+      event.clientY < rect.top - tail || event.clientY > rect.bottom + tail;
+  }
+  chat.addEventListener('pointerdown', event => {
+    pressStartedOutside = isOutsideChat(event);
+  });
+  chat.addEventListener('click', event => {
+    if (pressStartedOutside && isOutsideChat(event)) chat.close();
+    pressStartedOutside = false;
+  });
   chat.querySelectorAll('a').forEach(link => link.addEventListener('click', () => chat.close()));
   chat.addEventListener('close', () => {
     restoreRobotRemove();
@@ -401,30 +424,33 @@
     return row;
   }
 
+  // Three suggestions show before the first message; afterwards only one
+  // rotating suggestion, so the conversation stays readable.
+  let suggestionLimit = 3;
   // Drop every suggestion whose topic has been answered (or duplicates a
-  // visible topic), then refill from the pool with unasked topics only.
+  // topic), then show up to the current limit from the remaining queue
+  // (visible ones first, then the pool); the rest stay queued in order.
   function refreshSuggestions() {
     if (!topicsRow) return;
-    const visibleTopics = new Set();
-    topicsRow.querySelectorAll('button').forEach(button => {
-      const key = topicKeyFor(button.textContent);
-      if (key && (askedTopics.has(key) || visibleTopics.has(key))) {
-        button.remove();
-      } else if (key) {
-        visibleTopics.add(key);
-      }
+    const queue = [...topicsRow.querySelectorAll('button')]
+      .map(button => button.textContent)
+      .concat(suggestionPool.splice(0));
+    const seenTopics = new Set();
+    const unasked = queue.filter(text => {
+      const key = topicKeyFor(text);
+      if (key && (askedTopics.has(key) || seenTopics.has(key))) return false;
+      if (key) seenTopics.add(key);
+      return true;
     });
-    while (topicsRow.querySelectorAll('button').length < 3 && suggestionPool.length) {
-      const next = suggestionPool.shift();
-      const key = topicKeyFor(next);
-      if (key && (askedTopics.has(key) || visibleTopics.has(key))) continue;
-      const replacement = document.createElement('button');
-      replacement.type = 'button';
-      replacement.textContent = next;
-      topicsRow.append(replacement);
-      if (key) visibleTopics.add(key);
-    }
-    topicsRow.hidden = !topicsRow.querySelector('button');
+    const visible = unasked.slice(0, suggestionLimit);
+    suggestionPool.push(...unasked.slice(suggestionLimit));
+    topicsRow.replaceChildren(...visible.map(text => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      return button;
+    }));
+    topicsRow.hidden = !visible.length;
     positionChat();
   }
 
@@ -441,12 +467,15 @@
       saveAskedTopics();
     }
     // Typed questions remove their matching suggestion too, not just
-    // clicked ones; refresh also purges same-topic pool entries.
+    // clicked ones; refresh also purges same-topic pool entries. From
+    // the first message on, only one suggestion shows at a time.
+    suggestionLimit = 1;
     refreshSuggestions();
     busy = true;
     if (sendButton) sendButton.disabled = true;
     topicsRow.querySelectorAll('button').forEach(button => { button.disabled = true; });
     addMessage('user', q);
+    positionChat();
     let answer;
     if (key) {
       const index = topicKeys.indexOf(key);
@@ -464,6 +493,7 @@
     window.setTimeout(() => {
       typing.remove();
       addMessage('robot', answer);
+      positionChat();
       busy = false;
       if (sendButton) sendButton.disabled = false;
       topicsRow.querySelectorAll('button').forEach(button => { button.disabled = false; });
@@ -471,9 +501,9 @@
     }, reducedMotion.matches ? 150 : 750);
   }
   // Choosing a suggestion answers it; ask() marks the topic asked and
-  // refreshSuggestions() removes it and rotates in the next unasked one,
-  // keeping three visible until the pool is exhausted; then the row
-  // shrinks away and is hidden once empty.
+  // refreshSuggestions() rotates in the next unasked one — one at a time
+  // after the first message — until the pool is exhausted and the row
+  // is hidden.
   topicsRow.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || busy) return;

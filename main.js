@@ -163,7 +163,61 @@ function initCarousel(config) {
     return ((domIndex - 1) % total + total) % total;
   }
 
+  // Loop clones are made once at init, so copy each real slide's
+  // expanded/collapsed <details> state onto its clone. Otherwise the
+  // wrap-around slide shows collapsed, then jumps when it snaps back
+  // to the real (expanded) slide.
+  const clonePairs = [
+    { clone: firstClone, real: realSlides[0] },
+    { clone: lastClone, real: realSlides[total - 1] }
+  ];
+  function syncClones() {
+    clonePairs.forEach(({ clone, real }) => {
+      const realDetails = real.querySelectorAll('details');
+      const cloneDetails = clone.querySelectorAll('details');
+      realDetails.forEach((d, i) => {
+        if (cloneDetails[i]) cloneDetails[i].open = d.open;
+      });
+    });
+  }
+
+  // Viewport height follows the active slide only. Growing is instant
+  // so an expanded Inside flow is never clipped by the height
+  // transition; shrinking animates so the viewport contracts cleanly
+  // on collapse/slide instead of leaving the controls stranded.
+  function updateViewportHeight(animate) {
+    const active = allSlides[index];
+    if (!active) return;
+    const targetHeight = active.offsetHeight;
+    const growing = targetHeight > viewport.clientHeight;
+    viewport.style.transition = animate && !growing ? '' : 'none';
+    viewport.style.height = targetHeight + 'px';
+    if (!animate || growing) {
+      viewport.offsetHeight; // Force reflow before next transition
+      viewport.style.transition = '';
+    }
+  }
+
+  // Expanding/collapsing the active card resizes the viewport;
+  // changes on inactive slides (incl. clone sync) are ignored.
+  if (window.ResizeObserver) {
+    const slideObserver = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === allSlides[index]) updateViewportHeight(true);
+      });
+    });
+    allSlides.forEach((s) => slideObserver.observe(s));
+  }
+  // Resize the viewport in the same frame as the toggle so the flow
+  // is fully visible the moment it opens, not after the observer fires.
+  track.addEventListener('toggle', (e) => {
+    syncClones();
+    const slide = e.target.closest ? e.target.closest('.carousel-slide') : null;
+    if (slide && slide === allSlides[index]) updateViewportHeight(true);
+  }, true);
+
   function render(animate) {
+    syncClones();
     track.style.transition = animate ? '' : 'none';
     const { step, offset, gap } = getMetrics();
     const shift = -(index * step) - gap + offset;
@@ -182,6 +236,7 @@ function initCarousel(config) {
         s.setAttribute('inert', '');
       }
     });
+    updateViewportHeight(animate);
     const r = realIndexFromDom(index);
     dots.forEach((d, i) => {
       const isActive = i === r;
@@ -219,6 +274,15 @@ function initCarousel(config) {
     if (isAnimating) {
       // If an animation is already queued/running, settle it immediately to avoid getting stuck
       finishAnimation();
+    }
+    if (newIndex !== index) {
+      // Contract the outgoing card's Inside flow instead of leaving it
+      // expanded and cut off by the shrinking viewport / peek area.
+      const outgoing = allSlides[index];
+      if (outgoing) {
+        outgoing.querySelectorAll('details[open]').forEach((d) => { d.open = false; });
+      }
+      syncClones();
     }
     index = newIndex;
     dragDeltaPercent = 0;
@@ -266,28 +330,35 @@ function initCarousel(config) {
     return target.closest('a, button, summary');
   }
 
+  // Written text: dragging there selects text (so it can be copied)
+  // instead of dragging the carousel, for mouse, pen, and touch.
+  // Carousel drag/swipe starts only on non-text areas (image/empty).
+  function isSelectableText(target) {
+    if (!target.closest('.carousel-slide')) return false;
+    return !!target.closest('p, li, h3, .tag, .project-team-tag, .project-category-tag');
+  }
+
   let startTime = 0;
   let startY = 0;
   let activePointerId = null;
+  let dragStarted = false;
 
   track.addEventListener('pointerdown', (e) => {
     if (isInteractive(e.target)) return;
+    if (isSelectableText(e.target)) return;
     // Settle any active animation immediately so the carousel responds instantly to new touch
     if (isAnimating) {
       finishAnimation();
     }
     isDragging = true;
+    dragStarted = false;
     moved = false;
     startX = e.clientX;
     startY = e.clientY;
     startTime = performance.now();
     activePointerId = e.pointerId;
-    track.classList.add('dragging');
-    try {
-      track.setPointerCapture(e.pointerId);
-    } catch (_) {
-      // Ignored if pointer capture is unsupported or invalid
-    }
+    // No pointer capture yet: capturing on pointerdown blocks text
+    // selection. Capture starts once a real horizontal swipe begins.
   });
 
   track.addEventListener('pointermove', (e) => {
@@ -295,7 +366,21 @@ function initCarousel(config) {
     const deltaX = e.clientX - startX;
     const deltaY = e.clientY - startY;
 
-    if (Math.abs(deltaX) > 4) moved = true;
+    if (!dragStarted) {
+      // Wait for a clearly horizontal move; vertical moves scroll the
+      // page and a stationary long-press selects text.
+      if (Math.abs(deltaX) < 8 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+      dragStarted = true;
+      moved = true;
+      track.classList.add('dragging');
+      const selection = window.getSelection && window.getSelection();
+      if (selection) selection.removeAllRanges();
+      try {
+        track.setPointerCapture(e.pointerId);
+      } catch (_) {
+        // Ignored if pointer capture is unsupported or invalid
+      }
+    }
 
     const viewportWidth = viewport.getBoundingClientRect().width || 1;
     dragDeltaPercent = (deltaX / viewportWidth) * 100;
@@ -308,6 +393,15 @@ function initCarousel(config) {
 
     isDragging = false;
     track.classList.remove('dragging');
+
+    if (!dragStarted) {
+      // Tap / long-press / vertical scroll: never became a swipe, so
+      // leave selection and slide position untouched.
+      activePointerId = null;
+      dragDeltaPercent = 0;
+      return;
+    }
+    dragStarted = false;
 
     if (activePointerId !== null) {
       try {
@@ -929,7 +1023,7 @@ document.querySelectorAll('[data-screenshot-url]').forEach((el) => {
   if (url && url.trim() !== '') {
     el.removeAttribute('hidden');
     const img = el.querySelector('img');
-    if (img) img.src = url;
+    if (img && !img.getAttribute('src')) img.src = url;
   }
 });
 
