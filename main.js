@@ -112,7 +112,7 @@ function initCarousel(config) {
   function getMetrics() {
     if (!config.peek) return { step: 100, offset: 0, gap: 0 };
     const isMobile = window.innerWidth <= 720;
-    const cellWidth = isMobile ? 88 : config.cellWidth;
+    const cellWidth = isMobile ? 79.2 : config.cellWidth;
     const gapPercent = isMobile ? 1 : 2;
     const step = cellWidth + 2 * gapPercent;
     const offset = (100 - cellWidth) / 2;
@@ -503,7 +503,7 @@ initCarousel({
   sidePrevId: 'carouselSidePrev',
   sideNextId: 'carouselSideNext',
   peek: true,
-  cellWidth: 50,
+  cellWidth: 45,
   dotLabel: (i, total) => 'Go to project ' + (i + 1) + ' of ' + total,
   onSlideChange: (realIdx, total) => {
     if (projectCounter) {

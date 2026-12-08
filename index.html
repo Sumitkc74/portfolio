@@ -6,7 +6,7 @@
 <title>Sumit K C — Software Engineer</title>
 <meta name="author" content="Sumit K C">
 <meta name="theme-color" content="#f5f1e7">
-<link rel="stylesheet" href="portfolio-chat.css">
+<link rel="stylesheet" href="portfolio-chat.css?v=20261207">
 <meta name="description" content="Sumit K C — software engineer with experience building production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems. Currently pursuing an M.S. in Computer Science at City University of Seattle. Open to opportunities.">
 <link rel="canonical" href="https://sumitkc74.com.np/">
 
@@ -1193,7 +1193,7 @@
   }
 
   .carousel-slide {
-    flex: 0 0 50%;
+    flex: 0 0 45%;
     margin: 0 2%;
     min-width: 0;
     padding: 2px;
@@ -1384,7 +1384,8 @@
     font-size: 22px;
     font-weight: 600;
     color: #ffffff;
-    margin: 0 0 24px;
+    margin: 0 auto 24px;
+    width: calc(90% + 2px);
   }
 
   .featured-projects-grid {
@@ -1392,6 +1393,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     align-items: stretch;
+    /* Cards 10% narrower, group centered (gap-adjusted) */
+    width: calc(90% + 2px);
+    margin-inline: auto;
   }
 
   .project-contribution {
@@ -1403,7 +1407,15 @@
 
   @media (max-width: 720px) {
     .featured-projects-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      /* 90% of the old card; 316px floor = 90% of its old
+         min-content width, so it never overflows on mobile */
+      width: max(90%, 316px);
+      max-width: 100%;
+    }
+    .featured-projects-title {
+      width: max(90%, 316px);
+      max-width: 100%;
     }
   }
 
@@ -1776,6 +1788,8 @@
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 24px;
+    margin-inline: auto;
+    width: calc(90% + 5.6px);
   }
 
   .more-projects-title {
@@ -1797,6 +1811,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
     padding: 8px 4px 18px;
+    /* Cards 10% narrower, group centered (gap/padding-adjusted) */
+    width: calc(90% + 5.6px);
+    margin-inline: auto;
   }
 
   .more-project-card {
@@ -1941,7 +1958,11 @@
 
   @media (max-width: 900px) {
     .more-projects-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: calc(90% + 3.2px);
+    }
+    .more-projects-header {
+      width: calc(90% + 3.2px);
     }
   }
 
@@ -1952,9 +1973,13 @@
       gap: 6px;
     }
     .more-projects-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
       padding: 4px 0 12px;
+      width: 90%;
+    }
+    .more-projects-header {
+      width: 90%;
     }
   }
 
@@ -2785,8 +2810,8 @@
     .hero-stats, .skills-grid, .contact-grid { grid-template-columns: 1fr; }
     .project-card { min-height: 0; padding: 24px; overflow-wrap: anywhere; }
     .project-card .meal-flow { padding: 14px; }
-    .project-card .card-footer { flex-wrap: nowrap; gap: 8px; }
-    .project-card .card-footer .btn { padding: 8px 10px; white-space: nowrap; }
+    .project-card .card-footer { flex-wrap: nowrap; gap: 6px; }
+    .project-card .card-footer .btn { padding: 8px 6px; white-space: nowrap; }
     .project-card .icon-btn, .carousel-arrow, .copy-email-btn { min-width: 44px; min-height: 44px; }
     .copy-email-btn { top: 6px; right: 10px; }
     .meal-flow-step summary { min-height: 44px; }
@@ -2794,7 +2819,7 @@
     .resume-actions .btn { justify-content: center; }
     .cert-item { padding: 24px 20px; }
     .hero-links .btn { justify-content: center; }
-    .carousel-slide { flex-basis: 88%; margin: 0 1%; }
+    .carousel-slide { flex-basis: 79.2%; margin: 0 1%; }
     .carousel-controls { gap: 14px; }
     .card-item { grid-template-columns: 1fr; }
     .nav-links {
@@ -3107,9 +3132,9 @@
               <p class="exp-summary">Maintained AWS cloud environments and rebuilt lab setups for 6–7 graduate courses supporting 500+ students, and resolved critical LMS gradebook integrations.</p>
               <div class="exp-details" id="exp-details-cityu">
                 <ul class="item-bullets">
-                  <li>Maintained the cloud and application environments for 6 to 7 graduate courses per quarter (AWS EC2, S3, Lambda; Python, React, machine learning), diagnosing configuration, permission, and dependency failures for 500+ students</li>
-                  <li>Rebuilt five graduate-course lab environments on AWS with standardized instance setups and LMS integration settings, reducing setup failures to nearly zero</li>
-                  <li>Debugged and fixed a grade-sync defect in the LMS-to-gradebook integration by comparing exported scores against gradebook records and correcting assignment mapping, re-syncing grades for 250+ students within 24 hours</li>
+                  <li>Support students across AWS, Python, React, ML, Java, C#, and R courses (6 to 7 per quarter, 500+ students), troubleshooting IAM permissions, AMI configuration, and LMS settings; wrote a setup FAQ that cut repeat issues</li>
+                  <li>Wrote setup scripts for five graduate-course AWS labs and verified each lab on a fresh AWS instance, cutting student setup failures from about 12 to 2 per term</li>
+                  <li>Fixed a gradebook sync bug and re-synced grades for 250+ students within 24 hours, using a reconciliation script that caught mismatched assignment IDs; documented the fix for 6 instructors</li>
                 </ul>
                 <div class="tech-stack" style="margin-top: 18px;">
                   <span class="tag">AWS (EC2, S3, Lambda)</span><span class="tag">Python</span><span class="tag">React</span>
@@ -3142,9 +3167,9 @@
               <p class="exp-summary">Delivered 15+ production client platforms, integrated eSewa and Khalti payment APIs, and cut page load times by ~40% through caching and asset optimization.</p>
               <div class="exp-details" id="exp-details-swe">
                 <ul class="item-bullets">
-                  <li>Integrated three payment and booking REST APIs (eSewa, Khalti, reservations) into client PHP/Laravel platforms with payment initiation, server-side verification, and booking confirmation, saving about 5 hours per week</li>
-                  <li>Cut page load times by approximately 40% across 5+ client sites by tracing delays to oversized image galleries, unused plugins, and repeated database lookups, then compressing images, removing plugins, and caching pages</li>
-                  <li>Delivered 15+ client platforms with Nepali and English content, inquiry forms, and owner-editable admin panels, with written scope documents and approved wireframes</li>
+                  <li>Built payment and booking flows using eSewa and Khalti, handling about 500 orders and bookings per month; added server-side payment verification and failed-payment handling, saving staff about five hours per week</li>
+                  <li>Cut page load from 5.2s to 3.1s (~40%) on 5+ client sites by compressing and resizing images, removing unused plugins, and adding caching, raising the Lighthouse performance score from 62 to 86</li>
+                  <li>Delivered 15+ bilingual (Nepali/English) client platforms with inquiry forms and owner-editable admin panels, so owners update pages, prices, and tour listings without developer help</li>
                 </ul>
                 <div class="tech-stack" style="margin-top: 18px;">
                   <span class="tag">PHP</span><span class="tag">Laravel</span><span class="tag">REST APIs</span>
@@ -3174,12 +3199,11 @@
                 </a>
                 <span class="meta-pill meta-pill-accent">3 Deployments</span>
               </div>
-              <p class="exp-summary">Deployed 3 production client websites with zero post-launch issues, built validated inquiry and booking forms, and reduced local developer setup time from ~3 hours to under 1.</p>
+              <p class="exp-summary">Deployed 3 production client websites, built validated inquiry and booking forms, and reduced local developer setup time from ~3 hours to under 1.</p>
               <div class="exp-details" id="exp-details-intern">
                 <ul class="item-bullets">
-                  <li>Deployed three client websites to production (live server, domain, SSL) after testing every page, form, and booking flow, with zero reported post-launch issues</li>
-                  <li>Built a local development setup with a sample database and setup guide, cutting project setup from about 3 hours to under 1</li>
-                  <li>Built inquiry and booking forms that validated input and emailed owners; fixed pages that crashed on missing data</li>
+                  <li>Built pages, inquiry forms, and booking flows in PHP, HTML, and CSS for 4 client sites, including Goodwill Travels; fixed form-validation and booking-step bugs found in testing, then deployed three sites to production on cPanel (server, domain, SSL)</li>
+                  <li>Scripted and documented setup for 3 teammates, cutting new-project setup from about 3 hours to under 1</li>
                 </ul>
                 <div class="tech-stack" style="margin-top: 18px;">
                   <span class="tag">PHP</span><span class="tag">HTML/CSS</span><span class="tag">SSL &amp; Domains</span>
@@ -3218,11 +3242,10 @@
                 </figure>
                 <div class="project-title-row"><h3 class="project-name">Learn to Drive</h3><span class="project-team-tag">Solo Project</span></div>
                 
-                <p class="project-desc">Learner, school, and admin platform for web and mobile</p>
-                <p class="project-media-caption">Live demo home page. Learners practise, find a school, enroll, and book lessons; schools manage bookings from their side. Booking runs in practice mode with simulated payments.</p>
+                <p class="project-desc">Learner, school, and admin platform for web and mobile. Learners practise, find a school, enroll, and book lessons in practice mode with simulated payments, while schools manage bookings from their side.</p>
                 <ul class="project-bullets">
                   <li>Laravel and Flutter platform connecting learners, driving schools, and admins through shared services.</li>
-                  <li>English/Nepali exam practice and progress tracking, plus school enrollment, course and private-lesson booking, waitlists, and Premium study tools.</li>
+                  <li>English/Nepali timed mock exams with a Gemini tutor for follow-up questions, plus school enrollment and lesson booking handling cancellations and time-limited seat offers to waitlisted learners.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">Flutter</span><span class="tag">Laravel</span>
@@ -3276,10 +3299,10 @@
                 <div class="project-title-row"><h3 class="project-name">Parallax-Eval</h3><span class="project-team-tag">Solo Project</span></div>
                 
                 <p class="project-desc">English/Nepali LLM safety evaluation platform</p>
-                <p class="project-media-caption">Mock demo interface with mock models only — not a benchmark result.</p>
                 <ul class="project-bullets">
-                  <li>Designed and built an end-to-end Flutter and FastAPI platform comparing model safety responses to equivalent English and Nepali prompts.</li>
-                  <li>Combines optional lexical policy lookup, Judge/Critic/Arbiter evaluation, and statistical analysis to investigate safety differences across languages.</li>
+                  <li>Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis.</li>
+                  <li>Published benchmark completed 80/80 prompts, with a harmful refusal rate of 0.80 in both English and Nepali; the same model was target and judge, which is a limitation.</li>
+                  <li>Optional lexical policy lookup (off by default) helps investigate safety differences across languages.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">FastAPI</span>
@@ -3347,7 +3370,7 @@
                   <p class="project-desc">Policy-aware clinical coverage verification engine</p>
                   <ul class="project-bullets">
                     <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
-                    <li>On 84 author-written synthetic development cases it reaches 56–58 correct decisions with zero false approvals, versus 37 of 84 for the deterministic-only baseline; uncertain cases defer to human review. Not clinical or held-out validation.</li>
+                    <li>On 84 author-written synthetic development cases, the agentic system made 55 correct decisions versus 37 for the deterministic baseline, referred the remaining 29 cases for human review, with zero false approvals or denials in this run. Not clinical or held-out validation.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">FastAPI</span><span class="tag">Python 3.12</span>
@@ -3370,7 +3393,7 @@
                         <div class="meal-flow-copy"><p>Applies the &tau; = 0.85 operating gate: verified cases are decided, genuine ambiguity defers to a human, and the Benchmark Lab reports every case with provenance.</p></div>
                       </details>
                     </div>
-                    <p class="meal-flow-credit"><strong>Benchmark:</strong> 56–58 of 84 development cases decided correctly with zero false approvals, versus 37 of 84 for the deterministic-only baseline. Author-written synthetic cases, not clinical or held-out validation.</p>
+                    <p class="meal-flow-credit"><strong>Benchmark:</strong> 55 of 84 development cases decided correctly, 29 referred for human review, with zero false approvals or denials, versus 37 of 84 for the deterministic-only baseline. Author-written synthetic cases, not clinical or held-out validation.</p>
                   </details>
                   <div class="card-footer">
                     <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="" hidden>
@@ -3400,9 +3423,10 @@
                   
                   <p class="project-desc">AI-powered meal planning platform</p>
                   <ul class="project-bullets">
-                    <li>Graduate course project (CS628, City University of Seattle) built with React, Node.js, and FastAPI, backed by 850+ client and server tests.</li>
+                    <li>Graduate course project (CS628, City University of Seattle) built with React, Node.js, and FastAPI.</li>
                     <li>Recipes, favorites, pantry, meal planner, grocery lists, and nutrition — guests can try the non-AI features, and their data migrates when they sign in.</li>
-                    <li>My contribution: the RAG service, API connections, React pantry interface, and assistant integration.</li>
+                    <li>My contribution: the recipe retrieval service for the Gemini assistant, the FastAPI–Express integration, and the React pantry-suggestion interface.</li>
+                    <li>Recorded zero allergen violations across six assistant test scenarios; the recommender ranked the expected recipe in the top five on every test in a leave-one-out evaluation of 64 recipes.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">FastAPI</span>
@@ -3577,7 +3601,7 @@
                   AI-Powered Spam Detection
                 </a>
               </h4><span class="project-team-tag">Team Project</span></div>
-              <p class="more-project-desc">SMS spam classification benchmarking six models; deployed Linear SVM at 98.2% accuracy with high precision and recall.</p>
+              <p class="more-project-desc">SMS spam classification benchmarking six models; Linear SVM reached 98.2% accuracy on an 80/20 held-out test split (random_state=42) of the spam.csv SMS dataset (5,572 messages; 5,169 after deduplication), with high precision and recall.</p>
               <p class="project-contribution">My contribution: best-model analysis across six classifiers (Linear SVM selected, 98.2% accuracy) and GridSearchCV fine-tuning (5-fold, F1-scored) for higher spam recall.</p>
               <div class="tech-stack">
                 <span class="tag">Python</span>
@@ -3665,7 +3689,7 @@
         </div>
         <div class="skill-card">
           <h3 class="skill-title">AI &amp; Machine Learning</h3>
-          <div class="skill-list">RAG Architecture, LangGraph (Multi-Agent), TensorFlow, scikit-learn, LLM Evaluation &amp; Benchmarks, Gemini API</div>
+          <div class="skill-list">RAG Architecture, LangGraph (Multi-Agent), Recommender Systems (TF-IDF, LSA), scikit-learn, LLM Evaluation &amp; Benchmarks, Gemini API</div>
         </div>
         <div class="skill-card">
           <h3 class="skill-title">Cloud &amp; DevOps</h3>
@@ -3793,17 +3817,17 @@
           </div>
         </div>
         <div class="resume-actions">
-          <a href="Sumit_KC_Resume.pdf?v=20261025" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          <a href="Sumit_KC_Resume.pdf?v=20261207" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
             Open in New Tab
           </a>
-          <a href="Sumit_KC_Resume.pdf?v=20261025" download="Sumit_KC_Resume.pdf" class="btn btn-primary">
+          <a href="Sumit_KC_Resume.pdf?v=20261207" download="Sumit_KC_Resume.pdf" class="btn btn-primary">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v13m0 0l-4-4m4 4l4-4"/><path d="M4 19h16"/></svg>
             Download PDF
           </a>
         </div>
         <div class="resume-preview-desktop" id="resumePreviewDesktop">
-          <object id="resumePdfEmbed" data="Sumit_KC_Resume.pdf?v=20261025" type="application/pdf" width="100%" height="800px" title="Sumit K C Resume"></object>
+          <object id="resumePdfEmbed" data="Sumit_KC_Resume.pdf?v=20261207" type="application/pdf" width="100%" height="800px" title="Sumit K C Resume"></object>
         </div>
       </div>
       </div>
@@ -3911,7 +3935,7 @@
   </div>
 </footer>
 
-<script src="main.js?v=20261205"></script>
+<script src="main.js?v=20261207"></script>
 
 <dialog id="portfolioChat" aria-labelledby="portfolioChatTitle">
  <div class="chat-inner">
@@ -3939,7 +3963,7 @@
   <small>Answers come from this portfolio&rsquo;s public information, matched in your browser. Nothing you type is sent anywhere.</small>
  </div>
 </dialog>
-<script src="portfolio-chat.js" defer></script>
+<script src="portfolio-chat.js?v=20261207" defer></script>
 
 
 </body>
