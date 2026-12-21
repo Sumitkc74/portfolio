@@ -120,13 +120,13 @@
       body: "• Email: sumitkc74@gmail.com\n• LinkedIn: https://www.linkedin.com/in/sumitkc74\n• GitHub: https://github.com/Sumitkc74\n• Open to opportunities, relocation, and remote work" },
     { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 3, y: 3, github: "https://github.com/Sumitkc74/CarePolicyGuard",
       body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 55 of 84 development cases decided correctly, 29 referred for human review, with zero false approvals or denials, versus 37 of 84 for the deterministic-only baseline\n• Author-written synthetic cases, not clinical or held-out validation\n• Uncertain cases defer to human review instead of guessing" },
-    { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 41, y: 16, github: "https://github.com/Sumitkc74/Parallax-Eval",
+    { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 41, y: 16, demo: "https://parallax-eval.sumitkc74.com.np", github: "https://github.com/Sumitkc74/Parallax-Eval",
       body: "• Solo project\n• Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis\n• Published benchmark completed 80/80 prompts, with a harmful refusal rate of 0.80 in both English and Nepali; the same model was target and judge, which is a limitation\n• Optional lexical policy lookup (off by default) helps investigate safety differences across languages" },
-    { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 3, y: 15, demo: "https://mealmate-ai-three.vercel.app", github: "https://github.com/Sumitkc74/Mealmate.ai",
+    { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 3, y: 15, demo: "https://mealmate-ai.sumitkc74.com.np", github: "https://github.com/Sumitkc74/Mealmate.ai",
       body: "• Team project with Vishal Krishna Kumar and Thao Bui\n• React, Node.js, and FastAPI meal planning platform with a hybrid recipe recommender\n• Zero allergen violations across six assistant test scenarios; recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes\n• Sumit's contribution: the RAG service, API connections, React pantry interface, and assistant integration" },
-    { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 41, y: 22, demo: "https://learn-to-drive.onrender.com", github: "https://github.com/Sumitkc74/learn_to_drive",
+    { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 41, y: 22, demo: "https://learn-to-drive.sumitkc74.com.np", github: "https://github.com/Sumitkc74/learn_to_drive",
       body: "• Solo project\n• Laravel and Flutter platform connecting learners, driving schools, and admins\n• English and Nepali timed mock exams with a Gemini tutor for follow-up questions\n• School enrollment and lesson booking handling cancellations and time-limited seat offers to waitlisted learners\n• Currently in clearly labelled practice mode with simulated payments" },
-    { id: "ecovate", cat: "projects", kind: "file", label: "EcoVate", title: "EcoVate", x: 12, y: 25, demo: "https://ecovate-insforge-x-qoder-ai-agent-hackathon-sumit-70ea.vercel.app", github: "https://github.com/Sumitkc74/EcoVate-Insforge-x-Qoder-AI-Agent-Hackathon",
+    { id: "ecovate", cat: "projects", kind: "file", label: "EcoVate", title: "EcoVate", x: 12, y: 25, demo: "https://ecovate.sumitkc74.com.np", github: "https://github.com/Sumitkc74/EcoVate-Insforge-x-Qoder-AI-Agent-Hackathon",
       body: "• Team hackathon project with Ayush Kumar Gupta, Sai Mani Ritish, and Namrata Mali\n• AI-powered circular-economy platform turning an item photo into a verified reuse plan through coordinated AI agents\n• Vision analysis, sustainability research, and DIY recommendations; completed projects are verified from a photo showing the server-issued challenge code before points are awarded\n• Sumit's contribution: the multi-agent coordination layer" },
     { id: "linguo", cat: "projects", kind: "file", label: "LinguoAI", title: "LinguoAI", x: 33, y: 3, github: "https://github.com/Sumitkc74/LinguoAI",
       body: "• Team project with Namrata Mali and Likhitha Lakshmi Gudivada\n• AI-powered language learning mobile app built with React Native (Expo) and Node.js and Express\n• Interactive speaking, listening, and reading curriculum\n• AI conversation partner with pronunciation feedback and adaptive progress tracking" },
@@ -701,6 +701,9 @@
   var dialogActionsEl = document.getElementById("dialogActions");
   var dialogTrophyEl = document.getElementById("dialogTrophy");
   var payoffToastEl = document.getElementById("payoffToast");
+  var petToastEl = document.getElementById("petToast");
+  var petToastTimer = null;
+  var petAnim = null; // { animal, start, until } robot arm-stroke animation
   var srAnnouncerEl = document.getElementById("srAnnouncer");
   var pendingOpener = null; // element focus returns to when a dialog closes
   var pendingPlacesBtn = null; // Places button to reopen the list on close
@@ -813,7 +816,7 @@
       ddefs.push({ label: "Close", action: "close" });
       return ddefs;
     }
-    if (dialog.mode === "letter" || dialog.mode === "animal") return [{ label: "Close", action: "close" }];
+    if (dialog.mode === "letter") return [{ label: "Close", action: "close" }];
     // Reward dialogs (Portfolio Master and the treasure chest).
     return [{ label: "View r\u00e9sum\u00e9", href: "Sumit_KC_Resume.pdf", gold: true },
       { label: "Get in touch", href: "mailto:sumitkc74@gmail.com", gold: true },
@@ -903,7 +906,7 @@
     if (payoffShown) return;
     payoffShown = true;
     try { localStorage.setItem("portfolioQuestFirstProjectPayoff", "1"); } catch (e) {}
-    if (payoffToastEl) payoffToastEl.hidden = false;
+    if (payoffToastEl) { payoffToastEl.hidden = false; armPayoffTimer(); }
     announce("First project found. R\u00e9sum\u00e9 and contact are here anytime.");
     SFX.reward();
     if (!reducedMotion) {
@@ -916,12 +919,37 @@
         size: 1.6 + Math.random() * 1.8 });
     }
   }
-  function hidePayoff() { if (payoffToastEl) payoffToastEl.hidden = true; }
+  var payoffTimer = null;
+  function hidePayoff() {
+    if (payoffTimer) { clearTimeout(payoffTimer); payoffTimer = null; }
+    if (payoffToastEl) payoffToastEl.hidden = true;
+  }
+  // The banner dismisses itself after 15s (paused while hovered or
+  // focused, so the buttons stay reachable); resume/contact remain
+  // available at the Contact building and on the portfolio page.
+  function armPayoffTimer() {
+    if (payoffTimer) clearTimeout(payoffTimer);
+    payoffTimer = setTimeout(hidePayoff, 15000);
+  }
   if (dialogBackdropEl) dialogBackdropEl.addEventListener("click", function (e) {
     if (e.target === dialogBackdropEl) closeDialog();
   });
   var payoffDismissEl = document.getElementById("payoffDismiss");
   if (payoffDismissEl) payoffDismissEl.addEventListener("click", function () { hidePayoff(); SFX.click(); focusEl(canvas); });
+  if (payoffToastEl) {
+    payoffToastEl.addEventListener("mouseenter", function () {
+      if (payoffTimer) { clearTimeout(payoffTimer); payoffTimer = null; }
+    });
+    payoffToastEl.addEventListener("mouseleave", function () {
+      if (!payoffToastEl.hidden) armPayoffTimer();
+    });
+    payoffToastEl.addEventListener("focusin", function () {
+      if (payoffTimer) { clearTimeout(payoffTimer); payoffTimer = null; }
+    });
+    payoffToastEl.addEventListener("focusout", function () {
+      if (!payoffToastEl.hidden) armPayoffTimer();
+    });
+  }
   ["payoffResume", "payoffContact"].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.addEventListener("click", function () { SFX.demo(); });
@@ -938,12 +966,57 @@
     });
     return bestDist <= maxDist ? { animal: best, dist: bestDist } : null;
   }
-  function openAnimalDialog(a) {
-    a.happyUntil = performance.now() + 2800;
+  function petAnimal(a) {
+    var now = performance.now();
+    a.happyUntil = now + 2800;
     ANIMALS.forEach(function (o) { if (o !== a) { o.followUntil = 0; o.returning = true; } });
     a.dir = player.x >= a.x ? 1 : -1;
+    // The robot turns to face the animal so its arm reaches toward it.
+    var pdx = a.x - player.x, pdy = a.y - player.y;
+    if (Math.abs(pdy) > Math.abs(pdx)) player.facing = pdy < 0 ? "up" : "down";
+    else player.facing = pdx < 0 ? "left" : "right";
+    // Step right in beside the animal first: the petting arm is
+    // exactly the normal idle arm length and never stretches, so the
+    // robot goes close enough for that arm to reach the animal's
+    // back. Spot: 10px to the robot's current side, slightly above
+    // the animal's centre so the shoulder lines up with its back.
+    // A spot must be walkable and dry (never inside a building or
+    // the pond); if both sides are blocked, stay put.
+    var sideSign = player.x >= a.x ? 1 : -1;
+    var stepTo = null;
+    function dryOk(px, py) {
+      if (collides(px, py)) return false;
+      var txx = Math.floor(px / TILE), tyy = Math.floor(py / TILE);
+      return txx >= 0 && tyy >= 0 && txx < COLS && tyy < ROWS && grid[tyy][txx] !== WATER;
+    }
+    var sides = [sideSign, -sideSign];
+    for (var si = 0; si < sides.length && !stepTo; si++) {
+      var candX = a.x + sides[si] * 10, candY = a.y - 3;
+      if (Math.hypot(player.x - candX, player.y - candY) <= 2) { stepTo = null; sideSign = sides[si]; break; }
+      var midX = (player.x + candX) / 2, midY = (player.y + candY) / 2;
+      if (dryOk(candX, candY) && dryOk(midX, midY)) { stepTo = { x: candX, y: candY }; sideSign = sides[si]; }
+    }
+    a.dir = sideSign;
+    player.facing = sideSign > 0 ? "left" : "right";
+    if (stepTo && reducedMotion) { player.x = stepTo.x; player.y = stepTo.y; stepTo = null; }
+    // After petting, the animal follows briefly, then heads home. It
+    // holds still while being petted so the step-in lands beside it.
+    a.followUntil = now + 20000;
+    a.petHoldUntil = now + 1600;
+    a.returning = false;
+    a.wait = 0;
+    petAnim = { animal: a, start: now, until: now + 1600,
+      fromX: player.x, fromY: player.y,
+      toX: stepTo ? stepTo.x : player.x, toY: stepTo ? stepTo.y : player.y,
+      stepDur: stepTo ? 300 : 0 };
     SFX.animal(a.kind);
-    showDialog({ b: { title: a.name + " the " + a.species, body: a.note }, mode: "animal", animal: a });
+    if (petToastEl) {
+      petToastEl.textContent = a.note;
+      petToastEl.hidden = false;
+      if (petToastTimer) clearTimeout(petToastTimer);
+      petToastTimer = setTimeout(function () { petToastEl.hidden = true; }, 3400);
+    }
+    announce(a.note);
   }
   function animalTileOk(a, tx, ty) {
     if (tx < 1 || ty < 1 || tx >= COLS - 1 || ty >= ROWS - 1) return false;
@@ -968,6 +1041,7 @@
     ANIMALS.forEach(function (a) {
       a.phase += dt;
       var nowMs = performance.now();
+      if (a.petHoldUntil && nowMs < a.petHoldUntil) { a.moving = false; return; }
       if (a.followUntil && nowMs > a.followUntil) { a.followUntil = 0; a.returning = true; }
       if (a.followUntil || a.returning) {
         var hx = a.home[0] * TILE + 8, hy = a.home[1] * TILE + 8;
@@ -1161,12 +1235,6 @@
   function closeDialog() {
     if (!dialog) { hideDialogDom(); return; }
     var closing = dialog;
-    // After petting, the animal follows briefly, then heads home.
-    if (closing.mode === "animal" && closing.animal) {
-      closing.animal.followUntil = performance.now() + 20000;
-      closing.animal.returning = false;
-      closing.animal.wait = 0;
-    }
     dialog = null;
     hideDialogDom();
     keys = {};
@@ -1277,16 +1345,17 @@
     var btn = document.getElementById("nightToggle");
     if (btn) { btn.textContent = on ? "Day" : "Night"; btn.setAttribute("aria-pressed", on ? "true" : "false"); }
   }
-  document.getElementById("nightToggle").addEventListener("click", function () { setNight(!night); });
+  document.getElementById("nightToggle").addEventListener("click", function (e) { setNight(!night); e.currentTarget.blur(); focusEl(canvas); });
   setNight(night); nightInit = false;
   var soundBtn = document.getElementById("soundToggle");
   function renderSoundBtn() {
     if (soundBtn) { soundBtn.textContent = soundOn ? "Mute" : "Sound"; soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false"); }
   }
-  if (soundBtn) soundBtn.addEventListener("click", function () {
+  if (soundBtn) soundBtn.addEventListener("click", function (e) {
     soundOn = !soundOn;
     try { localStorage.setItem("portfolioQuestSound", soundOn ? "1" : "0"); } catch (e) {}
     renderSoundBtn();
+    e.currentTarget.blur(); focusEl(canvas);
   });
   renderSoundBtn();
   // Every HUD button gives a tiny click. The sound button's own toggle
@@ -1368,7 +1437,7 @@
     var animalHit = nearestAnimal(40);
     if (it && animalHit) {
       var ia = playAnchor(it);
-      if (animalHit.dist < Math.hypot(ia.x - player.x, ia.y - player.y)) { openAnimalDialog(animalHit.animal); return; }
+      if (animalHit.dist < Math.hypot(ia.x - player.x, ia.y - player.y)) { petAnimal(animalHit.animal); return; }
     }
     if (it) { mountPlay(it); return; }
     var p = nearestPlace(48);
@@ -1385,7 +1454,7 @@
       kickBall(BALL.x - player.x, BALL.y - player.y);
       return;
     }
-    if (animalHit && animalHit.dist < pDist && animalHit.dist < cDist) { openAnimalDialog(animalHit.animal); return; }
+    if (animalHit && animalHit.dist < pDist && animalHit.dist < cDist) { petAnimal(animalHit.animal); return; }
     if (mDist <= 36 && mDist < pDist && mDist < cDist) { toggleMailbox(); return; }
     if (p && pDist <= cDist) { enterPlace(p); return; }
     if (cDist <= 48) { enterChest(); return; }
@@ -1538,6 +1607,9 @@
   var pinched = false; // a pinch-zoom happened: releases must not count as taps
   canvas.addEventListener("pointerdown", function (e) {
     if (e.preventDefault) e.preventDefault();
+    // Clicking the game screen takes keyboard focus back from any HUD
+    // button, so Space plays the game instead of re-pressing it.
+    focusEl(canvas);
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     tapPointers[e.pointerId] = { x: e.clientX, y: e.clientY, t: performance.now() };
     var ids = Object.keys(tapPointers);
@@ -1667,7 +1739,7 @@
         if (ad < bestAnimalD) { bestAnimalD = ad; bestAnimal = an; }
       }
     }
-    if (bestAnimal) { openAnimalDialog(bestAnimal); return; }
+    if (bestAnimal) { petAnimal(bestAnimal); return; }
     // Play items: the item whose anchor is nearest the tap point
     // wins, and only mounts when the player is within prompt range
     // (40, as in tryEnter) — tapping a far ride does nothing instead
@@ -2630,10 +2702,37 @@
       ctx.fillStyle = night ? "#fff275" : gold ? "#f6d743" : "#f5f1e7"; ctx.fillRect(ox + 6, ty + 11, 2, 1);
     }
     // Arms: on the monkey bars both arms reach overhead and grip the
-    // rungs, alternating hand-over-hand along the bar. Otherwise, in
-    // profile the far arm is shaded dark and the near arm swings with
-    // the walk, burnt-orange hand on the visible arm.
-    if (hanging) {
+    // rungs, alternating hand-over-hand along the bar. Petting uses
+    // that same back-and-forth rhythm with ONE arm only, at normal
+    // arm length. Otherwise, in profile the far arm is shaded dark
+    // and the near arm swings with the walk, burnt-orange hand on
+    // the visible arm.
+    var petting = !hanging && !swim && petAnim && performance.now() < petAnim.until ? petAnim : null;
+    if (petting) {
+      var pa2 = petting.animal;
+      // Rigid arm, exactly the normal idle arm: 2px wide, 4px long
+      // (idle arm rect is 2x4 from ty+10). It never stretches — the
+      // robot stepped close enough to reach, and the stroke is the
+      // arm rotating back and forth at the monkey-bars rhythm
+      // (6.2 rad/s), not extending. Segment to the hand centre is
+      // 3px; the round cap and 2x2 hand make the total 4px, same
+      // as idle. Static angle under reduced motion.
+      var nearShX = pa2.x >= player.x ? ox + 13 : ox + 1;
+      var farShX = pa2.x >= player.x ? ox + 1 : ox + 13;
+      var shY = ty + 10;
+      var baseAng2 = Math.atan2((pa2.y - 6) - shY, (pa2.x + pa2.dir * 2) - nearShX);
+      var petElapsed = Math.max(0, performance.now() - petting.start - (petting.stepDur || 0));
+      var petPhase = reducedMotion ? 0 : petElapsed / 1000 * 6.2;
+      var armAng = baseAng2 + (reducedMotion ? 0 : Math.sin(petPhase) * 0.6);
+      var handX2 = nearShX + Math.cos(armAng) * 3;
+      var handY2 = shY + Math.sin(armAng) * 3;
+      // Other arm stays in its normal idle position.
+      ctx.fillStyle = "#2b3648"; ctx.fillRect(farShX - 1, ty + 10, 2, 4);
+      ctx.lineCap = "round"; ctx.lineWidth = 2;
+      ctx.strokeStyle = "#17213a";
+      ctx.beginPath(); ctx.moveTo(nearShX, shY); ctx.lineTo(handX2, handY2); ctx.stroke();
+      ctx.fillStyle = "#b0451f"; ctx.fillRect(handX2 - 1, handY2 - 1, 2, 2);
+    } else if (hanging) {
       var hDir = right ? 1 : -1;
       var gripY = playing.item.cy - 18;
       var reach = Math.sin(hangPhase) * 4;
@@ -2862,7 +2961,7 @@
     playSign(36 * TILE + 8, 9 * TILE - 14, "Pond \u2014 swim");
     playSign(6 * TILE + 8, 19 * TILE - 22, "Pond \u2014 swim");
     if (ct && !chestOpened && allFound()) playSign(ct.x * TILE + 8, ct.y * TILE - 14, "Treasure");
-    // Heart after petting (animal names appear only in the dialog).
+    // Heart after petting (the robot's arm stroke is in drawPlayer).
     ANIMALS.forEach(function (a) {
       if (performance.now() > a.happyUntil) return;
       var hx = (a.x - camX) * zoom * SCALE, hy = (a.y - 34 - camY) * zoom * SCALE;
@@ -2875,6 +2974,7 @@
       ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2; ctx.stroke();
     });
+    if (petAnim && performance.now() >= petAnim.until) petAnim = null;
     // Proximity prompt: one unobtrusive pill, nearest interaction wins
     // in the same priority order as tryEnter.
     if (dialog || howtoOpen) { promptRect = null; return; }
@@ -3036,6 +3136,18 @@
       player.x = Math.max(8, Math.min(WORLD_W - 8, player.x));
       player.y = Math.max(8, Math.min(WORLD_H - 8, player.y));
     }
+    // Petting step-in: a quick walk to right beside the animal, then
+    // the short one-hand stroke (drawn in drawPlayer) takes over.
+    if (petAnim && petAnim.stepDur > 0 && !petAnim.stepDone && !dialog && !howtoOpen) {
+      var stepT = Math.min(1, (now - petAnim.start) / petAnim.stepDur);
+      var ease = stepT * stepT * (3 - 2 * stepT);
+      var prevX = player.x, prevY = player.y;
+      player.x = petAnim.fromX + (petAnim.toX - petAnim.fromX) * ease;
+      player.y = petAnim.fromY + (petAnim.toY - petAnim.fromY) * ease;
+      player.dist += Math.hypot(player.x - prevX, player.y - prevY);
+      player.moving = stepT < 1;
+      if (stepT >= 1) petAnim.stepDone = true;
+    }
     var swimNow = onWater();
     if (swimNow && !wasSwim) SFX.splash();
     wasSwim = swimNow;
@@ -3074,7 +3186,10 @@
     var chestT = chestTile();
     if (chestT) drawables.push({ y: chestT.y, x: chestT.x, kind: "chest" });
     var ride = riderPos();
-    drawables.push({ y: (ride ? ride.y : player.y) / TILE, x: (ride ? ride.x : player.x) / TILE, kind: "player" });
+    // While petting, the robot stands close enough that the animal
+    // sprite would cover its short arm; draw it just in front.
+    var petDrawY = (!ride && petAnim && now < petAnim.until) ? petAnim.animal.y / TILE + 0.01 : null;
+    drawables.push({ y: petDrawY !== null ? petDrawY : (ride ? ride.y : player.y) / TILE, x: (ride ? ride.x : player.x) / TILE, kind: "player" });
     drawables.sort(function (a, c) { return (a.y - c.y) || (a.x - c.x); });
     drawables.forEach(function (d) {
       if (d.kind === "building") drawBuilding(d.b);

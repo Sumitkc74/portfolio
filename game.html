@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#17213a">
 <title>Portfolio Quest — Sumit K C</title>
 <meta name="description" content="A full-screen town to explore through Sumit K C's portfolio. Walk between districts, enter schools, offices, labs, and homes, and read what each place holds. Original art and code, inspired by classic exploration games.">
-<link rel="stylesheet" href="game.css?v=20261206">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="icon" type="image/x-icon" href="images/favicon.ico">
+<link rel="apple-touch-icon" href="images/favicon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="game.css?v=20261221">
 </head>
 <body>
 <canvas id="gameCanvas" tabindex="0" aria-label="Full-screen town map. Use WASD or arrow keys, or the bottom-left joystick, to walk. Click a building or stand next to it and press Space to enter it."></canvas>
@@ -97,8 +101,10 @@
   </div>
 </div>
 
+<div id="petToast" role="status" aria-live="polite" hidden></div>
+
 <div id="srAnnouncer" class="sr-only" aria-live="polite"></div>
 
-<script src="game.js?v=20261206"></script>
+<script src="game.js?v=20261221"></script>
 </body>
 </html>

@@ -1181,7 +1181,10 @@
 
   .carousel-track {
     display: flex;
-    align-items: flex-start;
+    height: 100%;
+    /* Side cards centre vertically against the tallest visible card,
+       so their bottom buttons are never clipped by the viewport */
+    align-items: center;
     transition: transform 0.5s cubic-bezier(.25,.8,.35,1);
     cursor: grab;
     touch-action: pan-y;
@@ -1200,7 +1203,7 @@
     box-sizing: border-box;
     opacity: 0.65;
     transform: scale(0.93);
-    transform-origin: center top;
+    transform-origin: center center;
     transition: opacity 0.4s ease, transform 0.4s ease;
     cursor: pointer;
   }
@@ -1374,8 +1377,14 @@
 
 
   /* FEATURED PROJECTS */
+  /* Featured cards sized like the carousel cards below: each card is
+     45% of the full-width carousel (minus slide padding), so the
+     two-column grid is 90% + gap/padding adjustment. Revert this
+     block (wrapper/grid/title widths + align-items) for old sizing. */
   .featured-projects-wrapper {
-    max-width: min(1600px, 96vw);
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
     margin-bottom: 40px;
   }
 
@@ -1385,16 +1394,15 @@
     font-weight: 600;
     color: #ffffff;
     margin: 0 auto 24px;
-    width: calc(90% + 2px);
+    width: calc(90% + 12px);
   }
 
   .featured-projects-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-    align-items: stretch;
-    /* Cards 10% narrower, group centered (gap-adjusted) */
-    width: calc(90% + 2px);
+    align-items: start;
+    width: calc(90% + 12px);
     margin-inline: auto;
   }
 
@@ -1406,6 +1414,7 @@
   }
 
   @media (max-width: 720px) {
+    .featured-projects-wrapper { padding-left: 28px; padding-right: 28px; }
     .featured-projects-grid {
       grid-template-columns: minmax(0, 1fr);
       /* 90% of the old card; 316px floor = 90% of its old
@@ -2113,6 +2122,13 @@
     .meal-flow { padding: 22px; }
     .meal-flow-grid { grid-template-columns: 1fr; }
     .meal-flow-step:not(:last-child)::after { content: '\2193'; right: 50%; top: auto; bottom: -24px; }
+  }
+  /* Inside-flow cards: footer follows the flow instead of being
+     pushed to the card bottom; the flow keeps equal 20px space
+     above and below it. */
+  .project-card:has(> .meal-flow) .card-footer {
+    margin-top: 0;
+    padding-top: 0;
   }
   .project-card .meal-flow {
     margin: 20px 0;
@@ -3276,7 +3292,7 @@
                   </div>
                 </details>
                 <div class="card-footer">
-                  <a href="https://learn-to-drive.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://learn-to-drive.onrender.com">
+                  <a href="https://learn-to-drive.sumitkc74.com.np" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://learn-to-drive.sumitkc74.com.np">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                     Live Demo
                   </a>
@@ -3327,7 +3343,7 @@
                   </div>
                 </details>
                 <div class="card-footer">
-                  <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="" hidden>
+                  <a href="https://parallax-eval.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://parallax-eval.sumitkc74.com.np/">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                     Live Demo
                   </a>
@@ -3457,7 +3473,7 @@
                     <p class="meal-flow-credit"><strong>Live demo:</strong> guest and signed-in flows for recipes, pantry, planner, grocery generation, nutrition, favorites, AI assistant, and guest-data migration on sign-in.</p>
                   </details>
                   <div class="card-footer">
-                    <a href="https://mealmate-ai-three.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://mealmate-ai-three.vercel.app/">
+                    <a href="https://mealmate-ai.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://mealmate-ai.sumitkc74.com.np/">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                       Live Demo
                     </a>
@@ -3517,7 +3533,7 @@
                     </div>
                   </details>
                   <div class="card-footer">
-                    <a href="https://ecovate-insforge-x-qoder-ai-agent-hackathon-sumit-70ea.vercel.app" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://ecovate-insforge-x-qoder-ai-agent-hackathon-sumit-70ea.vercel.app">
+                    <a href="https://ecovate.sumitkc74.com.np" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://ecovate.sumitkc74.com.np">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                       Live Demo
                     </a>
@@ -3935,7 +3951,7 @@
   </div>
 </footer>
 
-<script src="main.js?v=20261207"></script>
+<script src="main.js?v=20261221"></script>
 
 <dialog id="portfolioChat" aria-labelledby="portfolioChatTitle">
  <div class="chat-inner">

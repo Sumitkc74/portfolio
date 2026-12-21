@@ -427,3 +427,22 @@ body.night #payoffToast { background: rgba(8, 14, 32, 0.96); }
   #payoffToast { animation: dialogIn 0.2s ease-out; }
   @keyframes dialogIn { from { opacity: 0; } to { opacity: 1; } }
 }
+
+/* Small petting message (replaces the old animal popup) */
+#petToast {
+  position: fixed; z-index: 35;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(76px + var(--safe-bottom));
+  width: min(440px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+  background: rgba(23, 33, 58, 0.95); color: #fff;
+  border: 2px solid #d9a441; border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 15px; line-height: 1.45; text-align: center;
+  box-shadow: 0 10px 32px rgba(10, 16, 32, 0.45);
+  pointer-events: none;
+}
+body.night #petToast { background: rgba(8, 14, 32, 0.96); }
+#petToast[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #petToast { animation: dialogIn 0.2s ease-out; }
+}

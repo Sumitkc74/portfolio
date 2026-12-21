@@ -181,14 +181,25 @@ function initCarousel(config) {
     });
   }
 
-  // Viewport height follows the active slide only. Growing is instant
-  // so an expanded Inside flow is never clipped by the height
-  // transition; shrinking animates so the viewport contracts cleanly
-  // on collapse/slide instead of leaving the controls stranded.
+  // Viewport height follows the tallest *visible* slide (active plus
+  // the peeking side cards, which are centre-aligned in the track),
+  // so a taller side card's bottom buttons are never clipped.
+  // Growing is instant so an expanded Inside flow is never clipped
+  // by the height transition; shrinking animates so the viewport
+  // contracts cleanly on collapse/slide.
   function updateViewportHeight(animate) {
     const active = allSlides[index];
     if (!active) return;
-    const targetHeight = active.offsetHeight;
+    // Side cards render scaled (0.93, 0.95 on hover); 0.96 leaves a
+    // small margin so their buttons stay inside the viewport.
+    const visible = [
+      { slide: allSlides[index - 1], scale: 0.96 },
+      { slide: active, scale: 1 },
+      { slide: allSlides[index + 1], scale: 0.96 }
+    ];
+    const targetHeight = Math.ceil(Math.max(
+      ...visible.map(({ slide, scale }) => (slide ? slide.offsetHeight * scale : 0))
+    ));
     const growing = targetHeight > viewport.clientHeight;
     viewport.style.transition = animate && !growing ? '' : 'none';
     viewport.style.height = targetHeight + 'px';
@@ -198,12 +209,12 @@ function initCarousel(config) {
     }
   }
 
-  // Expanding/collapsing the active card resizes the viewport;
-  // changes on inactive slides (incl. clone sync) are ignored.
+  // Expanding/collapsing any visible card resizes the viewport.
   if (window.ResizeObserver) {
     const slideObserver = new ResizeObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.target === allSlides[index]) updateViewportHeight(true);
+        const i = allSlides.indexOf(entry.target);
+        if (i >= index - 1 && i <= index + 1) updateViewportHeight(true);
       });
     });
     allSlides.forEach((s) => slideObserver.observe(s));
@@ -213,7 +224,7 @@ function initCarousel(config) {
   track.addEventListener('toggle', (e) => {
     syncClones();
     const slide = e.target.closest ? e.target.closest('.carousel-slide') : null;
-    if (slide && slide === allSlides[index]) updateViewportHeight(true);
+    if (slide) updateViewportHeight(true);
   }, true);
 
   function render(animate) {
