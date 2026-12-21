@@ -1174,6 +1174,10 @@
 
   .carousel-viewport {
     overflow: hidden;
+    /* Pointer over peeking side cards (inert, so the viewport is the
+       hit target): clicking one brings it to front. Active-card
+       children set their own cursors (text/grab/links). */
+    cursor: pointer;
     /* Height follows the active slide (set in JS), so an expanded
        card does not drag the controls down after sliding away */
     transition: height 0.5s cubic-bezier(.25,.8,.35,1);
@@ -1404,6 +1408,13 @@
     align-items: start;
     width: calc(90% + 12px);
     margin-inline: auto;
+  }
+
+  /* Expanding one featured card's Inside flow grows only that card;
+     the other keeps its own height instead of stretching with
+     dead space below its buttons (same as carousel cards). */
+  .featured-projects-grid .project-card {
+    height: auto;
   }
 
   .project-contribution {
@@ -3951,7 +3962,7 @@
   </div>
 </footer>
 
-<script src="main.js?v=20261221"></script>
+<script src="main.js?v=20261221-2"></script>
 
 <dialog id="portfolioChat" aria-labelledby="portfolioChatTitle">
  <div class="chat-inner">

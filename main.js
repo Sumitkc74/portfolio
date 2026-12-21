@@ -354,7 +354,11 @@ function initCarousel(config) {
   let activePointerId = null;
   let dragStarted = false;
 
-  track.addEventListener('pointerdown', (e) => {
+  // Pointer handlers live on the viewport, not the track: non-active
+  // slides are inert, so they are not hit-testable and pointer events
+  // over a peeking side card land on the viewport, never reaching the
+  // track. Listening here makes drags starting on a side card work too.
+  viewport.addEventListener('pointerdown', (e) => {
     if (isInteractive(e.target)) return;
     if (isSelectableText(e.target)) return;
     // Settle any active animation immediately so the carousel responds instantly to new touch
@@ -372,7 +376,7 @@ function initCarousel(config) {
     // selection. Capture starts once a real horizontal swipe begins.
   });
 
-  track.addEventListener('pointermove', (e) => {
+  viewport.addEventListener('pointermove', (e) => {
     if (!isDragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
     const deltaX = e.clientX - startX;
     const deltaY = e.clientY - startY;
@@ -448,27 +452,33 @@ function initCarousel(config) {
     }
   }
 
-  track.addEventListener('pointerup', endDrag);
-  track.addEventListener('pointercancel', endDrag);
+  viewport.addEventListener('pointerup', endDrag);
+  viewport.addEventListener('pointercancel', endDrag);
 
-  track.addEventListener('click', (e) => {
+  // Capture on the viewport (see pointerdown note): a click on a
+  // peeking side card targets the viewport because the inert slide
+  // is not hit-testable, so find the clicked slide geometrically
+  // from its rendered rect instead of elementFromPoint. Capture +
+  // stopPropagation means a side card's links/buttons/summary bring
+  // it to front instead of activating; the active card is untouched.
+  viewport.addEventListener('click', (e) => {
     if (moved) {
+      // A drag/swipe just ended here; don't also treat it as a click.
       e.preventDefault();
       e.stopPropagation();
       moved = false;
       return;
     }
-    // In peek mode, clicking a non-active slide brings it to center
     if (config.peek) {
-      const realTarget = document.elementFromPoint(e.clientX, e.clientY);
-      const clickedSlide = realTarget ? realTarget.closest(config.trackSelector + ' > *') : null;
-      if (clickedSlide) {
-        const domIdx = allSlides.indexOf(clickedSlide);
-        if (domIdx !== -1 && domIdx !== index) {
-          e.preventDefault();
-          e.stopPropagation();
-          goTo(domIdx);
-        }
+      const domIdx = allSlides.findIndex((s) => {
+        const r = s.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right &&
+               e.clientY >= r.top && e.clientY <= r.bottom;
+      });
+      if (domIdx === index - 1 || domIdx === index + 1) {
+        e.preventDefault();
+        e.stopPropagation();
+        goTo(domIdx);
       }
     }
   }, true);
