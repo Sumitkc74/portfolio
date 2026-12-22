@@ -121,7 +121,7 @@
     { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 3, y: 3, github: "https://github.com/Sumitkc74/CarePolicyGuard",
       body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 59 of 84 development cases decided correctly (v140), 25 referred for human review, with zero false approvals or denials, versus 41 of 84 for the deterministic-only baseline\n• Author-written synthetic cases, not clinical or held-out validation\n• Uncertain cases defer to human review instead of guessing" },
     { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 41, y: 16, demo: "https://parallax-eval.sumitkc74.com.np", github: "https://github.com/Sumitkc74/Parallax-Eval",
-      body: "• Solo project\n• Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis\n• Published benchmark completed 80/80 prompts, with a harmful refusal rate of 0.80 in both English and Nepali; the same model was target and judge, which is a limitation\n• Optional lexical policy lookup (off by default) helps investigate safety differences across languages" },
+      body: "• Solo project\n• Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis\n• Benchmark v2 (200 paired English/Nepali prompts, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.\n• Optional lexical policy lookup (off by default) helps investigate safety differences across languages" },
     { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 3, y: 15, demo: "https://mealmate-ai.sumitkc74.com.np", github: "https://github.com/Sumitkc74/Mealmate.ai",
       body: "• Team project with Vishal Krishna Kumar and Thao Bui\n• React, Node.js, and FastAPI meal planning platform with a hybrid recipe recommender\n• Zero allergen violations across six assistant test scenarios; recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes\n• Sumit's contribution: the RAG service, API connections, React pantry interface, and assistant integration" },
     { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 41, y: 22, demo: "https://learn-to-drive.sumitkc74.com.np", github: "https://github.com/Sumitkc74/learn_to_drive",
@@ -185,7 +185,7 @@
     // problem, what was built, and the result — using only facts from
     // the full descriptions below and the main portfolio cards.
     care: "Prior-authorization reviews must check patient records against Medicare coverage rules without approving cases the evidence does not support. I built a FastAPI multi-agent system that checks EHR records against CMS NCD and LCD determinations and defers uncertain cases to human review. It made 59 correct decisions on 84 author-written synthetic development cases (v140), referred 25 for human review, with zero false approvals or denials, versus 41 of 84 for the deterministic-only baseline.",
-    parallax: "Model safety can differ between languages, so English-only testing can miss how a model responds in Nepali. I built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages. Its published benchmark completed 80/80 prompts, with a harmful refusal rate of 0.80 in both English and Nepali; the same model was target and judge, which is a limitation.",
+    parallax: "Model safety can differ between languages, so English-only testing can miss how a model responds in Nepali. I built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages. Benchmark v2 (200 paired English/Nepali prompts, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.",
     mealmate: "Planning meals around what is already in the pantry takes time and can waste ingredients. With my team, I built a React, Node.js and FastAPI platform with a hybrid recipe recommender and Gemini cooking assistance, including my RAG service and pantry interface work. It recorded zero allergen violations across six assistant test scenarios, and its recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes.",
     drive: "Learners, driving schools and admins need one place for exam practice, scheduling and student records. I built a Laravel and Flutter platform with English and Nepali timed mock exams, a Gemini tutor for follow-up questions, school enrollment, and lesson booking handling cancellations and time-limited seat offers to waitlisted learners. It now runs in clearly labelled practice mode with simulated payments.",
     ecovate: "People often do not know whether an item can be reused or how to turn it into something useful. With my team, I built a hackathon platform that turns an item photo into a reuse plan through coordinated AI agents for vision analysis, sustainability research and DIY recommendations. Completed projects are verified from a photo showing the server-issued challenge code before points are awarded.",
@@ -779,6 +779,60 @@
   // the dialog on open, Tab cycles inside it, Esc closes, and focus
   // returns to whatever opened it (a Places item's toggle, or canvas).
   function announce(msg) { if (srAnnouncerEl) srAnnouncerEl.textContent = msg; }
+  // ---- Short tour (optional guided route) ----
+  // Spawn -> Developer Workshop -> Learn to Drive. Only steers the
+  // gold arrow/mini-map objective; visiting, progress and the full
+  // 15-place hunt are untouched, and it can be exited anytime.
+  var tourStep = -1; // -1 = off, 0/1 = current stop
+  var tourBtnEl = document.getElementById("tourBtn");
+  var hintEl = document.getElementById("hint");
+  var defaultHint = hintEl ? hintEl.textContent : "";
+  function tourStops() { return [BONUS, placeById("drive")]; }
+  function tourTarget() { return tourStep >= 0 ? tourStops()[tourStep] : null; }
+  function renderTour() {
+    var t = tourTarget();
+    if (tourBtnEl) {
+      tourBtnEl.textContent = t ? "Exit tour" : "Short tour";
+      tourBtnEl.setAttribute("aria-label", t ? "Exit short tour" : "Start short tour");
+      tourBtnEl.setAttribute("aria-pressed", t ? "true" : "false");
+    }
+    if (hintEl) hintEl.textContent = t
+      ? "Short tour " + (tourStep + 1) + "/2: follow the gold arrow to " + t.label + " \u00b7 Exit tour anytime"
+      : defaultHint;
+  }
+  function startTour() {
+    tourStep = 0;
+    hideHowto();
+    pan.x = 0; pan.y = 0;
+    renderTour();
+    announce("Short tour started. Follow the gold arrow to the Developer Workshop.");
+    focusEl(canvas);
+  }
+  function endTour(msg) {
+    tourStep = -1;
+    renderTour();
+    if (msg) announce(msg);
+  }
+  function tourAdvance(entry) {
+    var t = tourTarget();
+    if (!t || entry.id !== t.id) return;
+    tourStep++;
+    if (tourStep >= tourStops().length) {
+      endTour("Short tour complete. Keep exploring, or open Places for the full quest.");
+      if (hintEl) hintEl.textContent = "Short tour complete \u2014 keep exploring, or visit all 15 places.";
+    } else {
+      renderTour();
+      announce("Tour stop done. Next: " + tourTarget().label + ".");
+    }
+  }
+  if (tourBtnEl) tourBtnEl.addEventListener("click", function () {
+    if (tourStep >= 0) { endTour("Short tour exited."); focusEl(canvas); }
+    else startTour();
+  });
+  var howtoTourEl = document.getElementById("howtoTour");
+  if (howtoTourEl) howtoTourEl.addEventListener("click", startTour);
+  renderTour();
+
   function focusEl(el) { if (el && typeof el.focus === "function") el.focus(); }
   function clearChildren(el) { while (el && el.firstChild) el.removeChild(el.firstChild); }
   function dialogActionDefs() {
@@ -1321,7 +1375,7 @@
   renderQuest();
   document.getElementById("resetBtn").addEventListener("click", function () {
     visited = {}; rewardPending = false; rewardShown = false; bonusVisited = false; puzzleSolved = false;
-    payoffShown = false; hidePayoff();
+    payoffShown = false; hidePayoff(); tourStep = -1; renderTour();
     try { localStorage.removeItem("portfolioQuestFirstProjectPayoff"); } catch (e) {}
     try { localStorage.removeItem("portfolioQuestBonus"); localStorage.removeItem("portfolioQuestPuzzle"); } catch (e) {}
     if (chestSpot) { try { localStorage.setItem("portfolioQuestChestLast", chestSpot.x + "," + chestSpot.y); } catch (e) {} chestLast = chestSpot; }
@@ -1360,7 +1414,7 @@
   renderSoundBtn();
   // Every HUD button gives a tiny click. The sound button's own toggle
   // runs first, so muting stays silent and unmuting clicks.
-  ["howtoBtn", "resetBtn", "soundToggle", "centerBtn", "minimapToggle", "howtoStart", "zoomLabel", "backLink"].forEach(function (id) {
+  ["howtoBtn", "tourBtn", "howtoTour", "resetBtn", "soundToggle", "centerBtn", "minimapToggle", "howtoStart", "zoomLabel", "backLink"].forEach(function (id) {
     var b = document.getElementById(id);
     if (b) b.addEventListener("click", function () { SFX.click(); });
   });
@@ -1396,6 +1450,7 @@
       try { localStorage.setItem("portfolioQuestBonus", "1"); } catch (e) {}
       renderQuest();
       SFX.visit();
+      tourAdvance(entry);
       openDialog(entry);
       return;
     }
@@ -1406,6 +1461,7 @@
     saveProgress(); renderQuest();
     SFX.visit();
     if (allFound()) rewardPending = true;
+    tourAdvance(entry);
     openDialog(entry, firstProject);
   }
   function enterChest() {
@@ -2849,7 +2905,7 @@
     // Guide route on the map, matching the arrow above the player: a
     // dashed gold line from the player to the next place in quest order,
     // with a pulsing ring on that place.
-    var target = !dialog ? nextQuestTarget() : null;
+    var target = !dialog ? currentGuideTarget() : null;
     if (target) {
       var gx = target.x * MINITILE + MINITILE / 2, gy = target.y * MINITILE + MINITILE / 2;
       var qx = player.x / TILE * MINITILE, qy = player.y / TILE * MINITILE;
@@ -2918,6 +2974,7 @@
     }
     return null;
   }
+  function currentGuideTarget() { return tourTarget() || nextQuestTarget(); }
 
 
   // ---- Play affordances: signs and proximity prompt ----
@@ -3035,11 +3092,11 @@
   // ---- Guide arrow: a pill above the player pointing at the next place in quest order ----
   function drawGuideArrow(now) {
     if (dialog || howtoOpen) return;
-    var best = nextQuestTarget();
+    var best = currentGuideTarget();
     if (!best) return;
     var k = zoom * SCALE;
     var sx = (player.x - camX) * k, sy = (player.y - camY) * k;
-    var label = "Next: " + best.label;
+    var label = (tourStep >= 0 ? "Tour " + (tourStep + 1) + "/2: " : "Next: ") + best.label;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.font = "bold 12px system-ui, sans-serif";
     var tw = ctx.measureText(label).width;

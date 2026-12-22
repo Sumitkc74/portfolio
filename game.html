@@ -10,7 +10,7 @@
 <link rel="icon" type="image/x-icon" href="images/favicon.ico">
 <link rel="apple-touch-icon" href="images/favicon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="game.css?v=20261221">
+<link rel="stylesheet" href="game.css?v=20261222">
 </head>
 <body>
 <canvas id="gameCanvas" tabindex="0" aria-label="Full-screen town map. Use WASD or arrow keys, or the bottom-left joystick, to walk. Click a building or stand next to it and press Space to enter it."></canvas>
@@ -24,6 +24,7 @@
 <div id="topLeft">
   <a id="backLink" href="index.html">&larr; Portfolio</a>
   <button type="button" id="howtoBtn" aria-label="Show how to play">How to play</button>
+  <button type="button" id="tourBtn" aria-label="Start short tour">Short tour</button>
   <button type="button" id="nightToggle" aria-label="Toggle night mode" aria-pressed="false">Night</button>
   <button type="button" id="soundToggle" aria-label="Toggle sound" aria-pressed="true">Mute</button>
 </div>
@@ -65,10 +66,11 @@
     <li><b>Move:</b> WASD / arrows, or the joystick.</li>
     <li><b>Open / play / pet / kick:</b> tap it, or Space when the prompt shows.</li>
     <li><b>Quest:</b> the gold arrow suggests a route; visit all 15 places in any order. Progress is saved; Reset restarts. The Places button lists every place.</li>
-    <li><b>Short on time?</b> Head east from spawn to the Developer Workshop, then follow the gold arrow to a standout project — the full 15-place hunt is optional.</li>
+    <li><b>Short on time?</b> Start the short tour: the gold arrow guides you to the Developer Workshop, then Learn to Drive. You can exit anytime; the full 15-place hunt is optional.</li>
     <li><b>Look:</b> drag to pan, pinch or +/&minus; to zoom, Center to return.</li>
     <li><b>Night / sound:</b> use the Night and Mute buttons.</li>
   </ul>
+  <button type="button" id="howtoTour" class="btn-small">Start short tour</button>
   <button type="button" id="howtoStart" class="btn-small">Start playing</button>
 </div>
 
@@ -106,6 +108,6 @@
 
 <div id="srAnnouncer" class="sr-only" aria-live="polite"></div>
 
-<script src="game.js?v=20261221"></script>
+<script src="game.js?v=20261222"></script>
 </body>
 </html>
