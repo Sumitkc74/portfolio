@@ -1405,22 +1405,24 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-    align-items: stretch;
+    /* Cards keep their natural height and sit centered against
+       each other: when one Inside flow opens, only that card
+       grows and the shorter one stays in the middle with equal
+       space above and below — it never stretches. */
+    align-items: center;
     width: calc(90% + 12px);
     margin-inline: auto;
   }
 
-  /* Featured cards match in width and height; footers pin to the
-     same baseline. When one Inside flow opens, the other card
-     stretches and the extra space sits above its pinned footer,
-     not inside its flow. */
   .featured-projects-grid .project-card {
-    height: 100%;
+    height: auto;
   }
   @media (min-width: 1100px) {
-    /* Reserve the taller card's bullet height so tags and the
-       Inside box start at the same line on both featured cards */
-    .featured-projects-grid .project-bullets { min-height: 158px; }
+    /* While both flows are closed, reserve the taller card's
+       bullet height so tags and the Inside box start at the
+       same line on both featured cards. Once a flow opens the
+       reserve drops, so the shorter card has no dead space. */
+    .featured-projects-grid:not(:has(.meal-flow[open])) .project-bullets { min-height: 158px; }
   }
 
   .project-contribution {
