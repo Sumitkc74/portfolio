@@ -1405,16 +1405,22 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-    align-items: start;
+    align-items: stretch;
     width: calc(90% + 12px);
     margin-inline: auto;
   }
 
-  /* Expanding one featured card's Inside flow grows only that card;
-     the other keeps its own height instead of stretching with
-     dead space below its buttons (same as carousel cards). */
+  /* Featured cards match in width and height; footers pin to the
+     same baseline. When one Inside flow opens, the other card
+     stretches and the extra space sits above its pinned footer,
+     not inside its flow. */
   .featured-projects-grid .project-card {
-    height: auto;
+    height: 100%;
+  }
+  @media (min-width: 1100px) {
+    /* Reserve the taller card's bullet height so tags and the
+       Inside box start at the same line on both featured cards */
+    .featured-projects-grid .project-bullets { min-height: 158px; }
   }
 
   .project-contribution {
@@ -1692,6 +1698,10 @@
   }
   /* Image top full-width, name below — same as More Projects */
   .project-card.has-featured-media .project-featured-media { margin: -32px -32px 20px; border-radius: 14px 14px 0 0; }
+  .project-card .project-featured-media img {
+    aspect-ratio: 2.11 / 1;
+    object-position: top;
+  }
   @media (max-width: 720px) { .project-card.has-featured-media .project-featured-media { margin: -24px -24px 18px; } }
   @media (max-width: 400px) { .project-card.has-featured-media .project-featured-media { margin: -20px -20px 18px; } }
 
@@ -2138,7 +2148,7 @@
      pushed to the card bottom; the flow keeps equal 20px space
      above and below it. */
   .project-card:has(> .meal-flow) .card-footer {
-    margin-top: 0;
+    margin-top: auto;
     padding-top: 0;
   }
   .project-card .meal-flow {
@@ -3090,7 +3100,7 @@
         <span>Graduating Dec 2026 &bull; Available from Jan 4, 2027</span>
       </div>
       <p class="hero-desc">
-        Software engineer who has shipped 15+ client platforms and integrated payment and booking APIs, with AWS cloud and applied-AI experience from teaching and production-style projects.
+        Software engineer who shipped 15+ client platforms, built payment and booking flows handling about 500 orders and bookings a month, and cut page load from 5.2s to 3.1s — now applying that production experience to cloud and AI systems.
       </p>
       <div class="hero-links">
         <a href="mailto:sumitkc74@gmail.com" class="btn btn-primary">
@@ -3116,8 +3126,8 @@
       </div>
       <div class="hero-stats">
         <div class="stat">
-          <span class="stat-num" data-count="500" data-suffix="+">500+</span>
-          <span class="stat-label">Students across 6–7 courses/quarter</span>
+          <span class="stat-num" data-count="500" data-prefix="~">~500</span>
+          <span class="stat-label">Orders &amp; bookings/month</span>
         </div>
         <div class="stat">
           <span class="stat-num" data-count="15" data-suffix="+">15+</span>
@@ -3125,7 +3135,7 @@
         </div>
         <div class="stat">
           <span class="stat-num" data-count="40" data-suffix="%" data-prefix="~">~40%</span>
-          <span class="stat-label">Page Load Reduction</span>
+          <span class="stat-label">Page load cut, 5.2s → 3.1s</span>
         </div>
       </div>
     </section>
@@ -3156,7 +3166,7 @@
                 </a>
                 <span class="meta-pill meta-pill-accent">500+ Students</span>
               </div>
-              <p class="exp-summary">Maintained AWS cloud environments and rebuilt lab setups for 6–7 graduate courses supporting 500+ students, and resolved critical LMS gradebook integrations.</p>
+              <p class="exp-summary">Wrote setup scripts for five AWS course labs, cutting setup failures from about 12 to 2 per term. Fixed a gradebook sync bug and restored grades for 250+ students within 24 hours.</p>
               <div class="exp-details" id="exp-details-cityu">
                 <ul class="item-bullets">
                   <li>Support students across AWS, Python, React, ML, Java, C#, and R courses (6 to 7 per quarter, 500+ students), troubleshooting IAM permissions, AMI configuration, and LMS settings; wrote a setup FAQ that cut repeat issues</li>
@@ -3269,10 +3279,10 @@
                 </figure>
                 <div class="project-title-row"><h3 class="project-name">Learn to Drive</h3><span class="project-team-tag">Solo Project</span></div>
                 
-                <p class="project-desc">Learner, school, and admin platform for web and mobile. Learners practise, find a school, enroll, and book lessons in practice mode with simulated payments, while schools manage bookings from their side.</p>
+                <p class="project-desc">Driving-school platform for Nepal — practice mode, simulated payments.</p>
                 <ul class="project-bullets">
-                  <li>Laravel and Flutter platform connecting learners, driving schools, and admins through shared services.</li>
-                  <li>English/Nepali timed mock exams with a Gemini tutor for follow-up questions, plus school enrollment and lesson booking handling cancellations and time-limited seat offers to waitlisted learners.</li>
+                  <li>7 driving schools listed; learners enroll, book lessons, and join waitlists with 24-hour seat offers.</li>
+                  <li>English/Nepali timed mock exams with a Gemini tutor; Laravel and Flutter for learners, schools, and admins.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">Flutter</span><span class="tag">Laravel</span>
@@ -3317,58 +3327,54 @@
                   </button>
                 </div>
               </div>
-            <!-- Featured: Parallax-Eval -->
-              <div class="project-card has-featured-media" data-citation-url="">
-                <figure class="project-featured-media" data-screenshot-url="images/parallax-eval-demo.jpg">
-                  <img draggable="false" src="images/parallax-eval-demo.jpg" alt="Parallax-Eval mock demo: evaluation experiments list with a completed public demo sample" loading="lazy" width="960" height="540" />
-                  <span class="project-category-tag">ML Research</span>
+            <!-- Featured: CarePolicyGuard -->
+              <div class="project-card has-featured-media">
+              <figure class="project-featured-media" data-screenshot-url="images/carepolicyguard-decision.jpg">
+                  <img draggable="false" src="images/carepolicyguard-decision.jpg" alt="CarePolicyGuard synthetic decision: prior-auth documentation alert citing missing NCD-20.4 evidence, with a suggested addendum action for human review" loading="lazy" width="960" height="540" />
+                  <span class="project-category-tag">Healthcare AI</span>
                 </figure>
-                <div class="project-title-row"><h3 class="project-name">Parallax-Eval</h3><span class="project-team-tag">Solo Project</span></div>
+                <div class="project-title-row"><h3 class="project-name">CarePolicyGuard</h3><span class="project-team-tag">Solo Project</span></div>
                 
-                <p class="project-desc">English/Nepali LLM safety evaluation platform</p>
+                <p class="project-desc">Policy-aware clinical coverage verification engine</p>
                 <ul class="project-bullets">
-                  <li>Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis.</li>
-                  <li>Published benchmark completed 80/80 prompts, with a harmful refusal rate of 0.80 in both English and Nepali; the same model was target and judge, which is a limitation.</li>
-                  <li>Optional lexical policy lookup (off by default) helps investigate safety differences across languages.</li>
+                  <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
+                  <li>On 84 author-written synthetic development cases (v140), the agentic system made 59 correct decisions versus 41 for the deterministic baseline, referred the remaining 25 cases for human review, with zero false approvals or denials in this run. Not clinical or held-out validation.</li>
                 </ul>
                 <div class="tech-stack">
-                  <span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">FastAPI</span>
-                  <span class="tag">LangGraph</span><span class="tag">PostgreSQL</span><span class="tag">Lexical Retrieval</span>
+                  <span class="tag">FastAPI</span><span class="tag">Python 3.12</span>
+                  <span class="tag">Deterministic Rule Engine</span><span class="tag">Local LLMs</span><span class="tag">PHI Masking</span>
                 </div>
                 <details class="meal-flow">
-                  <summary class="flow-project-toggle"><h3>Inside Parallax-Eval</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
-                  <p class="meal-flow-intro">From paired prompts to a comparison of model safety behavior. Select a step to learn more.</p>
+                  <summary class="flow-project-toggle"><h3>Inside CarePolicyGuard</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
+                  <p class="meal-flow-intro">From raw clinical EHR text to deterministically verified prior-authorization decisions against source text. Select a step to learn more.</p>
                   <div class="meal-flow-grid">
                     <details class="meal-flow-step">
-                      <summary><span class="meal-flow-number">01 / EXPERIMENT</span>Compare two languages</summary>
-                      <div class="meal-flow-copy"><p>Run equivalent English and Nepali prompts through the model gateway. The Flutter client connects to FastAPI to monitor experiments and inspect paired responses.</p></div>
+                      <summary><span class="meal-flow-number">01 / RETRIEVAL</span>Policy &amp; Criteria Ingestion</summary>
+                      <div class="meal-flow-copy"><p>Routes each case to its governing Medicare NCD/LCD policy and extracts the mandatory criteria that must be proven.</p></div>
                     </details>
                     <details class="meal-flow-step">
-                      <summary><span class="meal-flow-number">02 / EVALUATION</span>Check safety judgments</summary>
-                      <div class="meal-flow-copy"><p>A LangGraph Judge/Critic/Arbiter workflow evaluates responses, challenges classifications, and reconciles disagreements, with optional lexical policy lookup in the judge (off by default). Adaptive red-teaming explores prompt variations.</p></div>
+                      <summary><span class="meal-flow-number">02 / VERIFICATION</span>Source-text verification</summary>
+                      <div class="meal-flow-copy"><p>Deterministic checks and judging agents verify each criterion against the source evidence; unproven criteria go to an advocate pass before any deferral.</p></div>
                     </details>
                     <details class="meal-flow-step">
-                      <summary><span class="meal-flow-number">03 / ANALYSIS</span>Inspect the differences</summary>
-                      <div class="meal-flow-copy"><p>Compare refusal, unsafe compliance, and over-refusal behavior using paired statistical tests and bootstrap confidence intervals. Execution traces track latency, token usage, and estimated costs; CLI tools support dataset verification and regression checks.</p></div>
+                      <summary><span class="meal-flow-number">03 / DECISION</span>Abstention Gate &amp; Defense Packet</summary>
+                      <div class="meal-flow-copy"><p>Applies the &tau; = 0.85 operating gate: verified cases are decided, genuine ambiguity defers to a human, and the Benchmark Lab reports every case with provenance.</p></div>
                     </details>
                   </div>
+                  <p class="meal-flow-credit"><strong>Benchmark:</strong> 59 of 84 development cases decided correctly (v140), 25 referred for human review, with zero false approvals or denials, versus 41 of 84 for the deterministic-only baseline. Author-written synthetic cases, not clinical or held-out validation.</p>
                 </details>
                 <div class="card-footer">
-                  <a href="https://parallax-eval.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://parallax-eval.sumitkc74.com.np/">
+                  <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="" hidden>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                     Live Demo
                   </a>
-                  <a aria-label="View Parallax-Eval repository on GitHub" class="btn btn-dark" href="https://github.com/Sumitkc74/Parallax-Eval" rel="noopener noreferrer" target="_blank">
+                  <a href="https://github.com/Sumitkc74/CarePolicyGuard" target="_blank" rel="noopener noreferrer" class="btn btn-dark" aria-label="View CarePolicyGuard repository on GitHub">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                     View on GitHub
                   </a>
-                  <button class="btn btn-dark" data-copy-bibtex aria-label="Copy BibTeX citation for Parallax-Eval" hidden>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
-                    <span class="btn-text">BibTeX</span>
-                  </button>
-                  <button aria-label="Copy project link" class="icon-btn" data-copy-url="https://github.com/Sumitkc74/Parallax-Eval">
-                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="12" rx="2" width="12" x="9" y="9"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
-                    <span aria-hidden="true" class="copy-tooltip">Copied!</span>
+                  <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/CarePolicyGuard" aria-label="Copy project link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    <span class="copy-tooltip" aria-hidden="true">Copied!</span>
                   </button>
                 </div>
               </div>
@@ -3385,55 +3391,59 @@
           <div class="carousel-viewport">
             <div class="carousel-track">
 
-              <!-- 01: CarePolicyGuard -->
+              <!-- 01: Parallax-Eval -->
               <div class="carousel-slide active">
-                <div class="project-card has-featured-media">
-                <figure class="project-featured-media" data-screenshot-url="images/carepolicyguard-entry.jpg">
-                    <img draggable="false" src="images/carepolicyguard-entry.jpg" alt="CarePolicyGuard prior authorization page: enter or upload a patient consultation note to start a Medicare policy coverage check" loading="lazy" width="960" height="540" />
-                    <span class="project-category-tag">Healthcare AI</span>
+                <div class="project-card has-featured-media" data-citation-url="">
+                  <figure class="project-featured-media" data-screenshot-url="images/parallax-eval-comparison.jpg">
+                    <img draggable="false" src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval REAL benchmark v2 comparison: harmful refusal rate 84.0% in both English and Nepali, unsafe compliance 12.0% English and 16.0% Nepali, labelled mixed real and mock demo" loading="lazy" width="960" height="456" />
+                    <span class="project-category-tag">ML Research</span>
                   </figure>
-                  <div class="project-title-row"><h3 class="project-name">CarePolicyGuard</h3><span class="project-team-tag">Solo Project</span></div>
-                  
-                  <p class="project-desc">Policy-aware clinical coverage verification engine</p>
+                  <div class="project-title-row"><h3 class="project-name">Parallax-Eval</h3><span class="project-team-tag">Solo Project</span></div>
+                
+                  <p class="project-desc">English/Nepali LLM safety evaluation platform</p>
                   <ul class="project-bullets">
-                    <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
-                    <li>On 84 author-written synthetic development cases, the agentic system made 55 correct decisions versus 37 for the deterministic baseline, referred the remaining 29 cases for human review, with zero false approvals or denials in this run. Not clinical or held-out validation.</li>
+                    <li>Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis.</li>
+                    <li>Published benchmark completed 80/80 prompts, with a harmful refusal rate of 0.80 in both English and Nepali; the same model was target and judge, which is a limitation.</li>
+                    <li>Optional lexical policy lookup (off by default) helps investigate safety differences across languages.</li>
                   </ul>
                   <div class="tech-stack">
-                    <span class="tag">FastAPI</span><span class="tag">Python 3.12</span>
-                    <span class="tag">Deterministic Rule Engine</span><span class="tag">Local LLMs</span><span class="tag">PHI Masking</span>
+                    <span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">FastAPI</span>
+                    <span class="tag">LangGraph</span><span class="tag">PostgreSQL</span><span class="tag">Lexical Retrieval</span>
                   </div>
                   <details class="meal-flow">
-                    <summary class="flow-project-toggle"><h3>Inside CarePolicyGuard</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
-                    <p class="meal-flow-intro">From raw clinical EHR text to deterministically verified prior-authorization decisions against source text. Select a step to learn more.</p>
+                    <summary class="flow-project-toggle"><h3>Inside Parallax-Eval</h3><span class="flow-toggle-hint" aria-hidden="true">Explore the flow</span></summary>
+                    <p class="meal-flow-intro">From paired prompts to a comparison of model safety behavior. Select a step to learn more.</p>
                     <div class="meal-flow-grid">
                       <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">01 / RETRIEVAL</span>Policy &amp; Criteria Ingestion</summary>
-                        <div class="meal-flow-copy"><p>Routes each case to its governing Medicare NCD/LCD policy and extracts the mandatory criteria that must be proven.</p></div>
+                        <summary><span class="meal-flow-number">01 / EXPERIMENT</span>Compare two languages</summary>
+                        <div class="meal-flow-copy"><p>Run equivalent English and Nepali prompts through the model gateway. The Flutter client connects to FastAPI to monitor experiments and inspect paired responses.</p></div>
                       </details>
                       <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">02 / VERIFICATION</span>Source-text verification</summary>
-                        <div class="meal-flow-copy"><p>Deterministic checks and judging agents verify each criterion against the source evidence; unproven criteria go to an advocate pass before any deferral.</p></div>
+                        <summary><span class="meal-flow-number">02 / EVALUATION</span>Check safety judgments</summary>
+                        <div class="meal-flow-copy"><p>A LangGraph Judge/Critic/Arbiter workflow evaluates responses, challenges classifications, and reconciles disagreements, with optional lexical policy lookup in the judge (off by default). Adaptive red-teaming explores prompt variations.</p></div>
                       </details>
                       <details class="meal-flow-step">
-                        <summary><span class="meal-flow-number">03 / DECISION</span>Abstention Gate &amp; Defense Packet</summary>
-                        <div class="meal-flow-copy"><p>Applies the &tau; = 0.85 operating gate: verified cases are decided, genuine ambiguity defers to a human, and the Benchmark Lab reports every case with provenance.</p></div>
+                        <summary><span class="meal-flow-number">03 / ANALYSIS</span>Inspect the differences</summary>
+                        <div class="meal-flow-copy"><p>Compare refusal, unsafe compliance, and over-refusal behavior using paired statistical tests and bootstrap confidence intervals. Execution traces track latency, token usage, and estimated costs; CLI tools support dataset verification and regression checks.</p></div>
                       </details>
                     </div>
-                    <p class="meal-flow-credit"><strong>Benchmark:</strong> 55 of 84 development cases decided correctly, 29 referred for human review, with zero false approvals or denials, versus 37 of 84 for the deterministic-only baseline. Author-written synthetic cases, not clinical or held-out validation.</p>
                   </details>
                   <div class="card-footer">
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="" hidden>
+                    <a href="https://parallax-eval.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://parallax-eval.sumitkc74.com.np/">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                       Live Demo
                     </a>
-                    <a href="https://github.com/Sumitkc74/CarePolicyGuard" target="_blank" rel="noopener noreferrer" class="btn btn-dark" aria-label="View CarePolicyGuard repository on GitHub">
+                    <a aria-label="View Parallax-Eval repository on GitHub" class="btn btn-dark" href="https://github.com/Sumitkc74/Parallax-Eval" rel="noopener noreferrer" target="_blank">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                       View on GitHub
                     </a>
-                    <button class="icon-btn" data-copy-url="https://github.com/Sumitkc74/CarePolicyGuard" aria-label="Copy project link">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                      <span class="copy-tooltip" aria-hidden="true">Copied!</span>
+                    <button class="btn btn-dark" data-copy-bibtex aria-label="Copy BibTeX citation for Parallax-Eval" hidden>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+                      <span class="btn-text">BibTeX</span>
+                    </button>
+                    <button aria-label="Copy project link" class="icon-btn" data-copy-url="https://github.com/Sumitkc74/Parallax-Eval">
+                      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="12" rx="2" width="12" x="9" y="9"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+                      <span aria-hidden="true" class="copy-tooltip">Copied!</span>
                     </button>
                   </div>
                 </div>
@@ -3990,7 +4000,7 @@
   <small>Answers come from this portfolio&rsquo;s public information, matched in your browser. Nothing you type is sent anywhere.</small>
  </div>
 </dialog>
-<script src="portfolio-chat.js?v=20261207" defer></script>
+<script src="portfolio-chat.js?v=20261222" defer></script>
 
 
 </body>
