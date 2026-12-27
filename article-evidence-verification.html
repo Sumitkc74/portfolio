@@ -49,7 +49,7 @@
 <li><strong>A verifier</strong> checks every cited quote character-for-character against the source. A quote that does not appear verbatim cannot support a decision.</li>
 <li><strong>Abstention</strong>: if the evidence does not verify, or the case is genuinely ambiguous, the system refers it to human review instead of deciding.</li>
 </ol>
-<pre><code>for quote in proposed_evidence:
+<pre tabindex="0"><code>for quote in proposed_evidence:
     if quote not in source_text:      # exact substring, no fuzzy match
         reject(quote)                  # cannot support a decision
 if no verified evidence remains:

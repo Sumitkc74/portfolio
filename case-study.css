@@ -49,3 +49,12 @@ footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff
 .bar-fill{background:var(--blue);height:100%}
 @media(max-width:640px){.bar-row{grid-template-columns:120px 1fr 52px}}
 @media(max-width:640px){table{display:block;overflow-x:auto}}
+.cs-actions{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;font-family:var(--font-body);font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;transition:all .2s;cursor:pointer;border:none}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#2841c2;transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:var(--ink);border:1.5px solid var(--border)}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:0 0 8px}
+.toc strong{font-family:var(--font-display);font-size:17px}
+.toc ul{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.toc li{margin:0}.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+h2{scroll-margin-top:84px}

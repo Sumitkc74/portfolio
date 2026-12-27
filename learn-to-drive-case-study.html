@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="case-study.css?v=20261226">
+<link rel="stylesheet" href="case-study.css?v=20261227">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,16 +35,18 @@
 <img class="hero-img" src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page"><p class="caption">The Learn to Drive home page. Live demo: learn-to-drive.sumitkc74.com.np</p>
 
 <section class="exec-summary" aria-label="Executive summary"><h2>Executive summary</h2><p>Learn to Drive is a Laravel and Flutter platform for driving schools in Nepal: learners browse real schools, book lessons, join waitlists, and practise the licence exam in English and Nepali. Booking, cancellation and 24-hour waitlist offers run under the same rules in the free practice mode (simulated payments) as in live use. Premium is Rs 500 one-time, currently paid manually with demo receiving details.</p></section>
-<h2>The problem</h2>
+<p class="cs-actions"><a class="btn btn-primary" href="https://learn-to-drive.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer">Live Demo</a><a class="btn btn-secondary" href="https://github.com/Sumitkc74/learn_to_drive" target="_blank" rel="noopener noreferrer">View on GitHub</a></p>
+<nav class="toc" aria-label="Contents"><strong>Contents</strong><ul><li><a href="#the-problem">The problem</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#database-and-api">Database and API</a></li><li><a href="#booking-concurrency-exactly">Booking concurrency, exactly</a></li><li><a href="#key-trade-offs">Key trade-offs</a></li><li><a href="#security">Security</a></li><li><a href="#testing-and-ci">Testing and CI</a></li><li><a href="#deployment">Deployment</a></li><li><a href="#benchmarks-and-methodology">Benchmarks and methodology</a></li><li><a href="#implemented-vs-planned">Implemented vs planned</a></li><li><a href="#my-contribution">My contribution</a></li></ul></nav>
+<h2 id="the-problem">The problem</h2>
 <p>Learning to drive in Nepal usually means finding a school by word of mouth, phoning to ask about cars and instructors, and preparing for the licence exam from scattered material. Learn to Drive puts the whole flow in one place: browse real driving schools, book lessons with a specific instructor and car, and practise the written exam with mock tests in English and Nepali.</p>
 <p>The hard part is not listing schools — it is keeping bookings correct. Two learners must never end up in the same car at the same time, a cancelled slot should be offered fairly to people waiting for it, and the free demo has to behave exactly like the paid product so learners can trust what they are trying.</p>
 
-<h2>Architecture</h2>
-<div class="diagram"><svg viewBox="0 0 820 300" role="img" aria-labelledby="arch-title arch-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="arch-title">Learn to Drive architecture diagram</title><desc id="arch-desc">A learner on web or the Flutter app talks over HTTPS to a Laravel application, which uses PostgreSQL on Aiven, Resend email and Cloudflare R2 files, and a Gemini tutor, serving driving schools, instructors and lesson slots.</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs><line x1="160" y1="150" x2="206" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="183" y="144" font-size="11" fill="#5c6178" text-anchor="middle">HTTPS</text><line x1="380" y1="130" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="380" y1="150" x2="426" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="380" y1="170" x2="426" y2="240" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="600" y1="150" x2="646" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="623" y="144" font-size="11" fill="#5c6178" text-anchor="middle">slots</text><rect x="10" y="110" width="150" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Learner</text><text x="85" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">web + Flutter app</text><rect x="210" y="110" width="170" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Laravel</text><text x="295" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">booking · mocks · tutor</text><rect x="430" y="20" width="170" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="515" y="51" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">PostgreSQL</text><text x="515" y="71" font-size="11.5" fill="#5c6178" text-anchor="middle">Aiven</text><rect x="430" y="115" width="170" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="515" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Resend + R2</text><text x="515" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">email · files</text><rect x="430" y="210" width="170" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="515" y="241" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Gemini tutor</text><text x="515" y="261" font-size="11.5" fill="#5c6178" text-anchor="middle">AI explanations</text><rect x="650" y="110" width="160" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="730" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Driving schools</text><text x="730" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">29 schools · instructors</text></svg></div>
+<h2 id="architecture">Architecture</h2>
+<div class="diagram" tabindex="0"><svg viewBox="0 0 820 300" role="img" aria-labelledby="arch-title arch-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="arch-title">Learn to Drive architecture diagram</title><desc id="arch-desc">A learner on web or the Flutter app talks over HTTPS to a Laravel application, which uses PostgreSQL on Aiven, Resend email and Cloudflare R2 files, and a Gemini tutor, serving driving schools, instructors and lesson slots.</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs><line x1="160" y1="150" x2="206" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="183" y="144" font-size="11" fill="#5c6178" text-anchor="middle">HTTPS</text><line x1="380" y1="130" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="380" y1="150" x2="426" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="380" y1="170" x2="426" y2="240" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="600" y1="150" x2="646" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="623" y="144" font-size="11" fill="#5c6178" text-anchor="middle">slots</text><rect x="10" y="110" width="150" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Learner</text><text x="85" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">web + Flutter app</text><rect x="210" y="110" width="170" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Laravel</text><text x="295" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">booking · mocks · tutor</text><rect x="430" y="20" width="170" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="515" y="51" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">PostgreSQL</text><text x="515" y="71" font-size="11.5" fill="#5c6178" text-anchor="middle">Aiven</text><rect x="430" y="115" width="170" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="515" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Resend + R2</text><text x="515" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">email · files</text><rect x="430" y="210" width="170" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="515" y="241" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Gemini tutor</text><text x="515" y="261" font-size="11.5" fill="#5c6178" text-anchor="middle">AI explanations</text><rect x="650" y="110" width="160" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="730" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Driving schools</text><text x="730" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">29 schools · instructors</text></svg></div>
 <p>A Laravel application serves the web experience and the API used by the Flutter app. PostgreSQL on Aiven is the single source of truth for schools, instructors, vehicles, bookings and exam content. Files live in Cloudflare R2 rather than on the app server's disk, transactional email goes through Resend, and the AI tutor calls Gemini for explanations. The app runs always-on on Northflank, so there is no cold-start wait when a learner opens it.</p>
 
-<h2>Database and API</h2>
-<table>
+<h2 id="database-and-api">Database and API</h2>
+<table tabindex="0">
 <tr><th>Area</th><th>What it holds / does</th></tr>
 <tr><td>Schools</td><td>29 schools in the demo directory (7 original Kathmandu schools plus 22 regional schools) with instructors, cars and lesson offerings.</td></tr>
 <tr><td>Bookings</td><td>Lesson reservations tied to a learner, instructor, vehicle and time slot, with cancellation handling.</td></tr>
@@ -56,7 +58,7 @@
 <p>The API is organised around those resources — schools, instructors, vehicles, bookings, waitlist offers and mock exams — so the web and Flutter clients share one set of booking rules instead of re-implementing them.</p>
 
 <h3>Entity relationships</h3>
-<div class="diagram"><svg viewBox="0 0 820 300" role="img" aria-labelledby="erd-title erd-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="erd-title">Learn to Drive entity-relationship diagram</title><desc id="erd-desc">Driving schools have memberships, vehicles and courses. Vehicles belong to a school and an instructor user, and have many driving lessons. Lessons have bookings and waitlist entries; a booking's unique active lesson ID prevents two active bookings for one slot. Learners have practice attempts and payments.</desc><defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs>
+<div class="diagram" tabindex="0"><svg viewBox="0 0 820 300" role="img" aria-labelledby="erd-title erd-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="erd-title">Learn to Drive entity-relationship diagram</title><desc id="erd-desc">Driving schools have memberships, vehicles and courses. Vehicles belong to a school and an instructor user, and have many driving lessons. Lessons have bookings and waitlist entries; a booking's unique active lesson ID prevents two active bookings for one slot. Learners have practice attempts and payments.</desc><defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs>
 <line x1="160" y1="60" x2="201" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="180" y="52" font-size="11" fill="#5c6178" text-anchor="middle">1..*</text>
 <line x1="385" y1="60" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="405" y="52" font-size="11" fill="#5c6178" text-anchor="middle">1..*</text>
 <line x1="610" y1="60" x2="651" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="630" y="52" font-size="11" fill="#5c6178" text-anchor="middle">1..*</text>
@@ -73,7 +75,7 @@
 <rect x="430" y="170" width="180" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="196" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">questions + attempts</text><text x="520" y="216" font-size="11.5" fill="#5c6178" text-anchor="middle">mock exams EN / NE</text></svg></div>
 <p>About 65 tables across 109 migrations; the diagram shows the booking core. There is no separate instructors table — instructors are users linked through school memberships and vehicle assignment. Payments, class packages, batches, attendance and content tables sit around this core.</p>
 <h3>Representative API</h3>
-<pre><code>GET /api/learner/courses
+<pre tabindex="0"><code>GET /api/learner/courses
 -&gt; {"data": {"timezone": "Asia/Kathmandu", "courses": [
      {"id": 1, "starts_at": "...", "ends_at": "...", "price_npr": 0,
       "booked": false, "school": {"id": 1, "name": "..."},
@@ -89,7 +91,7 @@ POST /api/learner/practice  {"count": 10, "language": "ne"}
 -&gt; a timed mock-exam attempt; answers submitted to
    POST /api/learner/practice/{id}</code></pre>
 
-<h2>Booking concurrency, exactly</h2>
+<h2 id="booking-concurrency-exactly">Booking concurrency, exactly</h2>
 <ul>
 <li><strong>Same slot, two learners — database-enforced.</strong> <code>lesson_bookings.active_lesson_id</code> is a unique nullable foreign key: booking sets it to the lesson, cancelling nulls it. Only one active claim per slot can exist, whatever the application does. The booking action also runs in a transaction, locks the learner and lesson rows (<code>lockForUpdate</code>), re-checks cancellation, past slots, existing bookings, learner overlap and any live waitlist hold, and a same-learner retry returns the existing booking instead of duplicating it. The mobile API delegates to the same controller, so web and app rules cannot drift.</li>
 <li><strong>Overlaps across systems — application-level, serialized on PostgreSQL.</strong> One availability service checks learner/instructor/vehicle clashes across published lessons, private requests, class sessions and package appointments (half-open time ranges). On PostgreSQL it takes a transaction-scoped advisory lock so check-then-book serializes; production runs on Aiven PostgreSQL. Honest limits: there is no database exclusion constraint on time ranges, so protection depends on every booking path calling that service inside a transaction — a missed path could double-book. The single global lock is also a throughput bottleneck by design.</li>
@@ -97,7 +99,7 @@ POST /api/learner/practice  {"count": 10, "language": "ne"}
 <li><strong>Testing limit, stated plainly:</strong> the suite runs on SQLite, which cannot exercise the PostgreSQL advisory lock, and there is no true parallel-process concurrency test yet.</li>
 </ul>
 
-<h2>Key trade-offs</h2>
+<h2 id="key-trade-offs">Key trade-offs</h2>
 <ul>
 <li><strong>PostgreSQL only.</strong> Booking integrity (no double-booked cars or instructors) is a relational problem, so one Postgres database on Aiven holds everything rather than splitting state across stores.</li>
 <li><strong>Always-on hosting over free sleeping tiers.</strong> A booking product that takes half a minute to wake up loses learners; Northflank keeps the service warm.</li>
@@ -105,7 +107,7 @@ POST /api/learner/practice  {"count": 10, "language": "ne"}
 <li><strong>Files in R2, not on disk.</strong> The app server's disk is not durable across deploys, so uploads go to object storage.</li>
 </ul>
 
-<h2>Security</h2>
+<h2 id="security">Security</h2>
 <ul>
 <li>Accounts are required for booking; learners only see and manage their own reservations.</li>
 <li>Practice mode is clearly simulated — no real money moves and no real reservation is created against a school.</li>
@@ -113,13 +115,13 @@ POST /api/learner/practice  {"count": 10, "language": "ne"}
 <li>Password recovery is supported and was tested end to end on a disposable account.</li>
 </ul>
 
-<h2>Testing and CI</h2>
-<p>Tests: 214 backend test files (1,292 test methods; the dated Dec 26, 2026 metrics snapshot records 1,308 test cases with data providers, 89.34% line coverage), 11 Flutter test files and 4 Playwright end-to-end specs. Reproduce the backend suite with <code>php -d memory_limit=512M vendor/bin/phpunit</code> in <code>backend/</code> (direct PHPUnit, because <code>artisan test</code> drops the memory flag). CI (<a href="https://github.com/Sumitkc74/learn_to_drive/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs the suite on SQLite and PostgreSQL 16 plus a secret scan, and a second workflow builds the frontend and runs Flutter analyze/test. Stated honestly: the latest CI on the Dec 26 batch was not green, so no green-CI claim is made here. Booking, cancellation and waitlist behaviour are the paths that matter most: a wrong offer or a double booking is a real-world problem for a school, not just a UI bug. Architecture detail: <a href="https://github.com/Sumitkc74/learn_to_drive/blob/master/docs/architecture.md" target="_blank" rel="noopener noreferrer">docs/architecture.md</a>.</p>
+<h2 id="testing-and-ci">Testing and CI</h2>
+<p>Tests: 214 backend test files (1,292 test methods; the dated Dec 26, 2026 metrics snapshot records 1,308 test cases with data providers, 89.34% line coverage), 11 Flutter test files and 4 Playwright end-to-end specs. Reproduce the backend suite with <code>php -d memory_limit=512M vendor/bin/phpunit</code> in <code>backend/</code> (direct PHPUnit, because <code>artisan test</code> drops the memory flag). CI (<a href="https://github.com/Sumitkc74/learn_to_drive/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs the suite on SQLite and PostgreSQL 16 plus a secret scan, and a second workflow builds the frontend and runs Flutter analyze/test. Stated honestly: the latest Tests run (#80, Dec 27, 2026) is still failing, so no green-CI claim is made here. Booking, cancellation and waitlist behaviour are the paths that matter most: a wrong offer or a double booking is a real-world problem for a school, not just a UI bug. Architecture detail: <a href="https://github.com/Sumitkc74/learn_to_drive/blob/1a5a6534eb2c7bfeb6c015865f789a304bd20f71/docs/architecture.md" target="_blank" rel="noopener noreferrer">docs/architecture.md</a>.</p>
 
-<h2>Deployment</h2>
+<h2 id="deployment">Deployment</h2>
 <p>The app deploys to Northflank (always-on) with PostgreSQL on Aiven, files on Cloudflare R2 and email via Resend. The public demo is at <a href="https://learn-to-drive.sumitkc74.com.np/">learn-to-drive.sumitkc74.com.np</a>.</p>
 
-<h2>Benchmarks and methodology</h2>
+<h2 id="benchmarks-and-methodology">Benchmarks and methodology</h2>
 <div class="stats">
 <div class="stat"><b>29</b><span>schools in the demo directory</span></div>
 <div class="stat"><b>24 h</b><span>waitlist offer window</span></div>
@@ -128,7 +130,7 @@ POST /api/learner/practice  {"count": 10, "language": "ne"}
 </div>
 <p>These are product facts, not performance claims. The meaningful check for this system is correctness under the booking rules — the same rules in practice mode and live — rather than a synthetic load number.</p>
 
-<h2>Implemented vs planned</h2>
+<h2 id="implemented-vs-planned">Implemented vs planned</h2>
 <div class="cols">
 <div class="panel"><h3>Implemented</h3><ul>
 <li>School directory with instructors and cars (29 schools)</li>
@@ -144,7 +146,7 @@ POST /api/learner/practice  {"count": 10, "language": "ne"}
 </ul></div>
 </div>
 
-<h2>My contribution</h2>
+<h2 id="my-contribution">My contribution</h2>
 <p>I designed and built the product end to end: the Laravel backend and booking/waitlist logic, the Flutter client, the PostgreSQL schema, the mock-exam and AI-tutor features, and the Northflank/Aiven/R2/Resend deployment.</p>
 
 <a class="back" href="index.html#projects">&larr; Back to projects</a>

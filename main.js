@@ -836,31 +836,50 @@ document.querySelectorAll('.cert-badge, .pill-logo').forEach((img) => {
 
 
 // Keep neighbouring project cards stationary when a walkthrough opens:
-// closed cards are centred (align-items:center); opening switches the
-// grid to align-items:start, which would move the shorter neighbour up
-// by its centring offset. Pin that offset as margin-top while open.
+// closed cards are centred in their row (align-items:center); opening
+// switches the grid to align-items:start, which would move a shorter
+// row-mate up by its centring offset. Pin that offset as margin-top,
+// calculated per row (cards whose closed boxes overlap vertically),
+// so later rows and single-column mobile layouts get no offset.
 document.querySelectorAll('.featured-projects-grid, .projects-grid').forEach((grid) => {
-  let closedTops = null;
+  let baseline = null; // Map card -> {offset, row} from the all-closed state
+  const cards = () => [...grid.querySelectorAll(':scope > .project-card')];
+  function captureBaseline() {
+    const boxes = cards().map((c) => ({ c, r: c.getBoundingClientRect() }));
+    baseline = new Map();
+    let row = 0;
+    boxes.forEach((b) => {
+      if (baseline.has(b.c)) return;
+      const mates = boxes.filter((o) => o.r.top < b.r.bottom - 4 && o.r.bottom > b.r.top + 4);
+      const rowTop = Math.min(...mates.map((o) => o.r.top));
+      mates.forEach((o) => baseline.set(o.c, { offset: Math.round(o.r.top - rowTop), row }));
+      row += 1;
+    });
+  }
   grid.querySelectorAll('.meal-flow > summary').forEach((summary) => {
     summary.addEventListener('click', () => {
-      const cards = [...grid.querySelectorAll(':scope > .project-card')];
-      closedTops = cards.map((c) => c.getBoundingClientRect().top);
+      if (!grid.querySelector('.meal-flow[open]')) captureBaseline();
     });
   });
   grid.querySelectorAll('.meal-flow').forEach((flow) => {
     flow.addEventListener('toggle', () => {
-      const cards = [...grid.querySelectorAll(':scope > .project-card')];
-      const anyOpen = grid.querySelector('.meal-flow[open]');
-      if (!anyOpen || !closedTops) {
-        cards.forEach((c) => { c.style.marginTop = ''; });
+      const openCards = cards().filter((c) => c.querySelector('.meal-flow[open]'));
+      if (!openCards.length || !baseline) {
+        cards().forEach((c) => { c.style.marginTop = ''; });
+        if (!openCards.length) baseline = null;
         return;
       }
-      const rowTop = Math.min(...closedTops);
-      cards.forEach((c, i) => {
-        const offset = Math.round(closedTops[i] - rowTop);
-        c.style.marginTop = c.contains(anyOpen) ? '' : (offset > 0 ? offset + 'px' : '');
+      const openRows = new Set(openCards.map((c) => baseline.get(c)?.row));
+      cards().forEach((c) => {
+        const b = baseline.get(c);
+        const pin = b && openRows.has(b.row) && !openCards.includes(c) && b.offset > 0;
+        c.style.marginTop = pin ? b.offset + 'px' : '';
       });
     });
+  });
+  window.addEventListener('resize', () => {
+    baseline = null;
+    cards().forEach((c) => { c.style.marginTop = ''; });
   });
 });
 
@@ -870,19 +889,31 @@ document.querySelectorAll('.featured-projects-grid, .projects-grid').forEach((gr
 (() => {
   const robot = document.getElementById('pixelRobot');
   if (!robot) return;
-  let loaded = false;
+  let loading = false;
   let ready = false;
   let pendingOpen = false;
   function loadChat() {
-    if (loaded) return;
-    loaded = true;
+    if (loading || ready) return;
+    loading = true;
     const script = document.createElement('script');
-    script.src = 'portfolio-chat.js?v=20261226';
+    script.src = 'portfolio-chat.js?v=20261227';
     script.onload = () => {
+      loading = false;
       ready = true;
       if (pendingOpen && window.openPortfolioChat) {
         pendingOpen = false;
         window.openPortfolioChat();
+      }
+    };
+    script.onerror = () => {
+      loading = false;
+      pendingOpen = false;
+      script.remove();
+      const speech = document.getElementById('robotSpeech');
+      const text = document.getElementById('robotSpeechText');
+      if (speech && text) {
+        text.textContent = "Chat couldn't load. Tap the robot to try again.";
+        speech.hidden = false;
       }
     };
     document.body.appendChild(script);
@@ -890,8 +921,8 @@ document.querySelectorAll('.featured-projects-grid, .projects-grid').forEach((gr
   robot.addEventListener('click', (event) => {
     if (!ready && event.isTrusted) { pendingOpen = true; loadChat(); }
   }, true);
-  robot.addEventListener('pointerenter', loadChat, { once: true });
-  robot.addEventListener('focus', loadChat, { once: true });
+  robot.addEventListener('pointerenter', loadChat);
+  robot.addEventListener('focus', loadChat);
   window.addEventListener('load', () => {
     setTimeout(() => {
       if ('requestIdleCallback' in window) requestIdleCallback(loadChat, { timeout: 2000 });

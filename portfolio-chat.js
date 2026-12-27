@@ -10,7 +10,7 @@
 
   const topics = [
     [/parallax|paralax|nepali|benchmark/i,
-      'Parallax-Eval is a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages. Benchmark v2 (200 paired English/Nepali prompts, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.'],
+      'Parallax-Eval is a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages. Benchmark v2 (200 prompts comprising 100 English–Nepali pairs, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.'],
     [/mealmate|pantry|recipe/i,
       'MealMate.ai is a team meal-planning app with pantry, planner, and grocery tools. Sumit built the RAG service, API connections, React pantry interface, and assistant integration. It recorded zero allergen violations across six assistant test scenarios, and its recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes.'],
     [/learntodrive|learndrive|learn2drive|driving|lesson/i,

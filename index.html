@@ -85,7 +85,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" id="font-stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" media="print">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="main.css?v=20261226">
+<link rel="stylesheet" href="main.css?v=20261227">
 </head>
 <body>
 
@@ -388,6 +388,7 @@
                 <ul class="project-bullets">
                   <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
                   <li>v140 benchmark, 84 author-written synthetic cases: 59 correct (deterministic 12-concept baseline: 41; declarative 131-concept: 47), 25 referred to human review, 0 false approvals or denials. Not clinical or held-out validation.</li>
+                  <li>On a frozen external set the result was weaker: 33/78 concordant, 50/78 deferred to human review (categories overlap by 14 correct deferrals), and 3/14 reference denials were false approvals. <a href="carepolicyguard-case-study.html#benchmarks-and-methodology">Full external results</a>.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">FastAPI</span><span class="tag">Python 3.12</span>
@@ -449,7 +450,7 @@
                   <p class="project-desc">English/Nepali LLM safety evaluation platform</p>
                   <ul class="project-bullets">
                     <li>Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis.</li>
-                    <li>Benchmark v2 (200 paired English/Nepali prompts, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.</li>
+                    <li>Benchmark v2 (200 prompts comprising 100 English–Nepali pairs, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.</li>
                     <li>Optional lexical policy lookup (off by default) helps investigate safety differences across languages.</li>
                   </ul>
                   <div class="tech-stack">
@@ -1012,7 +1013,7 @@
   </figure>
 </dialog>
 
-<script src="main.js?v=20261226"></script>
+<script src="main.js?v=20261227"></script>
 
 <dialog id="portfolioChat" aria-labelledby="portfolioChatTitle">
  <div class="chat-inner">

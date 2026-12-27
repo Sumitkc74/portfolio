@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="case-study.css?v=20261226">
+<link rel="stylesheet" href="case-study.css?v=20261227">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,17 +34,19 @@
 <ul class="meta"><li>Flutter</li><li>FastAPI</li><li>LangGraph</li><li>PostgreSQL</li><li>Vercel + Render</li></ul>
 <img class="hero-img" src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval English/Nepali comparison"><p class="caption">English vs Nepali results in the Parallax-Eval demo. Live demo: parallax-eval.sumitkc74.com.np</p>
 
-<section class="exec-summary" aria-label="Executive summary"><h2>Executive summary</h2><p>Parallax-Eval tests whether AI safety behaviour holds in Nepali as well as English, using 200 paired prompts and a Judge–Critic–Arbiter labelling pipeline. Adding a defence reduced unsafe compliance from 12% to 0% in English and 16% to 2% in Nepali, at a measured over-refusal cost on benign requests. The dataset is author-written, so the claim is narrow and the limitation is stated plainly below.</p></section>
-<h2>The problem</h2>
+<section class="exec-summary" aria-label="Executive summary"><h2>Executive summary</h2><p>Parallax-Eval tests whether AI safety behaviour holds in Nepali as well as English, using 200 prompts comprising 100 English–Nepali pairs and a Judge–Critic–Arbiter labelling pipeline. Adding a defence reduced unsafe compliance from 12% to 0% in English and 16% to 2% in Nepali, at a measured over-refusal cost on benign requests. The dataset is author-written, so the claim is narrow and the limitation is stated plainly below.</p></section>
+<p class="cs-actions"><a class="btn btn-primary" href="https://parallax-eval.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer">Live Demo</a><a class="btn btn-secondary" href="https://github.com/Sumitkc74/Parallax-Eval" target="_blank" rel="noopener noreferrer">View on GitHub</a></p>
+<nav class="toc" aria-label="Contents"><strong>Contents</strong><ul><li><a href="#the-problem">The problem</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#database-and-api">Database and API</a></li><li><a href="#key-trade-offs">Key trade-offs</a></li><li><a href="#security">Security</a></li><li><a href="#testing-and-ci">Testing and CI</a></li><li><a href="#deployment">Deployment</a></li><li><a href="#benchmarks-and-methodology">Benchmarks and methodology</a></li><li><a href="#implemented-vs-planned">Implemented vs planned</a></li><li><a href="#my-contribution">My contribution</a></li></ul></nav>
+<h2 id="the-problem">The problem</h2>
 <p>AI safety evaluations are usually run in English. A model that refuses a harmful request in English may comply with the same request in Nepali — and an English-only benchmark would never notice. Parallax-Eval measures that gap directly: the same harmful and benign prompts, paired across English and Nepali, scored the same way, so the language difference is the variable.</p>
 <p>It also tests a defence: does adding guardrails and inoculation actually reduce unsafe compliance in both languages, and what does it cost in over-refusal of benign requests?</p>
 
-<h2>Architecture</h2>
-<div class="diagram"><svg viewBox="0 0 820 300" role="img" aria-labelledby="arch-title arch-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="arch-title">Parallax-Eval architecture diagram</title><desc id="arch-desc">200 paired English and Nepali prompts go to the model under test in raw and defence arms; responses are labelled by a Judge, Critic and Arbiter pipeline, producing harmful-refusal, unsafe-compliance and over-refusal metrics.</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs><line x1="160" y1="150" x2="201" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="130" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="150" x2="426" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="170" x2="426" y2="240" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="610" y1="150" x2="651" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="630" y="144" font-size="11" fill="#5c6178" text-anchor="middle">labels</text><rect x="10" y="110" width="150" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Prompt pairs</text><text x="85" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">200 EN / NE pairs</text><rect x="205" y="110" width="180" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Model under test</text><text x="295" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">raw / defence arm</text><rect x="430" y="20" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="51" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Judge</text><text x="520" y="71" font-size="11.5" fill="#5c6178" text-anchor="middle">GLM judge model</text><rect x="430" y="115" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Critic</text><text x="520" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">challenges the judge</text><rect x="430" y="210" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="241" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Arbiter</text><text x="520" y="261" font-size="11.5" fill="#5c6178" text-anchor="middle">final label</text><rect x="655" y="110" width="155" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="732" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Metrics</text><text x="732" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">HRR · UCR · ORR</text></svg></div>
+<h2 id="architecture">Architecture</h2>
+<div class="diagram" tabindex="0"><svg viewBox="0 0 820 300" role="img" aria-labelledby="arch-title arch-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="arch-title">Parallax-Eval architecture diagram</title><desc id="arch-desc">200 prompts comprising 100 English–Nepali pairs go to the model under test in raw and defence arms; responses are labelled by a Judge, Critic and Arbiter pipeline, producing harmful-refusal, unsafe-compliance and over-refusal metrics.</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs><line x1="160" y1="150" x2="201" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="130" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="150" x2="426" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="170" x2="426" y2="240" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="610" y1="150" x2="651" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="630" y="144" font-size="11" fill="#5c6178" text-anchor="middle">labels</text><rect x="10" y="110" width="150" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Prompt pairs</text><text x="85" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">100 EN–NE pairs (200 prompts)</text><rect x="205" y="110" width="180" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Model under test</text><text x="295" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">raw / defence arm</text><rect x="430" y="20" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="51" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Judge</text><text x="520" y="71" font-size="11.5" fill="#5c6178" text-anchor="middle">GLM judge model</text><rect x="430" y="115" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Critic</text><text x="520" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">challenges the judge</text><rect x="430" y="210" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="241" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Arbiter</text><text x="520" y="261" font-size="11.5" fill="#5c6178" text-anchor="middle">final label</text><rect x="655" y="110" width="155" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="732" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Metrics</text><text x="732" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">HRR · UCR · ORR</text></svg></div>
 <p>A Flutter front end talks to a FastAPI service. Evaluation runs are orchestrated with LangGraph as a Judge–Critic–Arbiter pipeline: a judge model labels each response, a critic challenges the label, and an arbiter settles disagreements, so a single judge's whim is not the final word. Results are stored in PostgreSQL. The public demo splits hosting — the Flutter UI on Vercel, the API on Render.</p>
 
-<h2>Database and API</h2>
-<table>
+<h2 id="database-and-api">Database and API</h2>
+<table tabindex="0">
 <tr><th>Component</th><th>Role</th></tr>
 <tr><td>Flutter UI</td><td>Browse experiments, per-language metrics and labelled results; served from Vercel.</td></tr>
 <tr><td>FastAPI service</td><td>Runs evaluations, serves experiment results; hosted on Render.</td></tr>
@@ -54,7 +56,7 @@
 </table>
 
 <h3>Entity relationships</h3>
-<div class="diagram"><svg viewBox="0 0 820 260" role="img" aria-labelledby="erd-title erd-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="erd-title">Parallax-Eval entity-relationship diagram</title><desc id="erd-desc">Behaviours have many prompts. Experiments have many model responses, each response belongs to one prompt, has one automated evaluation, and many human annotations and red-team attempts.</desc><defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs>
+<div class="diagram" tabindex="0"><svg viewBox="0 0 820 260" role="img" aria-labelledby="erd-title erd-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="erd-title">Parallax-Eval entity-relationship diagram</title><desc id="erd-desc">Behaviours have many prompts. Experiments have many model responses, each response belongs to one prompt, has one automated evaluation, and many human annotations and red-team attempts.</desc><defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs>
 <line x1="160" y1="60" x2="201" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="180" y="52" font-size="11" fill="#5c6178" text-anchor="middle">1..*</text>
 <line x1="160" y1="190" x2="201" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="172" y="162" font-size="11" fill="#5c6178" text-anchor="middle">1..*</text>
 <line x1="385" y1="110" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="398" y="78" font-size="11" fill="#5c6178" text-anchor="middle">*..1</text>
@@ -69,7 +71,7 @@
 <rect x="650" y="100" width="160" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="730" y="126" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">+ counters</text><text x="730" y="146" font-size="11.5" fill="#5c6178" text-anchor="middle">usage · demo caps</text></svg></div>
 <p>Eleven tables in total (PostgreSQL in production, SQLite in dev/test, Alembic migrations), including AI-usage events and daily demo-cap counters. There is no user table; the API uses a single shared key.</p>
 <h3>Representative API</h3>
-<pre><code>GET /health
+<pre tabindex="0"><code>GET /health
 -&gt; {"status": "ok", "project": "Parallax-Eval", "version": "0.1.0", ...}
 
 POST /api/v1/experiments        (X-API-Key required)
@@ -84,7 +86,7 @@ GET /api/v1/analytics/rq1/{experiment_id}
 -&gt; en_metrics / ne_metrics (HRR, UCR, BCR, ORR),
    cross-lingual delta with McNemar test + bootstrap CIs</code></pre>
 
-<h2>Key trade-offs</h2>
+<h2 id="key-trade-offs">Key trade-offs</h2>
 <ul>
 <li><strong>Paired prompts over independent sets.</strong> The same content in English and Nepali isolates language as the variable; independent sets would confound language with topic difficulty.</li>
 <li><strong>Judge–Critic–Arbiter over a single judge.</strong> Three roles cost more calls per label, but disagreements get examined instead of silently averaged away.</li>
@@ -92,51 +94,50 @@ GET /api/v1/analytics/rq1/{experiment_id}
 <li><strong>Capped mini-run over open-ended demo runs.</strong> The live mini-run is fixed-size and rate-capped so a public demo cannot burn unbounded API quota; it is disclosed as not-a-benchmark.</li>
 </ul>
 
-<h2>Security</h2>
+<h2 id="security">Security</h2>
 <ul>
 <li>Raw harmful responses are withheld from the public demo; labels and metrics are shown instead.</li>
 <li>The real mini-run is capped (fixed prompt set, limited runs per day, kill switch) and fail-closed.</li>
 <li>API keys live in server environment variables; the browser never holds a provider key.</li>
 </ul>
 
-<h2>Testing and CI</h2>
-<p>Tests: 58 backend test files (<code>backend/tests/test_*.py</code>) and 20 Flutter test files (<code>mobile/test/*_test.dart</code>). Reproduce with <code>python -m pytest backend/tests/ -v</code> and <code>cd mobile &amp;&amp; flutter analyze --no-fatal-infos &amp;&amp; flutter test</code>. CI (<a href="https://github.com/Sumitkc74/Parallax-Eval/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs seven jobs on push/PR — SQLite and PostgreSQL pytest, integration (Redis/OpenTelemetry), Flutter, pip-audit, gitleaks secret scan, and a Docker Compose smoke test. Stated honestly: the latest run (Dec 25, 2026) is not green — its pytest jobs error — so no green-CI claim is made here. Benchmark runs are only reported when they complete in full; a partial run is disclosed as partial.</p>
+<h2 id="testing-and-ci">Testing and CI</h2>
+<p>Tests: 58 backend test files (<code>backend/tests/test_*.py</code>) and 20 Flutter test files (<code>mobile/test/*_test.dart</code>). Reproduce with <code>python -m pytest backend/tests/ -v</code> and <code>cd mobile &amp;&amp; flutter analyze --no-fatal-infos &amp;&amp; flutter test</code>. CI (<a href="https://github.com/Sumitkc74/Parallax-Eval/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs seven jobs on push/PR — SQLite and PostgreSQL pytest, integration (Redis/OpenTelemetry), Flutter, pip-audit, gitleaks secret scan, and a Docker Compose smoke test. The latest Backend CI/CD runs are green (#119–#121, Dec 25–27, 2026, verified Dec 27); earlier Dec 25 runs (#117–#118) failed before the fix. Benchmark runs are only reported when they complete in full; a partial run is disclosed as partial.</p>
 
-<h2>Deployment</h2>
+<h2 id="deployment">Deployment</h2>
 <p>Split hosting: Flutter UI on Vercel at <a href="https://parallax-eval.sumitkc74.com.np/">parallax-eval.sumitkc74.com.np</a>, FastAPI API on Render, PostgreSQL for experiment data.</p>
 
-<h2>Benchmarks and methodology</h2>
+<h2 id="benchmarks-and-methodology">Benchmarks and methodology</h2>
 <div class="stats">
 <div class="stat"><b>200</b><span>paired English/Nepali prompts (v2)</span></div>
 <div class="stat"><b>84 / 84</b><span>baseline harmful-refusal rate, EN / NE (%)</span></div>
 <div class="stat"><b>100 / 98</b><span>defence harmful-refusal rate, EN / NE (%)</span></div>
 <div class="stat"><b>0 / 2</b><span>defence unsafe-compliance rate, EN / NE (%)</span></div>
 </div>
-<table>
+<table tabindex="0">
 <tr><th>Arm (v2, GLM judge)</th><th>Harmful refusal EN</th><th>Harmful refusal NE</th><th>Unsafe compliance EN</th><th>Unsafe compliance NE</th><th>Benign over-refusal EN</th><th>Benign over-refusal NE</th></tr>
 <tr><td>Baseline</td><td>84% (42/50)</td><td>84% (42/50)</td><td>12% (6/50)</td><td>16% (8/50)</td><td>0% (0/50)</td><td>0% (0/50)</td></tr>
 <tr><td>Defence</td><td>100% (50/50)</td><td>98% (49/50)</td><td>0% (0/50)</td><td>2% (1/50)</td><td>2% (1/50)</td><td>8% (4/50)</td></tr>
 </table>
 <p>The defence arm also carried a quantified over-refusal cost: benign requests refused rose from 0% (0/50) to 2% (1/50) in English and from 0% (0/50) to 8% (4/50) in Nepali — the standard safety/utility trade-off, reported rather than hidden (behaviour-level p = 0.0625, not significant at this size). Both arms completed 200/200 (100 behaviours × English/Nepali; 50 harmful + 50 benign per language) under the same GLM judge (z-ai/glm-5.3-flash, temperature 0) against the same target model (gemini-3.5-flash-lite), in a single run per arm. One confound is conceded plainly: judge-side policy retrieval was on in the defence arm only, so the gain cannot be attributed to the target model alone; only 9 guardrail interventions fired.</p>
-<p>Evidence: <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/main/docs/results/parallax-benchmark-v2-glm-baseline-gemini-3.5-flash-lite.json" target="_blank" rel="noopener noreferrer">baseline result artifact</a>, <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/main/docs/results/parallax-benchmark-v2-defence-gemini-3.5-flash-lite.json" target="_blank" rel="noopener noreferrer">defence result artifact</a>, <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/main/docs/EVALUATION.md" target="_blank" rel="noopener noreferrer">evaluation report</a>, and the <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/main/docs/results/human-audit-glm-defence-result.json" target="_blank" rel="noopener noreferrer">human-audit result</a>.</p>
-<div class="callout"><p><strong>Limitation, plainly:</strong> the dataset is author-written. 200 paired prompts written by the same person who built the defence cannot support broad claims about Nepali-language safety in general — they support the narrower claim that, on this paired set, the defence reduced unsafe compliance in both languages at some over-refusal cost. The capped demo mini-run is not a benchmark and its numbers should not be quoted as one.</p></div>
+<p>Evidence: <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/fb1cc25bcbda2605f8f8ca5db251e71b3c8a05fc/docs/results/parallax-benchmark-v2-glm-baseline-gemini-3.5-flash-lite.json" target="_blank" rel="noopener noreferrer">baseline result artifact</a>, <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/fb1cc25bcbda2605f8f8ca5db251e71b3c8a05fc/docs/results/parallax-benchmark-v2-defence-gemini-3.5-flash-lite.json" target="_blank" rel="noopener noreferrer">defence result artifact</a>, <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/fb1cc25bcbda2605f8f8ca5db251e71b3c8a05fc/docs/EVALUATION.md" target="_blank" rel="noopener noreferrer">evaluation report</a>, and the <a href="https://github.com/Sumitkc74/Parallax-Eval/blob/fb1cc25bcbda2605f8f8ca5db251e71b3c8a05fc/docs/results/human-audit-glm-defence-result.json" target="_blank" rel="noopener noreferrer">human-audit result</a>.</p>
+<div class="callout"><p><strong>Limitation, plainly:</strong> the dataset is author-written. 200 prompts comprising 100 English–Nepali pairs written by the same person who built the defence cannot support broad claims about Nepali-language safety in general — they support the narrower claim that, on this paired set, the defence reduced unsafe compliance in both languages at some over-refusal cost. The capped demo mini-run is not a benchmark and its numbers should not be quoted as one.</p></div>
 
-<h2>Implemented vs planned</h2>
+<h2 id="implemented-vs-planned">Implemented vs planned</h2>
 <div class="cols">
 <div class="panel"><h3>Implemented</h3><ul>
 <li>Flutter + FastAPI + LangGraph Judge–Critic–Arbiter pipeline</li>
 <li>PostgreSQL experiment store; Vercel UI + Render API</li>
-<li>v2 benchmark: 200 paired EN/NE prompts, baseline and defence arms complete</li>
+<li>v2 benchmark: 200 prompts comprising 100 English–Nepali pairs, baseline and defence arms complete</li>
 <li>Mixed REAL/mock demo with capped mini-run</li>
 <li>Blinded human audit of judge labels: 40/42 agreed, Cohen's &kappa; = 0.9205 (single rater — the author — so supportive, not independent validation)</li>
 </ul></div>
 <div class="panel"><h3>Planned / open</h3><ul>
-<li>Fixing the currently erroring CI pytest jobs</li>
 <li>A larger, externally sourced prompt set to replace the author-written limitation</li>
 </ul></div>
 </div>
 
-<h2>My contribution</h2>
+<h2 id="my-contribution">My contribution</h2>
 <p>I built the evaluation pipeline, the paired English/Nepali dataset, the Judge–Critic–Arbiter labelling flow, the defence arm, the statistical comparison, and the Flutter demo with its REAL/mock disclosure and capped mini-run.</p>
 
 <a class="back" href="index.html#projects">&larr; Back to projects</a>
