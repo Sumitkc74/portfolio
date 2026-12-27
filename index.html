@@ -85,7 +85,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" id="font-stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" media="print">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="main.css?v=20261227">
+<link rel="stylesheet" href="main.css?v=20261227c">
 </head>
 <body>
 
@@ -103,7 +103,7 @@
       <li><a href="#education">Education</a></li>
       <li><a href="#certifications">Certifications</a></li>
       <li><a href="#contact">Contact</a></li>
-      <li><a href="#resume" class="nav-resume">Resume</a></li>
+      <li><a href="#resume">Resume</a></li>
     </ul>
     <button class="nav-toggle" aria-label="Toggle menu">
       <span></span><span></span><span></span>
@@ -324,10 +324,11 @@
                 </figure>
                 <div class="project-title-row"><h3 class="project-name">Learn to Drive</h3><span class="project-team-tag">Solo Project</span></div>
                 
-                <p class="project-desc">Driving-school platform for Nepal — practice mode, simulated payments.</p>
+                <p class="project-desc">Driving-school booking and licence-exam platform for Nepal</p>
                 <ul class="project-bullets">
-                  <li>7 driving schools listed; learners enroll, book lessons, and join waitlists with 24-hour seat offers.</li>
-                  <li>English/Nepali timed mock exams with a Gemini tutor; Laravel and Flutter for learners, schools, and admins.</li>
+                  <li>Laravel/PostgreSQL system with web and Flutter clients for learners, schools, instructors, and admins: 29 schools, lesson booking, class packages, and scheduling.</li>
+                  <li>Concurrent booking is handled with transactions, constraints, and locks; cancellations trigger 24-hour waitlist offers. Backend suite: 1,292 test methods, CI on SQLite and PostgreSQL.</li>
+                  <li>1,116 English/Nepali exam questions with timed mock tests and a Gemini tutor; answer keys and translations human-reviewed by me (single rater). Live in practice mode with simulated payments.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">Flutter</span><span class="tag">Laravel</span>
@@ -436,10 +437,18 @@
           </div>
         </div>
 
-        <div class="container featured-projects-wrapper">
-          <div class="projects-grid">
+        <div class="carousel" id="projectCarousel" role="region" aria-roledescription="carousel" aria-label="Projects">
+          <button class="carousel-side-arrow carousel-side-arrow-left" id="carouselSidePrev" aria-label="Previous project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="carousel-side-arrow carousel-side-arrow-right" id="carouselSideNext" aria-label="Next project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <div class="carousel-viewport">
+            <div class="carousel-track">
 
               <!-- 01: Parallax-Eval -->
+              <div class="carousel-slide active">
                 <div class="project-card has-featured-media" data-citation-url="">
                   <figure class="project-featured-media" data-screenshot-url="images/parallax-eval-comparison.jpg">
                     <img draggable="false" src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval REAL benchmark v2 comparison: harmful refusal rate 84.0% in both English and Nepali, unsafe compliance 12.0% English and 16.0% Nepali, labelled mixed real and mock demo" loading="lazy" width="960" height="456" />
@@ -498,8 +507,10 @@
                     </button>
                   </div>
                 </div>
+              </div>
 
               <!-- 02: MealMate.ai -->
+              <div class="carousel-slide" aria-hidden="true" inert>
                 <div class="project-card has-featured-media">
                 <figure class="project-featured-media" data-screenshot-url="images/mealmate-home.jpg">
                     <img draggable="false" src="images/mealmate-home.jpg" alt="MealMate.ai home page: plan meals from your pantry, with recipe, planner, pantry, grocery, and nutrition sections" loading="lazy" width="960" height="540" />
@@ -557,8 +568,10 @@
                     </button>
                   </div>
                 </div>
+              </div>
 
               <!-- 03: EcoVate -->
+              <div class="carousel-slide" aria-hidden="true" inert>
                 <div class="project-card has-featured-media">
                 <figure class="project-featured-media" data-screenshot-url="images/ecovate-dashboard.jpg">
                     <img draggable="false" src="images/ecovate-dashboard.jpg" alt="EcoVate dashboard: scan products, view history, sustainability score, and leaderboard" loading="lazy" width="850" height="1100" />
@@ -615,6 +628,20 @@
                     </button>
                   </div>
                 </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="carousel-controls">
+            <button class="carousel-arrow" id="carouselPrev" aria-label="Previous project">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select project"></div>
+            <span class="carousel-counter" id="carouselCounter" aria-hidden="true">1 / 3</span>
+            <button class="carousel-arrow" id="carouselNext" aria-label="Next project">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
           </div>
         </div>
 
@@ -1013,7 +1040,7 @@
   </figure>
 </dialog>
 
-<script src="main.js?v=20261227"></script>
+<script src="main.js?v=20261227c"></script>
 
 <dialog id="portfolioChat" aria-labelledby="portfolioChatTitle">
  <div class="chat-inner">
