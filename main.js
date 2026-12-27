@@ -100,442 +100,60 @@ function copyLink(btn, url, announcement = 'Link copied to clipboard') {
   });
 }
 
-// Drag & touch carousel
-function initCarousel(config) {
-  const carousel = document.getElementById(config.carouselId);
-  if (!carousel) return;
-  const viewport = carousel.querySelector(config.viewportSelector);
-  const track = carousel.querySelector(config.trackSelector);
-  const realSlides = Array.from(track.children);
-  const total = realSlides.length;
+// Screenshot lightbox: click or Enter/Space on any project image
+// opens the full screenshot in a dialog. Esc, the close button, or
+// a backdrop click closes it and returns focus to the image.
+const screenshotLightbox = document.getElementById('screenshotLightbox');
+if (screenshotLightbox && typeof screenshotLightbox.showModal === 'function') {
+  const lightboxImg = document.getElementById('screenshotLightboxImg');
+  const lightboxCaption = document.getElementById('screenshotLightboxCaption');
+  const lightboxClose = document.getElementById('screenshotLightboxClose');
+  let lightboxTrigger = null;
 
-  function getMetrics() {
-    if (!config.peek) return { step: 100, offset: 0, gap: 0 };
-    const isMobile = window.innerWidth <= 720;
-    const cellWidth = isMobile ? 79.2 : config.cellWidth;
-    const gapPercent = isMobile ? 1 : 2;
-    const step = cellWidth + 2 * gapPercent;
-    const offset = (100 - cellWidth) / 2;
-    return { step, offset, gap: gapPercent };
+  function openLightbox(figure, trigger) {
+    const img = figure.querySelector('img');
+    if (!img) return;
+    lightboxTrigger = trigger;
+    lightboxImg.src = figure.dataset.screenshotUrl || img.currentSrc || img.src;
+    lightboxImg.alt = img.alt || '';
+    lightboxCaption.textContent = img.alt || '';
+    screenshotLightbox.classList.toggle('is-chart', figure.classList.contains('is-chart'));
+    if (!screenshotLightbox.open) screenshotLightbox.showModal();
+    lightboxClose.focus();
   }
 
-  // Infinite loop clones (real slides at DOM 1..total)
-  function sanitizeClone(clone) {
-    clone.removeAttribute('id');
-    clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-    clone.querySelectorAll('[data-expand-target]').forEach((el) => el.removeAttribute('data-expand-target'));
-    clone.querySelectorAll('[data-copy-url]').forEach((el) => el.removeAttribute('data-copy-url'));
-    clone.querySelectorAll('a, button, summary').forEach((el) => el.setAttribute('tabindex', '-1'));
-    clone.setAttribute('aria-hidden', 'true');
-    clone.setAttribute('inert', '');
-    return clone;
-  }
-
-  const firstClone = sanitizeClone(realSlides[0].cloneNode(true));
-  const lastClone = sanitizeClone(realSlides[total - 1].cloneNode(true));
-  track.appendChild(firstClone);
-  track.insertBefore(lastClone, track.firstChild);
-  const allSlides = Array.from(track.children);
-
-  const dotsWrap = document.getElementById(config.dotsId);
-  const prevBtn = config.prevId ? document.getElementById(config.prevId) : null;
-  const nextBtn = config.nextId ? document.getElementById(config.nextId) : null;
-  const announcer = document.getElementById('a11y-announcer');
-
-  let index = 1; // DOM position 1 = real slide 0
-  let isDragging = false;
-  let startX = 0;
-  let dragDeltaPercent = 0;
-  let moved = false;
-
-  for (let i = 0; i < total; i++) {
-    const dot = document.createElement('button');
-    dot.className = 'dot' + (i === 0 ? ' active' : '');
-    dot.setAttribute('role', 'tab');
-    dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-    dot.setAttribute('aria-label', config.dotLabel(i, total));
-    dot.addEventListener('click', () => goTo(i + 1));
-    dotsWrap.appendChild(dot);
-  }
-  const dots = Array.from(dotsWrap.children);
-
-  function realIndexFromDom(domIndex) {
-    return ((domIndex - 1) % total + total) % total;
-  }
-
-  // Loop clones are made once at init, so copy each real slide's
-  // expanded/collapsed <details> state onto its clone. Otherwise the
-  // wrap-around slide shows collapsed, then jumps when it snaps back
-  // to the real (expanded) slide.
-  const clonePairs = [
-    { clone: firstClone, real: realSlides[0] },
-    { clone: lastClone, real: realSlides[total - 1] }
-  ];
-  function syncClones() {
-    clonePairs.forEach(({ clone, real }) => {
-      const realDetails = real.querySelectorAll('details');
-      const cloneDetails = clone.querySelectorAll('details');
-      realDetails.forEach((d, i) => {
-        if (cloneDetails[i]) cloneDetails[i].open = d.open;
-      });
-    });
-  }
-
-  // Viewport height follows the tallest *visible* slide (active plus
-  // the peeking side cards, which are centre-aligned in the track),
-  // so a taller side card's bottom buttons are never clipped.
-  // Growing is instant so an expanded Inside flow is never clipped
-  // by the height transition; shrinking animates so the viewport
-  // contracts cleanly on collapse/slide.
-  function updateViewportHeight(animate) {
-    const active = allSlides[index];
-    if (!active) return;
-    // Side cards render scaled (0.93, 0.95 on hover); 0.96 leaves a
-    // small margin so their buttons stay inside the viewport.
-    const visible = [
-      { slide: allSlides[index - 1], scale: 0.96 },
-      { slide: active, scale: 1 },
-      { slide: allSlides[index + 1], scale: 0.96 }
-    ];
-    const targetHeight = Math.ceil(Math.max(
-      ...visible.map(({ slide, scale }) => (slide ? slide.offsetHeight * scale : 0))
-    ));
-    const growing = targetHeight > viewport.clientHeight;
-    viewport.style.transition = animate && !growing ? '' : 'none';
-    viewport.style.height = targetHeight + 'px';
-    if (!animate || growing) {
-      viewport.offsetHeight; // Force reflow before next transition
-      viewport.style.transition = '';
-    }
-  }
-
-  // Expanding/collapsing any visible card resizes the viewport.
-  if (window.ResizeObserver) {
-    const slideObserver = new ResizeObserver((entries) => {
-      entries.forEach((entry) => {
-        const i = allSlides.indexOf(entry.target);
-        if (i >= index - 1 && i <= index + 1) updateViewportHeight(true);
-      });
-    });
-    allSlides.forEach((s) => slideObserver.observe(s));
-  }
-  // Resize the viewport in the same frame as the toggle so the flow
-  // is fully visible the moment it opens, not after the observer fires.
-  track.addEventListener('toggle', (e) => {
-    syncClones();
-    const slide = e.target.closest ? e.target.closest('.carousel-slide') : null;
-    if (slide) updateViewportHeight(true);
-  }, true);
-
-  function render(animate) {
-    syncClones();
-    track.style.transition = animate ? '' : 'none';
-    const { step, offset, gap } = getMetrics();
-    const shift = -(index * step) - gap + offset;
-    track.style.transform = `translateX(calc(${shift}% + ${dragDeltaPercent}%))`;
-    if (!animate) {
-      track.offsetHeight; // Force reflow before next transition
-    }
-    allSlides.forEach((s, i) => {
-      const isActive = i === index;
-      s.classList.toggle('active', isActive);
-      if (isActive) {
-        s.removeAttribute('aria-hidden');
-        s.removeAttribute('inert');
-      } else {
-        s.setAttribute('aria-hidden', 'true');
-        s.setAttribute('inert', '');
-      }
-    });
-    updateViewportHeight(animate);
-    const r = realIndexFromDom(index);
-    dots.forEach((d, i) => {
-      const isActive = i === r;
-      d.classList.toggle('active', isActive);
-      d.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    });
-    if (config.onSlideChange) {
-      config.onSlideChange(r, total);
-    }
-  }
-
-  let isAnimating = false;
-  let animTimeout = null;
-
-  function clearAnimTimeout() {
-    if (animTimeout) {
-      clearTimeout(animTimeout);
-      animTimeout = null;
-    }
-  }
-
-  function finishAnimation() {
-    clearAnimTimeout();
-    if (index === 0) {
-      index = total;
-      render(false);
-    } else if (index === total + 1) {
-      index = 1;
-      render(false);
-    }
-    isAnimating = false;
-  }
-
-  function goTo(newIndex, announce) {
-    if (isAnimating) {
-      // If an animation is already queued/running, settle it immediately to avoid getting stuck
-      finishAnimation();
-    }
-    if (newIndex !== index) {
-      // Contract the outgoing card's Inside flow instead of leaving it
-      // expanded and cut off by the shrinking viewport / peek area.
-      const outgoing = allSlides[index];
-      if (outgoing) {
-        outgoing.querySelectorAll('details[open]').forEach((d) => { d.open = false; });
-      }
-      syncClones();
-    }
-    index = newIndex;
-    dragDeltaPercent = 0;
-    isAnimating = true;
-    render(true);
-
-    // Guaranteed safeguard: transitions are 0.5s (500ms). If transitionend doesn't fire
-    // (e.g. mobile gesture interruption, 0-delta snap, background tab, or sub-pixel edge case),
-    // force-unlock after 550ms so user touches or buttons NEVER freeze.
-    clearAnimTimeout();
-    animTimeout = setTimeout(() => {
-      finishAnimation();
-    }, 550);
-
-    if (announce !== false && announcer) {
-      const r = realIndexFromDom(index);
-      announcer.textContent = config.announceText(r, total, realSlides[r]);
-    }
-  }
-
-  // Silent snap from decoy clone back to matching real slide
-  track.addEventListener('transitionend', (e) => {
-    if (e.target !== track || (e.propertyName && e.propertyName !== 'transform')) return;
-    finishAnimation();
-  });
-
-  if (prevBtn) prevBtn.addEventListener('click', () => goTo(index - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => goTo(index + 1));
-  if (config.sidePrevId) {
-    const sidePrevBtn = document.getElementById(config.sidePrevId);
-    if (sidePrevBtn) sidePrevBtn.addEventListener('click', () => goTo(index - 1));
-  }
-  if (config.sideNextId) {
-    const sideNextBtn = document.getElementById(config.sideNextId);
-    if (sideNextBtn) sideNextBtn.addEventListener('click', () => goTo(index + 1));
-  }
-
-  carousel.setAttribute('tabindex', '0');
-  carousel.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
-  });
-
-  function isInteractive(target) {
-    return target.closest('a, button, summary');
-  }
-
-  // Written text: dragging there selects text (so it can be copied)
-  // instead of dragging the carousel, for mouse, pen, and touch.
-  // Carousel drag/swipe starts only on non-text areas (image/empty).
-  function isSelectableText(target) {
-    if (!target.closest('.carousel-slide')) return false;
-    return !!target.closest('p, li, h3, .tag, .project-team-tag, .project-category-tag');
-  }
-
-  let startTime = 0;
-  let startY = 0;
-  let activePointerId = null;
-  let dragStarted = false;
-
-  // Pointer handlers live on the viewport, not the track: non-active
-  // slides are inert, so they are not hit-testable and pointer events
-  // over a peeking side card land on the viewport, never reaching the
-  // track. Listening here makes drags starting on a side card work too.
-  viewport.addEventListener('pointerdown', (e) => {
-    if (isInteractive(e.target)) return;
-    if (isSelectableText(e.target)) return;
-    // Settle any active animation immediately so the carousel responds instantly to new touch
-    if (isAnimating) {
-      finishAnimation();
-    }
-    isDragging = true;
-    dragStarted = false;
-    moved = false;
-    startX = e.clientX;
-    startY = e.clientY;
-    startTime = performance.now();
-    activePointerId = e.pointerId;
-    // No pointer capture yet: capturing on pointerdown blocks text
-    // selection. Capture starts once a real horizontal swipe begins.
-  });
-
-  viewport.addEventListener('pointermove', (e) => {
-    if (!isDragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
-    const deltaX = e.clientX - startX;
-    const deltaY = e.clientY - startY;
-
-    if (!dragStarted) {
-      // Wait for a clearly horizontal move; vertical moves scroll the
-      // page and a stationary long-press selects text.
-      if (Math.abs(deltaX) < 8 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-      dragStarted = true;
-      moved = true;
-      track.classList.add('dragging');
-      const selection = window.getSelection && window.getSelection();
-      if (selection) selection.removeAllRanges();
-      try {
-        track.setPointerCapture(e.pointerId);
-      } catch (_) {
-        // Ignored if pointer capture is unsupported or invalid
-      }
-    }
-
-    const viewportWidth = viewport.getBoundingClientRect().width || 1;
-    dragDeltaPercent = (deltaX / viewportWidth) * 100;
-    render(false);
-  });
-
-  function endDrag(e) {
-    if (!isDragging) return;
-    if (activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
-
-    isDragging = false;
-    track.classList.remove('dragging');
-
-    if (!dragStarted) {
-      // Tap / long-press / vertical scroll: never became a swipe, so
-      // leave selection and slide position untouched.
-      activePointerId = null;
-      dragDeltaPercent = 0;
-      return;
-    }
-    dragStarted = false;
-
-    if (activePointerId !== null) {
-      try {
-        if (track.hasPointerCapture(activePointerId)) {
-          track.releasePointerCapture(activePointerId);
-        }
-      } catch (_) {}
-      activePointerId = null;
-    }
-
-    const elapsed = Math.max(1, performance.now() - startTime);
-    const viewportWidth = viewport.getBoundingClientRect().width || 1;
-    const pixelDistance = (dragDeltaPercent / 100) * viewportWidth;
-    const velocity = Math.abs(pixelDistance) / elapsed; // px per ms
-
-    // Thresholds: either dragged > 12% of screen OR swiped with quick flick velocity (> 0.25 px/ms)
-    const isFlick = velocity > 0.25 && Math.abs(pixelDistance) > 15;
-    const isSignificantDrag = Math.abs(dragDeltaPercent) >= 12;
-
-    if (dragDeltaPercent < 0 && (isSignificantDrag || (isFlick && pixelDistance < 0))) {
-      goTo(index + 1);
-    } else if (dragDeltaPercent > 0 && (isSignificantDrag || (isFlick && pixelDistance > 0))) {
-      goTo(index - 1);
-    } else {
-      // Clean snap-back to current slide
-      dragDeltaPercent = 0;
-      isAnimating = true;
-      render(true);
-      clearAnimTimeout();
-      animTimeout = setTimeout(() => {
-        finishAnimation();
-      }, 550);
-    }
-  }
-
-  viewport.addEventListener('pointerup', endDrag);
-  viewport.addEventListener('pointercancel', endDrag);
-
-  // Capture on the viewport (see pointerdown note): a click on a
-  // peeking side card targets the viewport because the inert slide
-  // is not hit-testable, so find the clicked slide geometrically
-  // from its rendered rect instead of elementFromPoint. Capture +
-  // stopPropagation means a side card's links/buttons/summary bring
-  // it to front instead of activating; the active card is untouched.
-  viewport.addEventListener('click', (e) => {
-    if (moved) {
-      // A drag/swipe just ended here; don't also treat it as a click.
-      e.preventDefault();
-      e.stopPropagation();
-      moved = false;
-      return;
-    }
-    if (config.peek) {
-      const domIdx = allSlides.findIndex((s) => {
-        const r = s.getBoundingClientRect();
-        return e.clientX >= r.left && e.clientX <= r.right &&
-               e.clientY >= r.top && e.clientY <= r.bottom;
-      });
-      if (domIdx === index - 1 || domIdx === index + 1) {
+  document.querySelectorAll('figure.project-featured-media').forEach((figure) => {
+    const img = figure.querySelector('img');
+    if (!img) return;
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Enlarge image: ' + (img.alt || 'project screenshot'));
+    img.title = 'Click to enlarge';
+    figure.addEventListener('click', () => openLightbox(figure, img));
+    img.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        e.stopPropagation();
-        goTo(domIdx);
+        openLightbox(figure, img);
       }
-    }
-  }, true);
-
-  // Trackpad horizontal swipe with cooldown to absorb trailing momentum
-  let wheelAccum = 0;
-  let cooldownUntil = 0;
-  viewport.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-    e.preventDefault();
-
-    const now = performance.now();
-    if (isAnimating || now < cooldownUntil) {
-      wheelAccum = 0;
-      return;
-    }
-
-    wheelAccum += e.deltaX;
-    if (Math.abs(wheelAccum) > 60) {
-      goTo(wheelAccum > 0 ? index + 1 : index - 1);
-      wheelAccum = 0;
-      cooldownUntil = now + 650;
-    }
-  }, { passive: false });
-
-  window.addEventListener('resize', () => {
-    render(false);
+    });
   });
 
-  render(false);
-  return { goTo };
-}
+  lightboxClose.addEventListener('click', () => screenshotLightbox.close());
 
-const projectCounter = document.getElementById('carouselCounter');
-
-initCarousel({
-  carouselId: 'projectCarousel',
-  viewportSelector: '.carousel-viewport',
-  trackSelector: '.carousel-track',
-  dotsId: 'carouselDots',
-  prevId: 'carouselPrev',
-  nextId: 'carouselNext',
-  sidePrevId: 'carouselSidePrev',
-  sideNextId: 'carouselSideNext',
-  peek: true,
-  cellWidth: 45,
-  dotLabel: (i, total) => 'Go to project ' + (i + 1) + ' of ' + total,
-  onSlideChange: (realIdx, total) => {
-    if (projectCounter) {
-      projectCounter.textContent = (realIdx + 1) + ' / ' + total;
+  // Backdrop click: clicks outside the dialog box land on the dialog itself.
+  screenshotLightbox.addEventListener('click', (e) => {
+    const rect = screenshotLightbox.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right ||
+        e.clientY < rect.top || e.clientY > rect.bottom) {
+      screenshotLightbox.close();
     }
-  },
-  announceText: (i, total, slideEl) => {
-    const nameEl = slideEl.querySelector('.project-name');
-    return 'Showing project ' + (i + 1) + ' of ' + total + ': ' + (nameEl ? nameEl.textContent : '');
-  }
-});
+  });
+
+  screenshotLightbox.addEventListener('close', () => {
+    if (lightboxTrigger) lightboxTrigger.focus({ preventScroll: true });
+    lightboxTrigger = null;
+  });
+}
 
 // Experience card toggle (Show less / Show more on each individual card)
 document.querySelectorAll('.exp-card-toggle').forEach((btn) => {
@@ -883,7 +501,8 @@ if (pixelRobot && robotSpeech && robotSpeechText && robotSpeechClose) {
     contact: "Let's build something together."
   };
   const hintSections = Array.from(document.querySelectorAll('section[id]')).filter(el => hints[el.id]);
-  const shownHints = new Set();
+  let hintsOff = false;
+  try { hintsOff = localStorage.getItem('robotHintsOff') === '1'; } catch (e) { /* private mode */ }
   let hintTimer;
   let robotRemoveTimer;
   let hintScrollTimer;
@@ -893,6 +512,8 @@ if (pixelRobot && robotSpeech && robotSpeechText && robotSpeechClose) {
     robotSpeech.hidden = true;
   }
   robotSpeechClose.addEventListener('click', () => {
+    hintsOff = true;
+    try { localStorage.setItem('robotHintsOff', '1'); } catch (e) { /* private mode */ }
     hideRobotSpeech();
     pixelRobot.focus({ preventScroll: true });
   });
@@ -913,12 +534,8 @@ if (pixelRobot && robotSpeech && robotSpeechText && robotSpeechClose) {
     if (sectionId === currentHint) return;
     currentHint = sectionId;
     hideRobotSpeech();
-    if (!section || shownHints.has(sectionId)) return;
-    shownHints.add(sectionId);
-    robotSpeechText.textContent = hints[sectionId];
-    robotSpeech.hidden = false;
-    positionRobotSpeech();
-    hintTimer = setTimeout(hideRobotSpeech, 3000);
+    // Automatic speech bubbles are off by default at every width:
+    // the bubble only appears when the visitor clicks the robot.
   }
   pixelRobot.addEventListener('click', () => {
     clearTimeout(hintTimer);
@@ -1016,18 +633,6 @@ if (pixelRobot && robotSpeech && robotSpeechText && robotSpeechClose) {
   checkRobotSection();
   updateRobotRestoreTheme();
   updateRobotDarkTheme();
-  // Greet visitors after the page has loaded, using the same wave and bubble.
-  function greetWithRobot() {
-    if (!pixelRobot.hidden) {
-      pixelRobot.click();
-      if (robotRemove) robotRemove.hidden = true;
-    }
-  }
-  if (document.readyState === 'complete') {
-    greetWithRobot();
-  } else {
-    window.addEventListener('load', greetWithRobot, { once: true });
-  }
 }
 
 // Reveal optional project demo links and screenshot slots only if non-empty URL is provided

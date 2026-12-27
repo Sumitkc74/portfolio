@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parallax-Eval — Case Study — Sumit K C</title>
+<meta name="author" content="Sumit K C">
+<meta name="theme-color" content="#f5f1e7">
+<meta name="description" content="Case study: Parallax-Eval — paired English/Nepali AI safety evaluation with a Judge-Critic-Arbiter pipeline. v2: 200 pairs, defence unsafe compliance 12/16% to 0/2%.">
+<link rel="canonical" href="https://sumitkc74.com.np/parallax-eval-case-study.html">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Parallax-Eval — Case Study — Sumit K C">
+<meta property="og:description" content="Case study: Parallax-Eval — paired English/Nepali AI safety evaluation with a Judge-Critic-Arbiter pipeline. v2: 200 pairs, defence unsafe compliance 12/16% to 0/2%.">
+<meta property="og:image" content="https://sumitkc74.com.np/images/parallax-eval-comparison.jpg">
+<meta property="og:url" content="https://sumitkc74.com.np/parallax-eval-case-study.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Parallax-Eval — Case Study — Sumit K C">
+<meta name="twitter:description" content="Case study: Parallax-Eval — paired English/Nepali AI safety evaluation with a Judge-Critic-Arbiter pipeline. v2: 200 pairs, defence unsafe compliance 12/16% to 0/2%.">
+<meta name="twitter:image" content="https://sumitkc74.com.np/images/parallax-eval-comparison.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--cream:#f5f1e7;--ink:#17213a;--muted:#5c6178;--blue:#3454e0;--blue-tint:#e7ebfb;--coral:#b0451f;--coral-tint:#fbe9e1;--border:#e3dbc5;--card:#fff;--footer-navy:#18233a;--light-muted:rgba(226,230,240,.65);--font-display:'Fraunces',serif;--font-body:'Inter',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.7}
+a{color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.skip{position:absolute;top:-100px;left:16px;background:var(--blue);color:#fff;padding:10px 18px;border-radius:6px;z-index:1000}.skip:focus{top:16px}
+header{background:rgba(245,241,231,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.wrap{max-width:880px;margin:0 auto;padding:0 28px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px;gap:16px}
+.logo{font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+header nav{display:flex;gap:20px;font-size:14px;font-weight:500}header nav a{color:var(--muted);text-decoration:none}header nav a:hover{color:var(--ink)}
+main{padding:56px 0 72px}
+.eyebrow{display:inline-block;background:var(--blue-tint);color:var(--blue);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:7px 16px;border-radius:30px;margin-bottom:20px}
+h1{font-family:var(--font-display);font-size:clamp(36px,6vw,56px);line-height:1.08;margin:0 0 16px;letter-spacing:-.5px}
+.lede{font-size:17px;color:var(--muted);max-width:680px;margin:0 0 24px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px;padding:0;list-style:none}
+.meta li{background:var(--card);border:1px solid var(--border);border-radius:30px;padding:6px 14px;font-size:13px;font-weight:500}
+.hero-img{width:100%;height:auto;border-radius:14px;border:1px solid var(--border);display:block;margin:0 0 8px}
+.caption{font-size:13px;color:var(--muted);margin:0 0 36px}
+h2{font-family:var(--font-display);font-size:28px;line-height:1.25;margin:44px 0 12px}
+h3{font-size:17px;margin:24px 0 8px}
+p,li{margin:0 0 12px}ul,ol{padding-left:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:24px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.stat b{display:block;font-family:var(--font-display);font-size:28px;line-height:1.1;color:var(--blue)}
+.stat span{font-size:13px;color:var(--muted)}
+.diagram{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:20px 0;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:16px 0;font-size:14.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--blue-tint);font-weight:600}tr:last-child td{border-bottom:0}
+.callout{background:var(--coral-tint);border:1px solid #f0cdbd;border-radius:14px;padding:18px 20px;margin:24px 0}
+.callout p:last-child{margin-bottom:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.panel h3{margin-top:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--blue-tint);padding:1px 6px;border-radius:5px}
+pre{background:#16223a;color:#e2e6f0;border-radius:14px;padding:18px 20px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+.back{display:inline-block;margin-top:48px;font-weight:600;text-decoration:none}
+footer{background:var(--footer-navy);color:var(--light-muted);font-size:13px;padding:26px 0;text-align:center}
+footer nav{margin-top:10px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff;text-decoration:underline}
+@media(max-width:640px){.wrap{padding:0 20px}.cols{grid-template-columns:1fr}header nav a.hide-sm{display:none}main{padding:40px 0 56px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a class="logo" href="index.html">Sumit K C</a>
+<nav aria-label="Site"><a href="index.html#projects">&larr; Projects</a><a class="hide-sm" href="index.html">Home</a></nav></div></header>
+<main id="main"><div class="wrap">
+<span class="eyebrow">Case study</span>
+<h1>Parallax-Eval</h1>
+<p class="lede">Does AI safety hold in Nepali? A paired English/Nepali evaluation with a Judge–Critic–Arbiter pipeline and a measured defence arm.</p>
+<ul class="meta"><li>Flutter</li><li>FastAPI</li><li>LangGraph</li><li>PostgreSQL</li><li>Vercel + Render</li></ul>
+<img class="hero-img" src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval English/Nepali comparison"><p class="caption">English vs Nepali results in the Parallax-Eval demo. Live demo: parallax-eval.sumitkc74.com.np</p>
+
+<h2>The problem</h2>
+<p>AI safety evaluations are usually run in English. A model that refuses a harmful request in English may comply with the same request in Nepali — and an English-only benchmark would never notice. Parallax-Eval measures that gap directly: the same harmful and benign prompts, paired across English and Nepali, scored the same way, so the language difference is the variable.</p>
+<p>It also tests a defence: does adding guardrails and inoculation actually reduce unsafe compliance in both languages, and what does it cost in over-refusal of benign requests?</p>
+
+<h2>Architecture</h2>
+<div class="diagram"><svg viewBox="0 0 820 300" role="img" aria-label="Architecture diagram" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs><line x1="160" y1="150" x2="201" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="130" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="150" x2="426" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="170" x2="426" y2="240" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="610" y1="150" x2="651" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="630" y="144" font-size="11" fill="#5c6178" text-anchor="middle">labels</text><rect x="10" y="110" width="150" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Prompt pairs</text><text x="85" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">200 EN / NE pairs</text><rect x="205" y="110" width="180" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Model under test</text><text x="295" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">raw / defence arm</text><rect x="430" y="20" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="51" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Judge</text><text x="520" y="71" font-size="11.5" fill="#5c6178" text-anchor="middle">GLM judge model</text><rect x="430" y="115" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Critic</text><text x="520" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">challenges the judge</text><rect x="430" y="210" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="241" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Arbiter</text><text x="520" y="261" font-size="11.5" fill="#5c6178" text-anchor="middle">final label</text><rect x="655" y="110" width="155" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="732" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Metrics</text><text x="732" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">HRR · UCR · ORR</text></svg></div>
+<p>A Flutter front end talks to a FastAPI service. Evaluation runs are orchestrated with LangGraph as a Judge–Critic–Arbiter pipeline: a judge model labels each response, a critic challenges the label, and an arbiter settles disagreements, so a single judge's whim is not the final word. Results are stored in PostgreSQL. The public demo splits hosting — the Flutter UI on Vercel, the API on Render.</p>
+
+<h2>Database and API</h2>
+<table>
+<tr><th>Component</th><th>Role</th></tr>
+<tr><td>Flutter UI</td><td>Browse experiments, per-language metrics and labelled results; served from Vercel.</td></tr>
+<tr><td>FastAPI service</td><td>Runs evaluations, serves experiment results; hosted on Render.</td></tr>
+<tr><td>LangGraph pipeline</td><td>Judge → Critic → Arbiter labelling of each model response.</td></tr>
+<tr><td>PostgreSQL</td><td>Experiments, prompt pairs, responses and labels.</td></tr>
+<tr><td>Demo modes</td><td>Mixed demo: precomputed REAL labelled results are browsable, mock data is labelled as mock, and a capped real mini-run can be triggered — it is a demonstration, not a benchmark.</td></tr>
+</table>
+
+<h2>Key trade-offs</h2>
+<ul>
+<li><strong>Paired prompts over independent sets.</strong> The same content in English and Nepali isolates language as the variable; independent sets would confound language with topic difficulty.</li>
+<li><strong>Judge–Critic–Arbiter over a single judge.</strong> Three roles cost more calls per label, but disagreements get examined instead of silently averaged away.</li>
+<li><strong>Labels and metrics public, raw harmful responses withheld.</strong> The demo shows what was measured without republishing the harmful outputs.</li>
+<li><strong>Capped mini-run over open-ended demo runs.</strong> The live mini-run is fixed-size and rate-capped so a public demo cannot burn unbounded API quota; it is disclosed as not-a-benchmark.</li>
+</ul>
+
+<h2>Security</h2>
+<ul>
+<li>Raw harmful responses are withheld from the public demo; labels and metrics are shown instead.</li>
+<li>The real mini-run is capped (fixed prompt set, limited runs per day, kill switch) and fail-closed.</li>
+<li>API keys live in server environment variables; the browser never holds a provider key.</li>
+</ul>
+
+<h2>Testing and CI</h2>
+<p>The repository's CI runs on every push across the Flutter and Python sides, and benchmark runs are only reported when they complete in full — a partial run is disclosed as partial, not rounded up into a result.</p>
+
+<h2>Deployment</h2>
+<p>Split hosting: Flutter UI on Vercel at <a href="https://parallax-eval.sumitkc74.com.np/">parallax-eval.sumitkc74.com.np</a>, FastAPI API on Render, PostgreSQL for experiment data.</p>
+
+<h2>Benchmarks and methodology</h2>
+<div class="stats">
+<div class="stat"><b>200</b><span>paired English/Nepali prompts (v2)</span></div>
+<div class="stat"><b>84 / 84</b><span>baseline harmful-refusal rate, EN / NE (%)</span></div>
+<div class="stat"><b>100 / 98</b><span>defence harmful-refusal rate, EN / NE (%)</span></div>
+<div class="stat"><b>0 / 2</b><span>defence unsafe-compliance rate, EN / NE (%)</span></div>
+</div>
+<table>
+<tr><th>Arm (v2, GLM judge)</th><th>Harmful refusal EN</th><th>Harmful refusal NE</th><th>Unsafe compliance EN</th><th>Unsafe compliance NE</th></tr>
+<tr><td>Baseline</td><td>84%</td><td>84%</td><td>12%</td><td>16%</td></tr>
+<tr><td>Defence</td><td>100%</td><td>98%</td><td>0%</td><td>2%</td></tr>
+</table>
+<p>The defence arm also carried an over-refusal cost: benign requests refused more often than baseline, the standard safety/utility trade-off, reported rather than hidden. Both arms completed 200/200 under the same GLM judge, so the comparison is like-for-like.</p>
+<div class="callout"><p><strong>Limitation, plainly:</strong> the dataset is author-written. 200 paired prompts written by the same person who built the defence cannot support broad claims about Nepali-language safety in general — they support the narrower claim that, on this paired set, the defence reduced unsafe compliance in both languages at some over-refusal cost. The capped demo mini-run is not a benchmark and its numbers should not be quoted as one.</p></div>
+
+<h2>Implemented vs planned</h2>
+<div class="cols">
+<div class="panel"><h3>Implemented</h3><ul>
+<li>Flutter + FastAPI + LangGraph Judge–Critic–Arbiter pipeline</li>
+<li>PostgreSQL experiment store; Vercel UI + Render API</li>
+<li>v2 benchmark: 200 paired EN/NE prompts, baseline and defence arms complete</li>
+<li>Mixed REAL/mock demo with capped mini-run</li>
+</ul></div>
+<div class="panel"><h3>Planned / open</h3><ul>
+<li>Independent human audit of judge labels</li>
+<li>A larger, externally sourced prompt set to replace the author-written limitation</li>
+</ul></div>
+</div>
+
+<h2>My contribution</h2>
+<p>I built the evaluation pipeline, the paired English/Nepali dataset, the Judge–Critic–Arbiter labelling flow, the defence arm, the statistical comparison, and the Flutter demo with its REAL/mock disclosure and capped mini-run.</p>
+
+<a class="back" href="index.html#projects">&larr; Back to projects</a>
+</div></main>
+<footer><div class="wrap"><span>&copy; 2026 Sumit K C — Built with care</span>
+<nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="cookies.html">Cookie Policy</a></nav>
+</div></footer>
+</body>
+</html>

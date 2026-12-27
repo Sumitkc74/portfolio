@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evidence Verification for LLM Prior-Authorization Review — Sumit K C</title>
+<meta name="author" content="Sumit K C">
+<meta name="theme-color" content="#f5f1e7">
+<meta name="description" content="Technical article: exact evidence-quote verification and abstention in CarePolicyGuard — how a mechanical check stops hallucinated citations, and what it does not solve.">
+<link rel="canonical" href="https://sumitkc74.com.np/article-evidence-verification.html">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Evidence Verification for LLM Prior-Authorization Review — Sumit K C">
+<meta property="og:description" content="Technical article: exact evidence-quote verification and abstention in CarePolicyGuard — how a mechanical check stops hallucinated citations, and what it does not solve.">
+<meta property="og:image" content="https://sumitkc74.com.np/images/carepolicyguard-decision.jpg">
+<meta property="og:url" content="https://sumitkc74.com.np/article-evidence-verification.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Evidence Verification for LLM Prior-Authorization Review — Sumit K C">
+<meta name="twitter:description" content="Technical article: exact evidence-quote verification and abstention in CarePolicyGuard — how a mechanical check stops hallucinated citations, and what it does not solve.">
+<meta name="twitter:image" content="https://sumitkc74.com.np/images/carepolicyguard-decision.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--cream:#f5f1e7;--ink:#17213a;--muted:#5c6178;--blue:#3454e0;--blue-tint:#e7ebfb;--coral:#b0451f;--coral-tint:#fbe9e1;--border:#e3dbc5;--card:#fff;--footer-navy:#18233a;--light-muted:rgba(226,230,240,.65);--font-display:'Fraunces',serif;--font-body:'Inter',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.7}
+a{color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.skip{position:absolute;top:-100px;left:16px;background:var(--blue);color:#fff;padding:10px 18px;border-radius:6px;z-index:1000}.skip:focus{top:16px}
+header{background:rgba(245,241,231,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.wrap{max-width:880px;margin:0 auto;padding:0 28px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px;gap:16px}
+.logo{font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+header nav{display:flex;gap:20px;font-size:14px;font-weight:500}header nav a{color:var(--muted);text-decoration:none}header nav a:hover{color:var(--ink)}
+main{padding:56px 0 72px}
+.eyebrow{display:inline-block;background:var(--blue-tint);color:var(--blue);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:7px 16px;border-radius:30px;margin-bottom:20px}
+h1{font-family:var(--font-display);font-size:clamp(36px,6vw,56px);line-height:1.08;margin:0 0 16px;letter-spacing:-.5px}
+.lede{font-size:17px;color:var(--muted);max-width:680px;margin:0 0 24px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px;padding:0;list-style:none}
+.meta li{background:var(--card);border:1px solid var(--border);border-radius:30px;padding:6px 14px;font-size:13px;font-weight:500}
+.hero-img{width:100%;height:auto;border-radius:14px;border:1px solid var(--border);display:block;margin:0 0 8px}
+.caption{font-size:13px;color:var(--muted);margin:0 0 36px}
+h2{font-family:var(--font-display);font-size:28px;line-height:1.25;margin:44px 0 12px}
+h3{font-size:17px;margin:24px 0 8px}
+p,li{margin:0 0 12px}ul,ol{padding-left:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:24px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.stat b{display:block;font-family:var(--font-display);font-size:28px;line-height:1.1;color:var(--blue)}
+.stat span{font-size:13px;color:var(--muted)}
+.diagram{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:20px 0;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:16px 0;font-size:14.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--blue-tint);font-weight:600}tr:last-child td{border-bottom:0}
+.callout{background:var(--coral-tint);border:1px solid #f0cdbd;border-radius:14px;padding:18px 20px;margin:24px 0}
+.callout p:last-child{margin-bottom:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.panel h3{margin-top:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--blue-tint);padding:1px 6px;border-radius:5px}
+pre{background:#16223a;color:#e2e6f0;border-radius:14px;padding:18px 20px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+.back{display:inline-block;margin-top:48px;font-weight:600;text-decoration:none}
+footer{background:var(--footer-navy);color:var(--light-muted);font-size:13px;padding:26px 0;text-align:center}
+footer nav{margin-top:10px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff;text-decoration:underline}
+@media(max-width:640px){.wrap{padding:0 20px}.cols{grid-template-columns:1fr}header nav a.hide-sm{display:none}main{padding:40px 0 56px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a class="logo" href="index.html">Sumit K C</a>
+<nav aria-label="Site"><a href="index.html#projects">&larr; Projects</a><a class="hide-sm" href="index.html">Home</a></nav></div></header>
+<main id="main"><div class="wrap">
+<span class="eyebrow">Technical article</span>
+<h1>Evidence verification for LLM prior-authorization review</h1>
+<p class="lede">Asking a model to cite its sources is not a control. Checking every quote exactly — and abstaining when the check fails — is.</p>
+<ul class="meta"><li>LLM grounding</li><li>Exact-quote verification</li><li>Abstention</li><li>CarePolicyGuard</li></ul>
+
+
+<p class="caption">A technical article about the evidence-verification design in <a href="carepolicyguard-case-study.html">CarePolicyGuard</a>. All results cited are from author-written synthetic cases; this is an engineering write-up, not clinical validation.</p>
+
+<h2>The failure mode: fluent, confident, invented</h2>
+<p>Ask a language model whether a prior-authorization request meets policy, and it will usually answer in the most dangerous possible format: a clear decision, a cited criterion, and a supporting quote from the clinical note. The problem is that any of the three can be fabricated. The criterion may not exist in the policy. The quote may be a paraphrase presented as verbatim. The decision may follow from evidence that was never in the note.</p>
+<p>Prompting harder ("only quote exact text") reduces this; it does not eliminate it, and it gives you nothing to check. The design question is different: <em>can the system be built so that an invented quote cannot pass, mechanically?</em></p>
+
+<h2>The core idea: verify quotes exactly, or abstain</h2>
+<p>CarePolicyGuard splits the work into parts with different trust levels:</p>
+<ol>
+<li><strong>Deterministic rules</strong> encode the policy criteria. Policies and criteria come from CMS sources — the system never invents a criterion, and a criterion it cannot source is not used.</li>
+<li><strong>Retrieval</strong> (BM25 keyword search plus SapBERT biomedical embeddings) finds the policy passages and note passages relevant to the case.</li>
+<li><strong>A local LLM</strong> (Qwen2.5-3B under Ollama, so case text stays on the machine) proposes an assessment and must attach evidence as exact quotes from the source text.</li>
+<li><strong>A verifier</strong> checks every cited quote character-for-character against the source. A quote that does not appear verbatim cannot support a decision.</li>
+<li><strong>Abstention</strong>: if the evidence does not verify, or the case is genuinely ambiguous, the system refers it to human review instead of deciding.</li>
+</ol>
+<pre><code>for quote in proposed_evidence:
+    if quote not in source_text:      # exact substring, no fuzzy match
+        reject(quote)                  # cannot support a decision
+if no verified evidence remains:
+    abstain()                          # refer to human review
+</code></pre>
+<p>The check is deliberately dumb. Fuzzy matching, embedding similarity and "close enough" thresholds all reintroduce the judgement call the verifier exists to remove. An exact substring test has a property no model-based check has: it cannot be talked out of its answer.</p>
+
+<h2>Why abstention is a feature, not a failure</h2>
+<p>Most benchmarks score a system on how often it is right, which quietly rewards guessing. In prior authorization the error costs are asymmetric: a false approval and a false denial both cause real harm, while a referral costs a human some minutes. So the system is allowed — encouraged — to say "I cannot verify this" and hand the case over.</p>
+<p>That choice shows up directly in the v140 numbers. On 84 author-written synthetic vignettes, the agentic system (rules + retrieval + verified LLM evidence) got 59/84 correct, against 41/84 for the deterministic-only baseline. 25 cases were referred to human review. There were 0 false approvals and 0 false denials, and no ungrounded claims were observed in this benchmark. The referrals are not hidden inside the accuracy number; they are the mechanism that keeps the error counts at zero.</p>
+
+<h2>What exact verification does not solve</h2>
+<ul>
+<li><strong>A real quote can still be the wrong evidence.</strong> Verification proves the words exist in the source; it does not prove they satisfy the criterion. That judgement still comes from the rules and the model, and it can still be wrong — which is why ambiguous cases abstain.</li>
+<li><strong>Correct-but-reworded evidence is rejected.</strong> If the model paraphrases a genuinely supporting passage, the quote fails verification and the case may be referred unnecessarily. That is the accepted cost of a check that cannot be gamed.</li>
+<li><strong>Retrieval can miss.</strong> If BM25+SapBERT never surfaces the relevant passage, there is nothing to quote. Verification cannot fix an evidence set that was incomplete to begin with; it can only stop the system from inventing the missing piece.</li>
+<li><strong>Synthetic cases bound every claim.</strong> The 84 vignettes are author-written. They exercise the pipeline; they do not establish accuracy or safety on real prior-authorization work, and no number here should be read as clinical validation. A frozen 78-case protocol (PriorAuthBench) is prepared and pending its run — until it runs, it contributes no result.</li>
+</ul>
+
+<h2>Privacy posture</h2>
+<p>The project uses synthetic data only. PHI masking and hashing keep identifiers out of plain-form storage and logs, and inference runs locally under Ollama so case text is not sent to a hosted provider. A hosted demo is planned for synthetic cases only and is not deployed; real patient data must never go to a hosted LLM API in this design.</p>
+
+<h2>The generalisable lesson</h2>
+<p>Wherever an LLM's output must be grounded in a source — policy, contracts, medical notes, documentation — "ask it to cite" is not a control. The control is a mechanical check the model cannot influence, plus a defined behaviour (abstain, refer, escalate) for when the check fails. Fluency is the model's job; proof is the system's.</p>
+<p>Full project details: <a href="carepolicyguard-case-study.html">CarePolicyGuard case study</a>.</p>
+
+<a class="back" href="index.html#projects">&larr; Back to projects</a>
+</div></main>
+<footer><div class="wrap"><span>&copy; 2026 Sumit K C — Built with care</span>
+<nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="cookies.html">Cookie Policy</a></nav>
+</div></footer>
+</body>
+</html>
