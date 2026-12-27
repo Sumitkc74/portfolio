@@ -97,7 +97,7 @@
   var GOAL = { x: 14.6 * TILE, y0: 14 * TILE + 3, y1: 15 * TILE + 13, depth: 10 };
   var goalBannerUntil = 0, confetti = [];
   function bldgH(b) { return BLDG_H[b.shape]; }
-  var MS_BODY = "• Master of Science in Computer Science, City University of Seattle\n• GPA 4.0 out of 4.0\n• Dean's List, Winter 2025 through Spring 2026\n• Graduating in December 2026";
+  var MS_BODY = "• Master of Science in Computer Science, City University of Seattle\n• GPA 4.0 out of 4.0\n• Dean's List, Winter 2025 through Spring 2026\n• December 2026";
   var TA_BODY = "• Teaching Assistant, October 2025 to present\n• Maintained cloud and application environments for 6 to 7 graduate courses per quarter (AWS EC2, S3, Lambda; Python, React, machine learning) for 500+ students\n• Wrote setup scripts for five graduate-course AWS labs, cutting setup failures from about 12 to 2 per term\n• Fixed a grade-sync defect that re-synced grades for 250+ students within 24 hours";
   var PLACES = [
     { id: "ms", cat: "school", kind: "building", bid: "cityu", label: "City University · M.S.", x: 17, y: 11 },
@@ -114,18 +114,18 @@
       body: "• Microsoft Certified: SQL AI Developer Associate\n• Microsoft Certified: Fabric Data Engineer Associate\n• Microsoft Certified: Azure Administrator Associate\n• Microsoft Certified: Azure AI Fundamentals\n• Microsoft Certified: Azure Data Fundamentals\n• Each badge on the main portfolio links to its verification page",
       link: "index.html#certifications", linkLabel: "See certifications" },
     { id: "house", cat: "home", kind: "building", bid: "house", label: "My House", title: "About Sumit", x: 19, y: 19,
-      body: "• Software Engineer based in Seattle, WA, open to relocation and remote work\n• Builds production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems\n• Focused on reliable, well-tested software that cuts manual work and improves performance\n• Graduating Dec 2026, available from Jan 4, 2027" },
+      body: "• Software Engineer based in Seattle, WA, open to relocation and remote work\n• Builds production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems\n• Focused on reliable, well-tested software that cuts manual work and improves performance\n• M.S. Computer Science Dec 2026, available from Jan 4, 2027" },
     { id: "post", cat: "contact", kind: "building", bid: "post", label: "Contact", title: "Contact", x: 36, y: 19,
       linkedin: "https://www.linkedin.com/in/sumitkc74", github: "https://github.com/Sumitkc74",
       body: "• Email: sumitkc74@gmail.com\n• LinkedIn: https://www.linkedin.com/in/sumitkc74\n• GitHub: https://github.com/Sumitkc74\n• Open to opportunities, relocation, and remote work" },
     { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 3, y: 3, github: "https://github.com/Sumitkc74/CarePolicyGuard",
-      body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 59 of 84 development cases decided correctly (v140), 25 referred for human review, with zero false approvals or denials, versus 41 of 84 for the deterministic-only baseline\n• Author-written synthetic cases, not clinical or held-out validation\n• Uncertain cases defer to human review instead of guessing" },
+      body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 59 of 84 development cases decided correctly (v140), 25 referred for human review, with zero false approvals or denials, versus 41 of 84 deterministic (12 concepts) and 47 of 84 declarative (131 concepts)\n• Author-written synthetic cases, not clinical or held-out validation\n• Uncertain cases defer to human review instead of guessing" },
     { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 41, y: 16, demo: "https://parallax-eval.sumitkc74.com.np", github: "https://github.com/Sumitkc74/Parallax-Eval",
       body: "• Solo project\n• Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis\n• Benchmark v2 (200 paired English/Nepali prompts, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.\n• Optional lexical policy lookup (off by default) helps investigate safety differences across languages" },
     { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 3, y: 15, demo: "https://mealmate-ai.sumitkc74.com.np", github: "https://github.com/Sumitkc74/Mealmate.ai",
       body: "• Team project with Vishal Krishna Kumar and Thao Bui\n• React, Node.js, and FastAPI meal planning platform with a hybrid recipe recommender\n• Zero allergen violations across six assistant test scenarios; recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes\n• Sumit's contribution: the RAG service, API connections, React pantry interface, and assistant integration" },
     { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 41, y: 22, demo: "https://learn-to-drive.sumitkc74.com.np", github: "https://github.com/Sumitkc74/learn_to_drive",
-      body: "• Solo project\n• Driving-school platform for Nepal: 7 schools listed, enrollment, lesson booking, waitlists with 24-hour seat offers\n• English/Nepali timed mock exams with a Gemini tutor; Laravel and Flutter\n• Practice mode with simulated payments" },
+      body: "• Solo project\n• Driving-school platform for Nepal: 29 schools in the demo directory, enrollment, lesson booking, waitlists with 24-hour seat offers\n• English/Nepali timed mock exams with a Gemini tutor; Laravel and Flutter\n• Practice mode with simulated payments" },
     { id: "ecovate", cat: "projects", kind: "file", label: "EcoVate", title: "EcoVate", x: 12, y: 25, demo: "https://ecovate.sumitkc74.com.np", github: "https://github.com/Sumitkc74/EcoVate-Insforge-x-Qoder-AI-Agent-Hackathon",
       body: "• Team hackathon project with Ayush Kumar Gupta, Sai Mani Ritish, and Namrata Mali\n• AI-powered circular-economy platform turning an item photo into a verified reuse plan through coordinated AI agents\n• Vision analysis, sustainability research, and DIY recommendations; completed projects are verified from a photo showing the server-issued challenge code before points are awarded\n• Sumit's contribution: the multi-agent coordination layer" },
     { id: "linguo", cat: "projects", kind: "file", label: "LinguoAI", title: "LinguoAI", x: 33, y: 3, github: "https://github.com/Sumitkc74/LinguoAI",
@@ -172,7 +172,7 @@
   }
   // Short overviews shown first; the full description only on "See details".
   var OVERVIEWS = {
-    ms: "M.S. in Computer Science at City University of Seattle — 4.0 GPA, Dean's List, graduating December 2026.",
+    ms: "M.S. in Computer Science at City University of Seattle — 4.0 GPA, Dean's List, December 2026.",
     ta: "Teaching Assistant at City University of Seattle since October 2025 — cloud environments for 500+ students.",
     bs: "B.S. in Computing at Informatics College Pokhara — top of the cohort, Letter of Commendation, AAA Excellence Scholarship.",
     aank: "Software Engineer and Intern at Aankhijhyal Technologies — payment integrations, 15+ client platforms, about 40% faster pages.",
@@ -184,7 +184,7 @@
     // Project overviews: exactly three short sentences each — the
     // problem, what was built, and the result — using only facts from
     // the full descriptions below and the main portfolio cards.
-    care: "Prior-authorization reviews must check patient records against Medicare coverage rules without approving cases the evidence does not support. I built a FastAPI multi-agent system that checks EHR records against CMS NCD and LCD determinations and defers uncertain cases to human review. It made 59 correct decisions on 84 author-written synthetic development cases (v140), referred 25 for human review, with zero false approvals or denials, versus 41 of 84 for the deterministic-only baseline.",
+    care: "Prior-authorization reviews must check patient records against Medicare coverage rules without approving cases the evidence does not support. I built a FastAPI multi-agent system that checks EHR records against CMS NCD and LCD determinations and defers uncertain cases to human review. It made 59 correct decisions on 84 author-written synthetic development cases (v140), referred 25 for human review, with zero false approvals or denials, versus 41 of 84 deterministic (12 concepts) and 47 of 84 declarative (131 concepts).",
     parallax: "Model safety can differ between languages, so English-only testing can miss how a model responds in Nepali. I built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages. Benchmark v2 (200 paired English/Nepali prompts, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.",
     mealmate: "Planning meals around what is already in the pantry takes time and can waste ingredients. With my team, I built a React, Node.js and FastAPI platform with a hybrid recipe recommender and Gemini cooking assistance, including my RAG service and pantry interface work. It recorded zero allergen violations across six assistant test scenarios, and its recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes.",
     drive: "Learners, driving schools and admins need one place for exam practice, scheduling and student records. I built a Laravel and Flutter platform with English and Nepali timed mock exams, a Gemini tutor for follow-up questions, school enrollment, and lesson booking handling cancellations and time-limited seat offers to waitlisted learners. It now runs in clearly labelled practice mode with simulated payments.",
@@ -195,7 +195,7 @@
   function dialogFor(entry) {
     if (entry.bid === "cityu") {
       return { title: "City University of Seattle — M.S. and Teaching Assistant",
-        overview: "City University of Seattle — M.S. in Computer Science (4.0 GPA, graduating December 2026) and Teaching Assistant since October 2025.",
+        overview: "City University of Seattle — M.S. in Computer Science (4.0 GPA, December 2026) and Teaching Assistant since October 2025.",
         body: "Degree\n" + MS_BODY + "\n\nTeaching Assistant\n" + TA_BODY,
         link: "index.html", linkLabel: "See experience" };
     }

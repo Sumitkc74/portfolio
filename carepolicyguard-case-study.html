@@ -21,51 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
-<style>
-:root{--cream:#f5f1e7;--ink:#17213a;--muted:#5c6178;--blue:#3454e0;--blue-tint:#e7ebfb;--coral:#b0451f;--coral-tint:#fbe9e1;--border:#e3dbc5;--card:#fff;--footer-navy:#18233a;--light-muted:rgba(226,230,240,.65);--font-display:'Fraunces',serif;--font-body:'Inter',sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.7}
-a{color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.skip{position:absolute;top:-100px;left:16px;background:var(--blue);color:#fff;padding:10px 18px;border-radius:6px;z-index:1000}.skip:focus{top:16px}
-header{background:rgba(245,241,231,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
-.wrap{max-width:880px;margin:0 auto;padding:0 28px}
-header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px;gap:16px}
-.logo{font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
-header nav{display:flex;gap:20px;font-size:14px;font-weight:500}header nav a{color:var(--muted);text-decoration:none}header nav a:hover{color:var(--ink)}
-main{padding:56px 0 72px}
-.eyebrow{display:inline-block;background:var(--blue-tint);color:var(--blue);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:7px 16px;border-radius:30px;margin-bottom:20px}
-h1{font-family:var(--font-display);font-size:clamp(36px,6vw,56px);line-height:1.08;margin:0 0 16px;letter-spacing:-.5px}
-.lede{font-size:17px;color:var(--muted);max-width:680px;margin:0 0 24px}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px;padding:0;list-style:none}
-.meta li{background:var(--card);border:1px solid var(--border);border-radius:30px;padding:6px 14px;font-size:13px;font-weight:500}
-.hero-img{width:100%;height:auto;border-radius:14px;border:1px solid var(--border);display:block;margin:0 0 8px}
-.caption{font-size:13px;color:var(--muted);margin:0 0 36px}
-h2{font-family:var(--font-display);font-size:28px;line-height:1.25;margin:44px 0 12px}
-h3{font-size:17px;margin:24px 0 8px}
-p,li{margin:0 0 12px}ul,ol{padding-left:22px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:24px 0}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
-.stat b{display:block;font-family:var(--font-display);font-size:28px;line-height:1.1;color:var(--blue)}
-.stat span{font-size:13px;color:var(--muted)}
-.diagram{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:20px 0;overflow-x:auto}
-.diagram svg{display:block;width:100%;min-width:560px;height:auto}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:16px 0;font-size:14.5px}
-th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top}
-th{background:var(--blue-tint);font-weight:600}tr:last-child td{border-bottom:0}
-.callout{background:var(--coral-tint);border:1px solid #f0cdbd;border-radius:14px;padding:18px 20px;margin:24px 0}
-.callout p:last-child{margin-bottom:0}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
-.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
-.panel h3{margin-top:0}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--blue-tint);padding:1px 6px;border-radius:5px}
-pre{background:#16223a;color:#e2e6f0;border-radius:14px;padding:18px 20px;overflow-x:auto;font-size:13.5px;line-height:1.6}
-pre code{background:none;color:inherit;padding:0}
-.back{display:inline-block;margin-top:48px;font-weight:600;text-decoration:none}
-footer{background:var(--footer-navy);color:var(--light-muted);font-size:13px;padding:26px 0;text-align:center}
-footer nav{margin-top:10px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
-footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff;text-decoration:underline}
-@media(max-width:640px){.wrap{padding:0 20px}.cols{grid-template-columns:1fr}header nav a.hide-sm{display:none}main{padding:40px 0 56px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+<link rel="stylesheet" href="case-study.css?v=20261226">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -76,6 +32,7 @@ footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff
 <h1>CarePolicyGuard</h1>
 <p class="lede">Prior-authorization review that has to prove its evidence — deterministic CMS rules, a local LLM, exact quote verification, and abstention instead of guessing.</p>
 <ul class="meta"><li>FastAPI</li><li>Ollama · Qwen2.5-3B</li><li>BM25 + SapBERT</li><li>CMS policies</li><li>Synthetic data only</li></ul>
+<section class="exec-summary" aria-label="Executive summary"><h2>Executive summary</h2><p>CarePolicyGuard checks synthetic prior-authorization cases against CMS policy rules and requires every evidence quote to match the source text exactly, referring uncertain cases to a human instead of guessing. On 84 author-written synthetic cases it decided 59 correctly with 0 false approvals and 25 referrals; a frozen 78-case external run was weaker, and that result is reported in full below. It is an engineering project, not a clinical product.</p></section>
 <h2>The problem</h2>
 <p>Prior authorization decides whether a treatment gets approved before it happens. The decision has to follow written payer policy, and the evidence for it has to be in the clinical note. A language model can read both — but it can also invent a quote, cite a criterion that does not exist, or sound certain when the note is genuinely ambiguous. In this domain a confident wrong answer is worse than no answer.</p>
 <p>CarePolicyGuard is an engineering project that asks: can an LLM-assisted review be made to <em>prove</em> its claims, and to abstain when it cannot? It works only on synthetic cases — no real patient records — and it is not a clinical product.</p>
@@ -90,7 +47,7 @@ footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff
 <img class="hero-img" src="images/carepolicyguard-decision.jpg" alt="CarePolicyGuard decision view for a synthetic case, showing verified evidence and a suggested action for human review" loading="lazy"><p class="caption">A synthetic case decision with verified evidence. Uncertain cases are referred to human review instead of being guessed.</p>
 
 <h2>Architecture</h2>
-<div class="diagram"><svg viewBox="0 0 820 300" role="img" aria-label="Architecture diagram" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs><line x1="160" y1="150" x2="201" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="130" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="150" x2="426" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="170" x2="426" y2="240" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="610" y1="150" x2="651" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="630" y="144" font-size="11" fill="#5c6178" text-anchor="middle"></text><rect x="10" y="110" width="150" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Prior-auth case</text><text x="85" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">synthetic vignette</text><rect x="205" y="110" width="180" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Retrieval</text><text x="295" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">BM25 + SapBERT</text><rect x="430" y="20" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="51" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">CMS policies</text><text x="520" y="71" font-size="11.5" fill="#5c6178" text-anchor="middle">source of truth</text><rect x="430" y="115" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Deterministic rules</text><text x="520" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">policy criteria</text><rect x="430" y="210" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="241" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Local LLM</text><text x="520" y="261" font-size="11.5" fill="#5c6178" text-anchor="middle">Ollama · Qwen2.5-3B</text><rect x="655" y="110" width="155" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="732" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Decision</text><text x="732" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">or human review</text></svg></div>
+<div class="diagram"><svg viewBox="0 0 820 300" role="img" aria-labelledby="arch-title arch-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="arch-title">CarePolicyGuard architecture diagram</title><desc id="arch-desc">A synthetic prior-authorization case goes to BM25 and SapBERT retrieval, which draws on CMS policies, deterministic rules and a local Ollama LLM, producing a decision or a human-review referral.</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs><line x1="160" y1="150" x2="201" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="130" x2="426" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="150" x2="426" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="385" y1="170" x2="426" y2="240" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><line x1="610" y1="150" x2="651" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr)"/><text x="630" y="144" font-size="11" fill="#5c6178" text-anchor="middle"></text><rect x="10" y="110" width="150" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Prior-auth case</text><text x="85" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">synthetic vignette</text><rect x="205" y="110" width="180" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Retrieval</text><text x="295" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">BM25 + SapBERT</text><rect x="430" y="20" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="51" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">CMS policies</text><text x="520" y="71" font-size="11.5" fill="#5c6178" text-anchor="middle">source of truth</text><rect x="430" y="115" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Deterministic rules</text><text x="520" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">policy criteria</text><rect x="430" y="210" width="180" height="70" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="241" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Local LLM</text><text x="520" y="261" font-size="11.5" fill="#5c6178" text-anchor="middle">Ollama · Qwen2.5-3B</text><rect x="655" y="110" width="155" height="80" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="732" y="146" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">Decision</text><text x="732" y="166" font-size="11.5" fill="#5c6178" text-anchor="middle">or human review</text></svg></div>
 <p>Policies and criteria come from CMS sources; they are never invented by the system. For each case, retrieval (BM25 keyword search combined with SapBERT biomedical embeddings) finds the relevant policy text and note passages. Deterministic rules encode the policy criteria. The local LLM — Qwen2.5-3B running under Ollama, so notes never leave the machine — proposes an assessment, but every evidence quote it cites must match the source text exactly before it can support a decision. If the evidence does not verify, or the case is genuinely ambiguous, the system abstains and refers the case to human review instead of guessing.</p>
 <p>The longer explanation of the verification step is in the companion article: <a href="article-evidence-verification.html">Evidence verification for LLM prior-authorization review</a>.</p>
 
@@ -104,11 +61,45 @@ footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff
 <tr><td>Local LLM</td><td>Ollama serving Qwen2.5-3B on the same machine; no hosted model sees case text in the local setup.</td></tr>
 </table>
 
+<h3>Entity relationships</h3>
+<div class="diagram"><svg viewBox="0 0 820 260" role="img" aria-labelledby="erd-title erd-desc" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif"><title id="erd-title">CarePolicyGuard entity-relationship diagram</title><desc id="erd-desc">Medicare policies have many policy criteria. Users have sessions, MFA challenges and adjudication logs. Evaluation runs have many human assessment records. The adjudication log references its policy by a plain policy ID string, not a foreign key.</desc><defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3454e0"/></marker></defs>
+<line x1="160" y1="60" x2="201" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="180" y="52" font-size="11" fill="#5c6178" text-anchor="middle">1..*</text>
+<line x1="160" y1="190" x2="201" y2="150" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="172" y="162" font-size="11" fill="#5c6178" text-anchor="middle">1..*</text>
+<line x1="385" y1="130" x2="426" y2="130" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="405" y="122" font-size="11" fill="#5c6178" text-anchor="middle">policy_id</text>
+<line x1="610" y1="60" x2="651" y2="60" stroke="#3454e0" stroke-width="2" marker-end="url(#arr2)"/><text x="630" y="52" font-size="11" fill="#5c6178" text-anchor="middle">1..*</text>
+<rect x="10" y="30" width="150" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="56" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">medicare_policies</text><text x="85" y="76" font-size="11.5" fill="#5c6178" text-anchor="middle">CMS source</text>
+<rect x="10" y="160" width="150" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="85" y="186" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">users</text><text x="85" y="206" font-size="11.5" fill="#5c6178" text-anchor="middle">roles · MFA · demo flag</text>
+<rect x="205" y="30" width="180" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="56" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">policy_criteria</text><text x="295" y="76" font-size="11.5" fill="#5c6178" text-anchor="middle">exclusions · min score</text>
+<rect x="205" y="100" width="180" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="295" y="126" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">adjudication_logs</text><text x="295" y="146" font-size="11.5" fill="#5c6178" text-anchor="middle">decision · SHA-256 seal</text>
+<rect x="430" y="100" width="180" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="126" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">deferral_queue</text><text x="520" y="146" font-size="11.5" fill="#5c6178" text-anchor="middle">human review</text>
+<rect x="430" y="30" width="180" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="520" y="56" font-size="14" font-weight="600" fill="#17213a" text-anchor="middle">evaluation_runs</text><text x="520" y="76" font-size="11.5" fill="#5c6178" text-anchor="middle">benchmark runs</text>
+<rect x="655" y="30" width="155" height="60" rx="12" fill="#e7ebfb" stroke="#3454e0" stroke-width="1.5"/><text x="732" y="56" font-size="13" font-weight="600" fill="#17213a" text-anchor="middle">human_assessments</text><text x="732" y="76" font-size="11.5" fill="#5c6178" text-anchor="middle">reviewer labels</text></svg></div>
+<p>Fourteen SQLAlchemy tables in total, including sessions, MFA challenges, consent and audit records. One honest schema note: the adjudication log references its policy by a plain <code>policy_id</code> string, not an enforced foreign key — that edge is logical, not database-enforced.</p>
+<h3>Representative API</h3>
+<pre><code>POST /api/v1/adjudicate
+{"patient_id": "SYNTH-001", "policy_id": "AUTO",
+ "ehr_narrative": "&lt;synthetic consultation note&gt;",
+ "execution_mode": "state_machine"}
+-&gt; {"case_id": "...", "patient_id_masked": "***",
+    "adjudication_decision": "DEFERRED_TO_HUMAN",
+    "abstention_threshold": 0.858,
+    "criterion_assessments": [{"criterion_code": "...",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "verified_spans": [{"source_text": "&lt;exact quote&gt;",
+                          "start_char": 0, "end_char": 0}]}],
+    "determination_stage": "PROVISIONAL", "is_releasable": false,
+    "audit_hash": "&lt;sha-256&gt;"}
+
+GET /api/v1/policies/{policy_id}
+-&gt; policy with its CMS criteria;  GET /api/v1/deferral/queue
+-&gt; cases waiting for human review</code></pre>
+<p>Decisions are provisional and non-releasable until human sign-off — the API says so in every response.</p>
+
 <h2>Key trade-offs</h2>
 <ul>
-<li><strong>Exact-quote verification over fluent summaries.</strong> A paraphrase cannot be checked mechanically; an exact quote either appears in the source or it does not. That makes hallucinated evidence structurally impossible to pass, at the cost of rejecting some correct-but-reworded evidence.</li>
+<li><strong>Exact-quote verification over fluent summaries.</strong> A paraphrase cannot be checked mechanically; an exact quote either appears in the source or it does not. That catches invented quotes mechanically — the quoted text either exists in the source or it does not. It does not prove the quote is relevant, correctly interpreted, or sufficient for approval, so a verified quote can still support a wrong decision; ambiguous cases therefore abstain. The cost is rejecting some correct-but-reworded evidence.</li>
 <li><strong>Abstention over coverage.</strong> Referring a case to a human is treated as a safe outcome, not a failure to decide. The benchmark below reports referrals separately rather than hiding them.</li>
-<li><strong>Local model over hosted API.</strong> A small local model (Qwen2.5-3B) is weaker than a frontier hosted model, but case text never leaves the machine — the right default for anything resembling clinical data.</li>
+<li><strong>Local model over hosted API.</strong> A small local model (Qwen2.5-3B) is weaker than a frontier hosted model, but case text never leaves the machine in the local setup. That reduces exposure; it does not by itself make the system clinically ready or privacy-compliant.</li>
 <li><strong>Deterministic rules as the floor.</strong> Where policy criteria can be encoded as rules, they are; the LLM is used where judgement over text is needed, and its output still has to verify.</li>
 </ul>
 
@@ -116,24 +107,49 @@ footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff
 <ul>
 <li>Synthetic data only — the project uses author-written vignettes, not real records.</li>
 <li>PHI masking and hashing are applied so identifiers are not stored or logged in plain form.</li>
-<li>Real patient data must never go to a hosted LLM provider; the local Ollama setup keeps inference on-device. A hosted demo, if deployed, would run synthetic cases only and say so in a banner.</li>
+<li>Real patient data must never go to a hosted LLM provider. The local Ollama setup keeps inference on-device, but local inference alone does not establish clinical readiness or privacy compliance — this is an engineering project on synthetic data, not a clinical product, and it is not ready for real patient data. The hosted demo runs synthetic cases only and says so.</li>
 <li>Policies and criteria come from CMS — zero invented criteria. A criterion the system cannot source does not get used.</li>
 </ul>
 
 <h2>Testing and CI</h2>
-<p>The benchmark suite runs in CI, and the v140 result below was produced with CI green. Legacy research runs are required to fail rather than save simulated results, so a number in the repo is a number that was actually measured.</p>
+<p>Tests: 183 test files with 821 test functions under <code>tests/</code> (parametrization expands the collected count). Reproduce with <code>pip install -r requirements.txt</code> then <code>pytest tests/ -v --cov=app --cov-report=term</code>. CI (<a href="https://github.com/Sumitkc74/CarePolicyGuard/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs lint/typecheck, tests with a 77% coverage floor, a Docker build/health check, pip-audit and a gitleaks secret scan. No current green-CI claim is made here — check the Actions tab for the latest run. Legacy research runs are required to fail rather than save simulated results, so a number in the repo is a number that was actually measured.</p>
 
 <h2>Deployment</h2>
-<p>CarePolicyGuard runs locally (FastAPI + Ollama) for real data. A hosted synthetic-only demo is live at <a href="https://carepolicyguard.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer">carepolicyguard.sumitkc74.com.np</a> — synthetic cases only, with a one-click demo sign-in; do not enter real patient data there.</p>
+<p>CarePolicyGuard runs locally (FastAPI + Ollama) for development on synthetic cases; it is not deployed for real patient data. A hosted synthetic-only demo is live at <a href="https://carepolicyguard.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer">carepolicyguard.sumitkc74.com.np</a> — synthetic cases only, with a one-click demo sign-in; do not enter real patient data there.</p>
 
 <h2>Benchmarks and methodology</h2>
 <div class="stats">
 <div class="stat"><b>59/84</b><span>v140 agentic system, correct</span></div>
-<div class="stat"><b>41/84</b><span>deterministic-only baseline</span></div>
+<div class="stat"><b>41/84</b><span>deterministic baseline, 12 concepts</span></div>
 <div class="stat"><b>25</b><span>cases referred to human review</span></div>
 <div class="stat"><b>0</b><span>false approvals and 0 false denials</span></div>
 </div>
-<p>Methodology, stated plainly: the 84 cases are author-written synthetic vignettes, so this measures the engineering pipeline — retrieval, rule evaluation, evidence verification, abstention — not clinical validity. No ungrounded claims were observed in this benchmark, across the 84 vignettes. A separate frozen 78-case external run (PriorAuthBench, run once with no tuning) was less favourable: 33 concordant decisions, 50 deferrals to human review, and 3 false approvals out of 14 approval cases — so the zero-false-approval result above does not hold outside the development benchmark.</p>
+<p>Methodology, stated plainly: the 84 cases are author-written synthetic vignettes, so this measures the engineering pipeline — retrieval, rule evaluation, evidence verification, abstention — not clinical validity. No ungrounded claims were observed in this benchmark, across the 84 vignettes.</p>
+<h3>Benchmark fairness: coverage vs agentic gain</h3>
+<p>The headline 59/84 vs 41/84 mixes two changes: wider policy-concept coverage (12 to 131 concepts) and agentic verification. All four configurations from the same v140 run, so the two effects can be separated:</p>
+<div class="bar-row"><span>Deterministic · 12 concepts</span><div class="bar-track"><div class="bar-fill" style="width:49%"></div></div><span>41/84</span></div>
+<div class="bar-row"><span>Declarative · 12 concepts</span><div class="bar-track"><div class="bar-fill" style="width:44%"></div></div><span>37/84</span></div>
+<div class="bar-row"><span>Declarative · 131 concepts</span><div class="bar-track"><div class="bar-fill" style="width:56%"></div></div><span>47/84</span></div>
+<div class="bar-row"><span>Agentic · 131 concepts</span><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><span>59/84</span></div>
+<table>
+<tr><th>Configuration (v140, 84 synthetic vignettes)</th><th>Correct</th><th>False approvals</th><th>False denials</th><th>Referred</th></tr>
+<tr><td>Deterministic, 12 concepts</td><td>41/84 (48.8%)</td><td>0</td><td>1</td><td>42</td></tr>
+<tr><td>Declarative, 12 concepts</td><td>37/84 (44.0%)</td><td>0</td><td>0</td><td>47</td></tr>
+<tr><td>Declarative, 131 concepts (12 + 119 draft)</td><td>47/84 (56.0%)</td><td>0</td><td>0</td><td>37</td></tr>
+<tr><td>Agentic, 131 concepts</td><td>59/84 (70.2%)</td><td>0</td><td>0</td><td>25</td></tr>
+</table>
+<p>Read fairly: expanding coverage alone (declarative 12 &rarr; 131) accounts for 37 &rarr; 47. The agentic layer on the same 131-concept map adds a further 47 &rarr; 59 (+12) — that +12, not the full 41 &rarr; 59 gap, is the agent-attributable gain. The abstention gate uses &tau; = 0.858, a <strong>provisional</strong> operative threshold derived from a small synthetic dev set (heuristic sufficiency scores, not calibrated probabilities); on this run the score was flat across a wide threshold sweep, so v140 gives no evidence for the threshold's own effect.</p>
+<h3>External run: PriorAuthBench, 78 frozen cases</h3>
+<p>A separate frozen 78-case external run (PriorAuthBench, run once with no tuning, labels external and dual-LLM-adjudicated, not clinician-validated) was less favourable. The counts overlap, so here is the full breakdown — every case counted once:</p>
+<table>
+<tr><th>Reference label</th><th>System approved</th><th>System denied</th><th>System deferred</th><th>Total</th></tr>
+<tr><td>Approve</td><td>19 concordant</td><td>1 false denial</td><td>25 deferred</td><td>45</td></tr>
+<tr><td>Deny</td><td>3 false approvals</td><td>0 concordant</td><td>11 deferred</td><td>14</td></tr>
+<tr><td>Defer (pend)</td><td>5 approved</td><td>0 denied</td><td>14 concordant deferrals</td><td>19</td></tr>
+<tr><td><strong>Total</strong></td><td>27</td><td>1</td><td>50</td><td><strong>78</strong></td></tr>
+</table>
+<p>So: 33 concordant = 19 approvals + 0 denials + 14 deferrals, and 50 deferrals = 25 + 11 + 14. Adding 33 + 50 double-counts the 14 concordant deferrals — that overlap is why they appear to total 83. False approvals were 3 of the 14 cases that should have been denied. The zero-false-approval result on the development benchmark does not hold on this external set.</p>
+<p>Evidence: <a href="https://github.com/Sumitkc74/CarePolicyGuard/blob/main/app/data/benchmarks/agentic_v140_three_mode_run.json" target="_blank" rel="noopener noreferrer">v140 three-mode result artifact</a>, <a href="https://github.com/Sumitkc74/CarePolicyGuard/blob/main/docs/EXTERNAL_BENCH_RESULT.md" target="_blank" rel="noopener noreferrer">external-bench report</a>, <a href="https://github.com/Sumitkc74/CarePolicyGuard/blob/main/app/data/benchmarks/external_prior_auth_bench_run.json" target="_blank" rel="noopener noreferrer">external run artifact</a>, <a href="https://github.com/Sumitkc74/CarePolicyGuard/blob/main/docs/agentic_v141_delivery_report.md" target="_blank" rel="noopener noreferrer">delivery report</a>.</p>
 <div class="callout"><p><strong>Not clinical validation.</strong> Author-written synthetic cases cannot establish that this system is safe or accurate on real prior-authorization work. The honest claim is narrower: on this benchmark, verified-evidence-plus-abstention produced zero false approvals and zero false denials, with 25 of 84 cases referred to a human.</p></div>
 
 <h2>Implemented vs planned</h2>
@@ -143,7 +159,7 @@ footer a{color:var(--light-muted);text-decoration:none}footer a:hover{color:#fff
 <li>BM25 + SapBERT retrieval</li>
 <li>Local LLM (Ollama, Qwen2.5-3B) with exact evidence-quote verification</li>
 <li>Abstention and human-review referral</li>
-<li>PHI masking/hashing; v140 benchmark (59/84, CI green)</li>
+<li>PHI masking/hashing; v140 benchmark (59/84)</li>
 <li>Hosted synthetic-only demo (live)</li>
 <li>Frozen 78-case PriorAuthBench run, reported above</li>
 </ul></div>

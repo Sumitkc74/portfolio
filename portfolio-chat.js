@@ -14,7 +14,7 @@
     [/mealmate|pantry|recipe/i,
       'MealMate.ai is a team meal-planning app with pantry, planner, and grocery tools. Sumit built the RAG service, API connections, React pantry interface, and assistant integration. It recorded zero allergen violations across six assistant test scenarios, and its recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes.'],
     [/learntodrive|learndrive|learn2drive|driving|lesson/i,
-      'Learn to Drive is a solo driving-school platform for Nepal: 7 schools listed, enrollment, lesson booking, and waitlists with 24-hour seat offers, plus English/Nepali timed mock exams with a Gemini tutor. The live demo runs in practice mode with simulated payments.'],
+      'Learn to Drive is a solo driving-school platform for Nepal: 29 schools in the demo directory, enrollment, lesson booking, and waitlists with 24-hour seat offers, plus English/Nepali timed mock exams with a Gemini tutor. The live demo runs in practice mode with simulated payments.'],
     [/carepolicyguard|careguardpolicy|carepolicy|careguard|policyguard|guardpolicy|coverage|medicare/i,
       'CarePolicyGuard checks records against Medicare coverage rules using deterministic rules and verification agents, deferring ambiguous decisions for human review. On 84 author-written synthetic cases (v140) it made 59 correct decisions, referred 25 for human review, with zero false approvals or denials — synthetic scope, not clinical or held-out validation.'],
     [/ecovate|recycle|reuse|sustainab/i,
@@ -36,11 +36,11 @@
     [/ship|work|experience|payment|aws|teach|ta\b|job/i,
       'Sumit shipped 15+ client platforms at Aankhijhyal Technologies, integrated payment and booking APIs, and helped cut page load times by about 40% across five or more sites. As a Cloud Systems TA at City University of Seattle he supports AWS lab environments across 6–7 courses per quarter.'],
     [/project/i,
-      'Featured projects: Learn to Drive and CarePolicyGuard, then Parallax-Eval, MealMate.ai, and EcoVate in the carousel — plus LinguoAI, Spam Detection, and Multi-Factor Auth under More Projects. Ask me about any of them.'],
+      'Featured projects: Learn to Drive and CarePolicyGuard, then Parallax-Eval, MealMate.ai, and EcoVate in the project grid — plus LinguoAI, Spam Detection, and Multi-Factor Auth under More Projects. Ask me about any of them.'],
     [/skill|stack|language|tech/i,
       'Sumit works across full-stack web (React, Node.js, Laravel), Python and FastAPI, Flutter mobile, AWS and Azure cloud, and applied AI including RAG and multi-agent systems. The Skills section has the full list.'],
     [/education|degree|master|university|study/i,
-      'Sumit is completing an M.S. in Computer Science at City University of Seattle (graduating December 2026), after a bachelor’s at Informatics College Pokhara.'],
+      'Sumit completed an M.S. in Computer Science at City University of Seattle (December 2026), after a bachelor’s at Informatics College Pokhara.'],
     [/quest|game|play/i,
       'Portfolio Quest is a small explorable game version of this portfolio — use the Play Portfolio Quest button in the hero.'],
     [/hello|hi\b|hey/i,
@@ -51,22 +51,22 @@
   // Brief follow-up per topic above, given instead of repeating the main
   // answer verbatim when the same topic is asked again in this chat.
   const followUps = [
-    'Same one — Parallax-Eval. One more detail: the frozen protocol runs at temperature 0 with the critic always on. Its card is first in the project carousel below.',
-    'Same one — MealMate.ai. Guests can try the non-AI features locally in the browser; the AI features need sign-in. Its card is in the project carousel below.',
+    'Same one — Parallax-Eval. One more detail: the frozen protocol runs at temperature 0 with the critic always on. Its card is first in the project grid below.',
+    'Same one — MealMate.ai. Guests can try the non-AI features locally in the browser; the AI features need sign-in. Its card is in the project grid below.',
     'Same one — Learn to Drive. It has a bilingual question bank (English and Nepali) plus mock exams, and the demo runs in practice mode. Its card is in Featured projects below.',
     'Same one — CarePolicyGuard. Ambiguous cases are deferred for human review rather than guessed. Its card is in Featured projects below, with a GitHub link.',
-    'Same one — EcoVate. Verified completed projects earn points on its leaderboard. Its card is in the project carousel below, with a live demo link.',
+    'Same one — EcoVate. Verified completed projects earn points on its leaderboard. Its card is in the project grid below, with a live demo link.',
     'Same one — LinguoAI. Its card is under More Projects below, with a GitHub link.',
     'Same one — Spam Detection. The tuned model traded a little accuracy for higher spam recall. Its card is under More Projects below.',
     'Same one — the Multi-Factor Auth System. Its card is under More Projects below, with a GitHub link.',
     'Same certifications — each one has a Verify link in the Certifications section below.',
-    'Same answer — he graduates in December 2026 and is available from January 4, 2027, remote or relocated.',
+    'Same answer — he completed his M.S. in December 2026 and is available from January 4, 2027, remote or relocated.',
     'Same contact details — email is fastest: sumitkc74@gmail.com. The form is in the Contact section below.',
     'Same résumé — it is linked from the hero at the top and the Résumé section below.',
     'Same experience — before the TA role he was a software engineer at Aankhijhyal Technologies. The Experience section below has the timeline.',
     'Same project list — Learn to Drive and CarePolicyGuard are featured first; ask about any project by name for more.',
     'Same skills — the Skills section below lists the full stack by area.',
-    'Same education — M.S. in Computer Science at City University of Seattle, graduating December 2026.',
+    'Same education — M.S. in Computer Science at City University of Seattle, December 2026.',
     'Same game — Portfolio Quest is linked from the hero; there are 15 places to visit in it.',
     'Still here — ask me about a project, his experience, certifications, or availability.'
   ];
@@ -325,10 +325,8 @@
     });
   }
 
-  robot.addEventListener('click', event => {
-    // main.js synthetically clicks the robot for its load greeting/restore
-    // wave; only a real visitor click should open the chat.
-    if (!event.isTrusted || chat.open) return;
+  function openChat() {
+    if (chat.open) return;
     opener = robot;
     const speech = document.getElementById('robotSpeech');
     if (speech) speech.hidden = true;
@@ -341,6 +339,15 @@
       positionChat();
     }
     input.focus();
+  }
+  // Exposed for main.js lazy loader: first robot click loads this file,
+  // then calls openChat() so that same click still opens the chat.
+  window.openPortfolioChat = openChat;
+  robot.addEventListener('click', event => {
+    // main.js synthetically clicks the robot for its load greeting/restore
+    // wave; only a real visitor click should open the chat.
+    if (!event.isTrusted) return;
+    openChat();
   });
   window.addEventListener('resize', () => {
     positionChat();

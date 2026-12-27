@@ -1,7 +1,9 @@
 // Trusted Types policy for CSP compliance
 if (window.trustedTypes && trustedTypes.createPolicy) {
   trustedTypes.createPolicy('default', {
-    createHTML: (string) => string
+    createHTML: (string) => string,
+    // Only same-origin relative script URLs (lazy chat loader below).
+    createScriptURL: (string) => (/^[\w.-]+\.js(\?v=\d+)?$/.test(string) ? string : '')
   });
 }
 
@@ -832,3 +834,68 @@ document.querySelectorAll('.cert-badge, .pill-logo').forEach((img) => {
   }
 });
 
+
+// Keep neighbouring project cards stationary when a walkthrough opens:
+// closed cards are centred (align-items:center); opening switches the
+// grid to align-items:start, which would move the shorter neighbour up
+// by its centring offset. Pin that offset as margin-top while open.
+document.querySelectorAll('.featured-projects-grid, .projects-grid').forEach((grid) => {
+  let closedTops = null;
+  grid.querySelectorAll('.meal-flow > summary').forEach((summary) => {
+    summary.addEventListener('click', () => {
+      const cards = [...grid.querySelectorAll(':scope > .project-card')];
+      closedTops = cards.map((c) => c.getBoundingClientRect().top);
+    });
+  });
+  grid.querySelectorAll('.meal-flow').forEach((flow) => {
+    flow.addEventListener('toggle', () => {
+      const cards = [...grid.querySelectorAll(':scope > .project-card')];
+      const anyOpen = grid.querySelector('.meal-flow[open]');
+      if (!anyOpen || !closedTops) {
+        cards.forEach((c) => { c.style.marginTop = ''; });
+        return;
+      }
+      const rowTop = Math.min(...closedTops);
+      cards.forEach((c, i) => {
+        const offset = Math.round(closedTops[i] - rowTop);
+        c.style.marginTop = c.contains(anyOpen) ? '' : (offset > 0 ? offset + 'px' : '');
+      });
+    });
+  });
+});
+
+// Lazy-load the robot chat (28KB) on first robot interaction, or when the
+// browser is idle well after load, so it stays off the first-paint path.
+// The first robot click still opens the chat once the file arrives.
+(() => {
+  const robot = document.getElementById('pixelRobot');
+  if (!robot) return;
+  let loaded = false;
+  let ready = false;
+  let pendingOpen = false;
+  function loadChat() {
+    if (loaded) return;
+    loaded = true;
+    const script = document.createElement('script');
+    script.src = 'portfolio-chat.js?v=20261226';
+    script.onload = () => {
+      ready = true;
+      if (pendingOpen && window.openPortfolioChat) {
+        pendingOpen = false;
+        window.openPortfolioChat();
+      }
+    };
+    document.body.appendChild(script);
+  }
+  robot.addEventListener('click', (event) => {
+    if (!ready && event.isTrusted) { pendingOpen = true; loadChat(); }
+  }, true);
+  robot.addEventListener('pointerenter', loadChat, { once: true });
+  robot.addEventListener('focus', loadChat, { once: true });
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(loadChat, { timeout: 2000 });
+      else loadChat();
+    }, 8000);
+  });
+})();
