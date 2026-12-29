@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="case-study.css?v=20261227">
+<link rel="stylesheet" href="case-study.css?v=20261228">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -116,7 +116,7 @@ POST /api/learner/practice  {"count": 10, "language": "ne"}
 </ul>
 
 <h2 id="testing-and-ci">Testing and CI</h2>
-<p>Tests: 214 backend test files (1,292 test methods; the dated Dec 26, 2026 metrics snapshot records 1,308 test cases with data providers, 89.34% line coverage), 11 Flutter test files and 4 Playwright end-to-end specs. Reproduce the backend suite with <code>php -d memory_limit=512M vendor/bin/phpunit</code> in <code>backend/</code> (direct PHPUnit, because <code>artisan test</code> drops the memory flag). CI (<a href="https://github.com/Sumitkc74/learn_to_drive/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs the suite on SQLite and PostgreSQL 16 plus a secret scan, and a second workflow builds the frontend and runs Flutter analyze/test. Stated honestly: the latest Tests run (#80, Dec 27, 2026) is still failing, so no green-CI claim is made here. Booking, cancellation and waitlist behaviour are the paths that matter most: a wrong offer or a double booking is a real-world problem for a school, not just a UI bug. Architecture detail: <a href="https://github.com/Sumitkc74/learn_to_drive/blob/1a5a6534eb2c7bfeb6c015865f789a304bd20f71/docs/architecture.md" target="_blank" rel="noopener noreferrer">docs/architecture.md</a>.</p>
+<p>Tests: 214 backend test files (1,292 test methods; the dated Dec 26, 2026 metrics snapshot records 1,308 test cases with data providers, 89.34% line coverage), 11 Flutter test files and 4 Playwright end-to-end specs. Reproduce the backend suite with <code>php -d memory_limit=512M vendor/bin/phpunit</code> in <code>backend/</code> (direct PHPUnit, because <code>artisan test</code> drops the memory flag). CI (<a href="https://github.com/Sumitkc74/learn_to_drive/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs the suite on SQLite and PostgreSQL 16 plus a secret scan, and a second workflow builds the frontend and runs Flutter analyze/test. Latest completed Tests run #97 passed (Dec 28, 2026); run #98 was still running when checked that day. Booking, cancellation and waitlist behaviour are the paths that matter most: a wrong offer or a double booking is a real-world problem for a school, not just a UI bug. Architecture detail: <a href="https://github.com/Sumitkc74/learn_to_drive/blob/1a5a6534eb2c7bfeb6c015865f789a304bd20f71/docs/architecture.md" target="_blank" rel="noopener noreferrer">docs/architecture.md</a>.</p>
 
 <h2 id="deployment">Deployment</h2>
 <p>The app deploys to Northflank (always-on) with PostgreSQL on Aiven, files on Cloudflare R2 and email via Resend. The public demo is at <a href="https://learn-to-drive.sumitkc74.com.np/">learn-to-drive.sumitkc74.com.np</a>.</p>
@@ -149,7 +149,7 @@ POST /api/learner/practice  {"count": 10, "language": "ne"}
 <h2 id="my-contribution">My contribution</h2>
 <p>I designed and built the product end to end: the Laravel backend and booking/waitlist logic, the Flutter client, the PostgreSQL schema, the mock-exam and AI-tutor features, and the Northflank/Aiven/R2/Resend deployment.</p>
 
-<a class="back" href="index.html#projects">&larr; Back to projects</a>
+<section class="more-case-studies" aria-labelledby="more-case-studies-title"><h2 id="more-case-studies-title">Explore more case studies</h2><div class="more-cs-grid"><article class="more-cs-card"><a class="more-cs-media" href="carepolicyguard-case-study.html"><img src="images/carepolicyguard-decision.jpg" alt="CarePolicyGuard synthetic decision screen" loading="lazy" width="960" height="540"></a><div class="more-cs-body"><p class="more-cs-eyebrow">Healthcare AI</p><h3>CarePolicyGuard</h3><p>Policy-aware clinical coverage verification with deterministic evidence checks and human deferral.</p><a class="more-cs-link" href="carepolicyguard-case-study.html" aria-label="Read case study: CarePolicyGuard">Read case study &rarr;</a></div></article><article class="more-cs-card"><a class="more-cs-media" href="parallax-eval-case-study.html"><img src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval benchmark comparison" loading="lazy" width="960" height="540"></a><div class="more-cs-body"><p class="more-cs-eyebrow">AI research</p><h3>Parallax-Eval</h3><p>Multilingual AI safety evaluation, agent orchestration and statistical benchmarking.</p><a class="more-cs-link" href="parallax-eval-case-study.html" aria-label="Read case study: Parallax-Eval">Read case study &rarr;</a></div></article></div><a class="back" href="index.html#projects">&larr; Back to all projects</a></section>
 </div></main>
 <footer><div class="wrap"><span>&copy; 2026 Sumit K C — Built with care</span>
 <nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="cookies.html">Cookie Policy</a></nav>

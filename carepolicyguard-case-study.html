@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="case-study.css?v=20261227">
+<link rel="stylesheet" href="case-study.css?v=20261228">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -114,7 +114,7 @@ GET /api/v1/policies/{policy_id}
 </ul>
 
 <h2 id="testing-and-ci">Testing and CI</h2>
-<p>Tests: 183 test files with 821 test functions under <code>tests/</code> (parametrization expands the collected count). Reproduce with <code>pip install -r requirements.txt</code> then <code>pytest tests/ -v --cov=app --cov-report=term</code>. CI (<a href="https://github.com/Sumitkc74/CarePolicyGuard/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs lint/typecheck, tests with a 77% coverage floor, a Docker build/health check, pip-audit and a gitleaks secret scan. No current green-CI claim is made here — check the Actions tab for the latest run. Legacy research runs are required to fail rather than save simulated results, so a number in the repo is a number that was actually measured.</p>
+<p>Tests: 183 test files with 821 test functions under <code>tests/</code> (parametrization expands the collected count). Reproduce with <code>pip install -r requirements.txt</code> then <code>pytest tests/ -v --cov=app --cov-report=term</code>. CI (<a href="https://github.com/Sumitkc74/CarePolicyGuard/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs lint/typecheck, tests with a 77% coverage floor, a Docker build/health check, pip-audit and a gitleaks secret scan. Latest checked CI run #327 passed (Dec 28, 2026). Legacy research runs are required to fail rather than save simulated results, so a number in the repo is a number that was actually measured.</p>
 
 <h2 id="deployment">Deployment</h2>
 <p>CarePolicyGuard runs locally (FastAPI + Ollama) for development on synthetic cases; it is not deployed for real patient data. A hosted synthetic-only demo is live at <a href="https://carepolicyguard.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer">carepolicyguard.sumitkc74.com.np</a> — synthetic cases only, with a one-click demo sign-in; do not enter real patient data there.</p>
@@ -173,7 +173,7 @@ GET /api/v1/policies/{policy_id}
 <h2 id="my-contribution">My contribution</h2>
 <p>I built the system end to end: the FastAPI service, CMS policy ingestion and rule encoding, the BM25+SapBERT retrieval, the exact-quote verification and abstention logic, the synthetic benchmark, and the CI that keeps its numbers honest.</p>
 
-<a class="back" href="index.html#projects">&larr; Back to projects</a>
+<section class="more-case-studies" aria-labelledby="more-case-studies-title"><h2 id="more-case-studies-title">Explore more case studies</h2><div class="more-cs-grid"><article class="more-cs-card"><a class="more-cs-media" href="learn-to-drive-case-study.html"><img src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page" loading="lazy" width="960" height="540"></a><div class="more-cs-body"><p class="more-cs-eyebrow">Full-stack engineering</p><h3>Learn to Drive</h3><p>Booking concurrency, relational database design and bilingual learning.</p><a class="more-cs-link" href="learn-to-drive-case-study.html" aria-label="Read case study: Learn to Drive">Read case study &rarr;</a></div></article><article class="more-cs-card"><a class="more-cs-media" href="parallax-eval-case-study.html"><img src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval benchmark comparison" loading="lazy" width="960" height="540"></a><div class="more-cs-body"><p class="more-cs-eyebrow">AI research</p><h3>Parallax-Eval</h3><p>Multilingual AI safety evaluation, agent orchestration and statistical benchmarking.</p><a class="more-cs-link" href="parallax-eval-case-study.html" aria-label="Read case study: Parallax-Eval">Read case study &rarr;</a></div></article></div><a class="back" href="index.html#projects">&larr; Back to all projects</a></section>
 </div></main>
 <footer><div class="wrap"><span>&copy; 2026 Sumit K C — Built with care</span>
 <nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="cookies.html">Cookie Policy</a></nav>

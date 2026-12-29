@@ -21,3 +21,12 @@
 
 /main.css
   Cache-Control: public, max-age=31536000, immutable
+
+/case-study.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/portfolio-chat.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/portfolio-chat.js
+  Cache-Control: public, max-age=0, must-revalidate

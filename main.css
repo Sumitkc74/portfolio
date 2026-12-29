@@ -1162,6 +1162,10 @@
     .carousel-controls { gap: 14px; }
     .carousel-arrow { min-width: 44px; min-height: 44px; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .carousel-track, .carousel-viewport, .carousel-slide { transition: none !important; }
+    .carousel-slide:not(.active):hover { transform: scale(0.93); }
+  }
   @media print {
     .carousel-controls, .carousel-side-arrow { display: none !important; }
     .carousel-viewport { overflow: visible; height: auto !important; }

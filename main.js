@@ -179,6 +179,9 @@ function initCarousel(config) {
   // Infinite loop clones (real slides at DOM 1..total)
   function sanitizeClone(clone) {
     clone.removeAttribute('id');
+    clone.removeAttribute('role');
+    clone.removeAttribute('aria-labelledby');
+    clone.removeAttribute('aria-label');
     clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
     clone.querySelectorAll('[data-expand-target]').forEach((el) => el.removeAttribute('data-expand-target'));
     clone.querySelectorAll('[data-copy-url]').forEach((el) => el.removeAttribute('data-copy-url'));
@@ -205,15 +208,44 @@ function initCarousel(config) {
   let dragDeltaPercent = 0;
   let moved = false;
 
+  const slideNames = realSlides.map((s, i) => {
+    const nameEl = s.querySelector('.project-name');
+    return nameEl ? nameEl.textContent.trim() : 'Project ' + (i + 1);
+  });
+  realSlides.forEach((s, i) => {
+    s.id = config.carouselId + '-slide-' + (i + 1);
+    s.setAttribute('role', 'tabpanel');
+    s.setAttribute('aria-roledescription', 'slide');
+    s.setAttribute('aria-label', (i + 1) + ' of ' + total + ': ' + slideNames[i]);
+    s.setAttribute('aria-labelledby', config.carouselId + '-tab-' + (i + 1));
+  });
   for (let i = 0; i < total; i++) {
     const dot = document.createElement('button');
     dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.id = config.carouselId + '-tab-' + (i + 1);
     dot.setAttribute('role', 'tab');
     dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-    dot.setAttribute('aria-label', config.dotLabel(i, total));
+    dot.setAttribute('aria-controls', config.carouselId + '-slide-' + (i + 1));
+    dot.setAttribute('aria-label', 'Show ' + slideNames[i] + ' (project ' + (i + 1) + ' of ' + total + ')');
+    dot.tabIndex = i === 0 ? 0 : -1;
     dot.addEventListener('click', () => goTo(i + 1));
     dotsWrap.appendChild(dot);
   }
+  // Tablist keyboard pattern: arrows/Home/End move selection and focus.
+  dotsWrap.addEventListener('keydown', (e) => {
+    const current = dots.indexOf(document.activeElement);
+    if (current < 0) return;
+    let next = null;
+    if (e.key === 'ArrowRight') next = (current + 1) % total;
+    else if (e.key === 'ArrowLeft') next = (current - 1 + total) % total;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = total - 1;
+    if (next === null) return;
+    e.preventDefault();
+    e.stopPropagation(); // carousel-level arrow handler must not also fire
+    goTo(next + 1);
+    dots[next].focus({ preventScroll: true });
+  });
   const dots = Array.from(dotsWrap.children);
 
   function realIndexFromDom(domIndex) {
@@ -310,6 +342,7 @@ function initCarousel(config) {
       const isActive = i === r;
       d.classList.toggle('active', isActive);
       d.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      d.tabIndex = isActive ? 0 : -1;
     });
     if (config.onSlideChange) {
       config.onSlideChange(r, total);
@@ -338,11 +371,33 @@ function initCarousel(config) {
     isAnimating = false;
   }
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Settle a clone position (0 or total+1) back to its real slide
+  // BEFORE any destination is calculated from it. Rapid prev/next
+  // during the wrap transition used to compute index-1 = -1 (or
+  // total+2) from the clone, landing outside the track.
+  function normalizeIndex() {
+    if (index === 0) index = total;
+    else if (index === total + 1) index = 1;
+  }
+
+  function goToRelative(delta, announce) {
+    if (isAnimating) finishAnimation();
+    normalizeIndex();
+    goTo(index + delta, announce);
+  }
+
   function goTo(newIndex, announce) {
     if (isAnimating) {
       // If an animation is already queued/running, settle it immediately to avoid getting stuck
       finishAnimation();
     }
+    normalizeIndex();
+    // Never navigate beyond the clone boundaries.
+    newIndex = Math.max(0, Math.min(total + 1, newIndex));
+    const activeEl = document.activeElement;
+    const focusInOutgoing = !!(allSlides[index] && activeEl && allSlides[index].contains(activeEl));
     if (newIndex !== index) {
       // Contract the outgoing card's Inside flow instead of leaving it
       // expanded and cut off by the shrinking viewport / peek area.
@@ -355,7 +410,11 @@ function initCarousel(config) {
     index = newIndex;
     dragDeltaPercent = 0;
     isAnimating = true;
-    render(true);
+    render(!reducedMotion.matches);
+    // render() makes the outgoing slide inert, which drops focus to
+    // <body> if it was inside that slide; park it on the carousel.
+    if (focusInOutgoing) carousel.focus({ preventScroll: true });
+    if (reducedMotion.matches) finishAnimation();
 
     // Guaranteed safeguard: transitions are 0.5s (500ms). If transitionend doesn't fire
     // (e.g. mobile gesture interruption, 0-delta snap, background tab, or sub-pixel edge case),
@@ -377,21 +436,21 @@ function initCarousel(config) {
     finishAnimation();
   });
 
-  if (prevBtn) prevBtn.addEventListener('click', () => goTo(index - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => goTo(index + 1));
+  if (prevBtn) prevBtn.addEventListener('click', () => goToRelative(-1));
+  if (nextBtn) nextBtn.addEventListener('click', () => goToRelative(1));
   if (config.sidePrevId) {
     const sidePrevBtn = document.getElementById(config.sidePrevId);
-    if (sidePrevBtn) sidePrevBtn.addEventListener('click', () => goTo(index - 1));
+    if (sidePrevBtn) sidePrevBtn.addEventListener('click', () => goToRelative(-1));
   }
   if (config.sideNextId) {
     const sideNextBtn = document.getElementById(config.sideNextId);
-    if (sideNextBtn) sideNextBtn.addEventListener('click', () => goTo(index + 1));
+    if (sideNextBtn) sideNextBtn.addEventListener('click', () => goToRelative(1));
   }
 
   carousel.setAttribute('tabindex', '0');
   carousel.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goToRelative(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); goToRelative(1); }
   });
 
   function isInteractive(target) {
@@ -494,9 +553,9 @@ function initCarousel(config) {
     const isSignificantDrag = Math.abs(dragDeltaPercent) >= 12;
 
     if (dragDeltaPercent < 0 && (isSignificantDrag || (isFlick && pixelDistance < 0))) {
-      goTo(index + 1);
+      goToRelative(1);
     } else if (dragDeltaPercent > 0 && (isSignificantDrag || (isFlick && pixelDistance > 0))) {
-      goTo(index - 1);
+      goToRelative(-1);
     } else {
       // Clean snap-back to current slide
       dragDeltaPercent = 0;
@@ -555,7 +614,7 @@ function initCarousel(config) {
 
     wheelAccum += e.deltaX;
     if (Math.abs(wheelAccum) > 60) {
-      goTo(wheelAccum > 0 ? index + 1 : index - 1);
+      goToRelative(wheelAccum > 0 ? 1 : -1);
       wheelAccum = 0;
       cooldownUntil = now + 650;
     }
@@ -566,7 +625,7 @@ function initCarousel(config) {
   });
 
   render(false);
-  return { goTo };
+  return { goTo, goToRelative };
 }
 
 const projectCounter = document.getElementById('carouselCounter');
@@ -582,7 +641,6 @@ initCarousel({
   sideNextId: 'carouselSideNext',
   peek: true,
   cellWidth: 45,
-  dotLabel: (i, total) => 'Go to project ' + (i + 1) + ' of ' + total,
   onSlideChange: (realIdx, total) => {
     if (projectCounter) {
       projectCounter.textContent = (realIdx + 1) + ' / ' + total;
@@ -1333,7 +1391,7 @@ document.querySelectorAll('.featured-projects-grid').forEach((grid) => {
     if (loading || ready) return;
     loading = true;
     const script = document.createElement('script');
-    script.src = 'portfolio-chat.js?v=20261227';
+    script.src = 'portfolio-chat.js?v=20261228';
     script.onload = () => {
       loading = false;
       ready = true;

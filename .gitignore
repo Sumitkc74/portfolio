@@ -2,3 +2,6 @@ TODO.local.md
 .DS_Store
 Thumbs.db
 preview/
+node_modules/
+test-results/
+playwright-report/

@@ -1,6 +1,6 @@
 # Sumit K C — Personal Portfolio
 
-Live Demo: [sumitkc74.com.np](https://sumitkc74.com.np/) (also available on [sumitkc.netlify.app](https://sumitkc.netlify.app/))
+Live Demo: [sumitkc74.com.np](https://sumitkc74.com.np/) (Cloudflare Pages)
 
 A responsive, accessible, and performance-optimized personal portfolio showcasing full-stack projects, teaching experience, and technical skills. Built entirely with vanilla web technologies for fast load times and clean delivery.
 
@@ -8,10 +8,10 @@ A responsive, accessible, and performance-optimized personal portfolio showcasin
 
 ## Highlights
 
-- **Fast & Lightweight:** Zero build tools or heavy JavaScript bundles; loads instantly with optimized Google Fonts preconnecting.
+- **Fast & Lightweight:** Zero build tools or heavy JavaScript bundles; Google Fonts preconnecting, lazy-loaded images with explicit dimensions, and immutable caching for versioned assets. Measured locally Dec 28, 2026 (Lighthouse, localhost): desktop Performance 100 / Accessibility 97 / Best Practices 96 / SEO 100, LCP 0.7s, CLS 0; mobile Performance 88 / Accessibility 97, LCP 2.4s, CLS 0. Local scores vary with machine load and are not live-site measurements.
 - **Accessibility (a11y):** Screen-reader accessible buttons, explicit `aria-label` tags, skip-to-content navigation, and high-contrast WCAG AA compliant colors.
 - **SEO & Social Sharing:** Comprehensive OpenGraph tags, JSON-LD Schema structured data, dynamic progress tracking, and sitemap support.
-- **Project depth:** Featured project cards and a visible project grid, expandable screenshots in a lightbox, and dedicated technical case studies for Learn to Drive, CarePolicyGuard and Parallax-Eval covering architecture, database design, testing and engineering decisions.
+- **Project depth:** Featured project cards and a project carousel (Parallax-Eval, MealMate.ai, EcoVate), expandable screenshots in a lightbox, and dedicated technical case studies for Learn to Drive, CarePolicyGuard and Parallax-Eval covering architecture, database design, testing and engineering decisions.
 - **Security-First:** Hardened HTTP response headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
 
 ---
@@ -21,7 +21,7 @@ A responsive, accessible, and performance-optimized personal portfolio showcasin
 - **HTML5:** Semantic markup, Schema.org JSON-LD
 - **CSS3:** Custom properties (CSS variables), CSS Grid, Flexbox, media queries for responsive layouts
 - **JavaScript (ES6+):** Intersection Observer API for stat animations, Clipboard API for direct link sharing, screenshot lightbox, robot FAQ chat
-- **Deployment:** Netlify with automated edge distribution
+- **Deployment:** Cloudflare Pages with automated edge distribution
 
 ---
 
@@ -30,8 +30,8 @@ A responsive, accessible, and performance-optimized personal portfolio showcasin
 ```text
 .
 |-- images/                  # Backgrounds, logos, favicons, badges, and social preview
-|-- _headers                 # Netlify HTTP security and cache headers
-|-- index.html               # Main site markup and styles (featured cards + project grid)
+|-- _headers                 # Cloudflare Pages HTTP security and cache headers
+|-- index.html               # Main site markup (featured cards + project carousel)
 |-- main.js                  # Interactions, lightbox, and accessibility handlers
 |-- case-study.css           # Shared stylesheet for case studies and the article
 |-- learn-to-drive-case-study.html      # Technical case study
@@ -46,6 +46,16 @@ A responsive, accessible, and performance-optimized personal portfolio showcasin
 ```
 
 ---
+
+## Tests
+
+Playwright checks cover carousel wraparound under rapid clicking, keyboard/tab semantics, walkthrough expansion, screenshot lightbox, robot chat load/retry, mobile navigation, resume/case-study links, horizontal overflow, reduced motion, and the no-JS fallback:
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
 
 ## Local Development
 

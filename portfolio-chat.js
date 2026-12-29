@@ -36,7 +36,7 @@
     [/ship|work|experience|payment|aws|teach|ta\b|job/i,
       'Sumit shipped 15+ client platforms at Aankhijhyal Technologies, integrated payment and booking APIs, and helped cut page load times by about 40% across five or more sites. As a Cloud Systems TA at City University of Seattle he supports AWS lab environments across 6–7 courses per quarter.'],
     [/project/i,
-      'Featured projects: Learn to Drive and CarePolicyGuard, then Parallax-Eval, MealMate.ai, and EcoVate in the project grid — plus LinguoAI, Spam Detection, and Multi-Factor Auth under More Projects. Ask me about any of them.'],
+      'Featured projects: Learn to Drive and CarePolicyGuard, then Parallax-Eval, MealMate.ai, and EcoVate in the project carousel — plus LinguoAI, Spam Detection, and Multi-Factor Auth under More Projects. Ask me about any of them.'],
     [/skill|stack|language|tech/i,
       'Sumit works across full-stack web (React, Node.js, Laravel), Python and FastAPI, Flutter mobile, AWS and Azure cloud, and applied AI including RAG and multi-agent systems. The Skills section has the full list.'],
     [/education|degree|master|university|study/i,
@@ -51,11 +51,11 @@
   // Brief follow-up per topic above, given instead of repeating the main
   // answer verbatim when the same topic is asked again in this chat.
   const followUps = [
-    'Same one — Parallax-Eval. One more detail: the frozen protocol runs at temperature 0 with the critic always on. Its card is first in the project grid below.',
-    'Same one — MealMate.ai. Guests can try the non-AI features locally in the browser; the AI features need sign-in. Its card is in the project grid below.',
+    'Same one — Parallax-Eval. One more detail: the frozen protocol runs at temperature 0 with the critic always on. Its card is first in the project carousel below.',
+    'Same one — MealMate.ai. Guests can try the non-AI features locally in the browser; the AI features need sign-in. Its card is in the project carousel below.',
     'Same one — Learn to Drive. It has a bilingual question bank (English and Nepali) plus mock exams, and the demo runs in practice mode. Its card is in Featured projects below.',
     'Same one — CarePolicyGuard. Ambiguous cases are deferred for human review rather than guessed. Its card is in Featured projects below, with a GitHub link.',
-    'Same one — EcoVate. Verified completed projects earn points on its leaderboard. Its card is in the project grid below, with a live demo link.',
+    'Same one — EcoVate. Verified completed projects earn points on its leaderboard. Its card is in the project carousel below, with a live demo link.',
     'Same one — LinguoAI. Its card is under More Projects below, with a GitHub link.',
     'Same one — Spam Detection. The tuned model traded a little accuracy for higher spam recall. Its card is under More Projects below.',
     'Same one — the Multi-Factor Auth System. Its card is under More Projects below, with a GitHub link.',
