@@ -8,7 +8,7 @@ A responsive, accessible, and performance-optimized personal portfolio showcasin
 
 ## Highlights
 
-- **Fast & Lightweight:** Zero build tools or heavy JavaScript bundles; Google Fonts preconnecting, lazy-loaded images with explicit dimensions, and immutable caching for versioned assets. Measured locally Dec 28, 2026 (Lighthouse, localhost): desktop Performance 100 / Accessibility 97 / Best Practices 96 / SEO 100, LCP 0.7s, CLS 0; mobile Performance 88 / Accessibility 97, LCP 2.4s, CLS 0. Local scores vary with machine load and are not live-site measurements.
+- **Fast & Lightweight:** Zero build tools or heavy JavaScript bundles; Google Fonts preconnecting, lazy-loaded images with explicit dimensions, and immutable caching for versioned assets. Measured on the live site Dec 28, 2026 (Lighthouse 13.9.1, https://sumitkc74.com.np/): desktop Performance 98 / Accessibility 97 / Best Practices 92 / SEO 100, LCP 0.8s, CLS 0, TBT 0ms; mobile (simulated throttling) Performance 97 / Accessibility 97 / Best Practices 92 / SEO 100, LCP 1.9s, CLS 0, TBT 120ms. Scores vary by run, network and machine load.
 - **Accessibility (a11y):** Screen-reader accessible buttons, explicit `aria-label` tags, skip-to-content navigation, and high-contrast WCAG AA compliant colors.
 - **SEO & Social Sharing:** Comprehensive OpenGraph tags, JSON-LD Schema structured data, dynamic progress tracking, and sitemap support.
 - **Project depth:** Featured project cards and a project carousel (Parallax-Eval, MealMate.ai, EcoVate), expandable screenshots in a lightbox, and dedicated technical case studies for Learn to Drive, CarePolicyGuard and Parallax-Eval covering architecture, database design, testing and engineering decisions.
