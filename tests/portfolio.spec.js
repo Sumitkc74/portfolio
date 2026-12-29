@@ -151,3 +151,20 @@ test('fast swipe advances one slide, including at wraparound', async ({ page }) 
   await swipe(box.x + box.width * 0.2, box.x + box.width * 0.8); // wrap to EcoVate
   await expect(page.locator('#carouselCounter')).toHaveText('3 / 3');
 });
+
+test('featured cards equal height collapsed, neighbour stationary expanded', async ({ page }) => {
+  await page.goto('/index.html');
+  const cards = page.locator('.featured-projects-grid > .project-card');
+  const heights = () => cards.evaluateAll((els) => els.map((c) => Math.round(c.getBoundingClientRect().height)));
+  await expect.poll(async () => { const h = await heights(); return h[0] === h[1]; }).toBe(true);
+  const neighbourTop = await cards.nth(1).evaluate((c) => Math.round(c.getBoundingClientRect().top + scrollY));
+  await cards.first().locator('.meal-flow > summary').click();
+  await page.waitForTimeout(400);
+  const h = await heights();
+  expect(h[0]).toBeGreaterThan(h[1]); // expanded grows
+  // Side-by-side neighbour stays put; stacked mobile neighbour
+  // is pushed down by the expanded card above it, as expected.
+  if (page.viewportSize().width > 720) {
+    expect(await cards.nth(1).evaluate((c) => Math.round(c.getBoundingClientRect().top + scrollY))).toBe(neighbourTop);
+  }
+});

@@ -1283,11 +1283,11 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-    /* Cards keep their natural height and sit centered against
-       each other: when one Inside flow opens, only that card
-       grows and the shorter one stays in the middle with equal
-       space above and below — it never stretches. */
-    align-items: center;
+    /* Collapsed, both featured cards are the same height
+       (grid stretch; main.js equalises the stacked mobile
+       layout). Extra space sits above the Inside box, which
+       with the footer is pinned to the card bottom. */
+    align-items: stretch;
     width: calc(90% + 12px);
     margin-inline: auto;
   }
@@ -1296,11 +1296,19 @@
     height: auto;
   }
   /* With a walkthrough open the cards differ a lot in height:
-     top-align them so the shorter card does not float midway
-     down the expanded one. Closed, they stay centered. */
+     top-align them so the shorter card keeps its collapsed
+     height and position instead of stretching. */
   .featured-projects-grid:has(.meal-flow[open]) {
     align-items: start;
   }
+  /* Pin Inside box + footer to the bottom of equal-height
+     collapsed cards; keep the usual 20px gap above the box
+     on the taller card via the tech-stack margin. */
+  .featured-projects-grid .tech-stack { margin-bottom: 20px; }
+  .featured-projects-grid .project-card .meal-flow { margin-top: auto; }
+  /* Single auto margin only, else free space splits between
+     the Inside box and the footer. */
+  .featured-projects-grid .project-card:has(> .meal-flow) .card-footer { margin-top: 0; }
   @media (min-width: 1100px) {
     /* While both flows are closed, reserve the taller card's
        bullet height so tags and the Inside box start at the

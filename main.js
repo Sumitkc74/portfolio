@@ -1330,15 +1330,25 @@ document.querySelectorAll('.cert-badge, .pill-logo').forEach((img) => {
 });
 
 
-// Keep neighbouring project cards stationary when a walkthrough opens:
-// closed cards are centred in their row (align-items:center); opening
-// switches the grid to align-items:start, which would move a shorter
-// row-mate up by its centring offset. Pin that offset as margin-top,
-// calculated per row (cards whose closed boxes overlap vertically),
-// so later rows and single-column mobile layouts get no offset.
+// Featured cards are equal height while collapsed. Desktop grid
+// stretch handles the two-column row; this equalises the stacked
+// mobile layout too, and keeps the closed neighbour at that same
+// height (top-aligned, stationary) when a walkthrough opens.
 document.querySelectorAll('.featured-projects-grid').forEach((grid) => {
   let baseline = null; // Map card -> {offset, row} from the all-closed state
   const cards = () => [...grid.querySelectorAll(':scope > .project-card')];
+  function equalize() {
+    const open = cards().filter((c) => c.querySelector('.meal-flow[open]'));
+    if (open.length) {
+      // Expanded card grows naturally; neighbours keep the
+      // collapsed equal height already set as min-height.
+      open.forEach((c) => { c.style.minHeight = ''; });
+      return;
+    }
+    cards().forEach((c) => { c.style.minHeight = ''; });
+    const tallest = Math.max(...cards().map((c) => c.getBoundingClientRect().height));
+    cards().forEach((c) => { c.style.minHeight = tallest + 'px'; });
+  }
   function captureBaseline() {
     const boxes = cards().map((c) => ({ c, r: c.getBoundingClientRect() }));
     baseline = new Map();
@@ -1358,6 +1368,7 @@ document.querySelectorAll('.featured-projects-grid').forEach((grid) => {
   });
   grid.querySelectorAll('.meal-flow').forEach((flow) => {
     flow.addEventListener('toggle', () => {
+      equalize();
       const openCards = cards().filter((c) => c.querySelector('.meal-flow[open]'));
       if (!openCards.length || !baseline) {
         cards().forEach((c) => { c.style.marginTop = ''; });
@@ -1372,9 +1383,17 @@ document.querySelectorAll('.featured-projects-grid').forEach((grid) => {
       });
     });
   });
+  let resizeTimer;
   window.addEventListener('resize', () => {
     baseline = null;
     cards().forEach((c) => { c.style.marginTop = ''; });
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(equalize, 120);
+  });
+  equalize();
+  if (document.fonts?.ready) document.fonts.ready.then(equalize);
+  grid.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', equalize, { once: true });
   });
 });
 
