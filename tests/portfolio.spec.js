@@ -168,3 +168,44 @@ test('featured cards equal height collapsed, neighbour stationary expanded', asy
     expect(await cards.nth(1).evaluate((c) => Math.round(c.getBoundingClientRect().top + scrollY))).toBe(neighbourTop);
   }
 });
+
+test('featured resize while walkthroughs open keeps neighbour height current', async ({ page }) => {
+  await page.goto('/index.html');
+  const cards = page.locator('.featured-projects-grid > .project-card');
+  const summaries = page.locator('.featured-projects-grid .meal-flow > summary');
+  await summaries.nth(0).evaluate((el) => el.click());
+  await page.waitForTimeout(300);
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.waitForTimeout(500);
+  // Neighbour min-height must match its collapsed height at new width:
+  // close the open one and heights must already be equal, no jump.
+  const before = await cards.nth(1).evaluate((c) => Math.round(c.getBoundingClientRect().height));
+  await summaries.nth(0).evaluate((el) => el.click());
+  await page.waitForTimeout(400);
+  const hs = await cards.evaluateAll((els) => els.map((c) => Math.round(c.getBoundingClientRect().height)));
+  expect(hs[0]).toBe(hs[1]);
+  expect(Math.abs(hs[1] - before)).toBeLessThanOrEqual(2);
+  // Both open, then resize, then close both: still equal.
+  await summaries.nth(0).evaluate((el) => el.click()); await summaries.nth(1).evaluate((el) => el.click());
+  await page.waitForTimeout(300);
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.waitForTimeout(500);
+  await summaries.nth(0).evaluate((el) => el.click()); await summaries.nth(1).evaluate((el) => el.click());
+  await page.waitForTimeout(400);
+  const hs2 = await cards.evaluateAll((els) => els.map((c) => Math.round(c.getBoundingClientRect().height)));
+  expect(hs2[0]).toBe(hs2[1]);
+});
+
+test('robot prompt, availability text, case-study selector and order', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('[data-availability]')).toHaveText(/Available/);
+  await page.locator('#pixelRobot').focus();
+  await expect(page.locator('.robot-prompt')).toHaveCSS('opacity', '1');
+  await page.goto('/learn-to-drive-case-study.html');
+  await expect(page.locator('.cs-selector a')).toHaveCount(2);
+  const order = await page.evaluate(() => {
+    const y = (sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY;
+    return [y('h1'), y('.meta'), y('.exec-summary'), y('.cs-actions'), y('.hero-img')];
+  });
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+});

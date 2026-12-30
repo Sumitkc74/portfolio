@@ -85,7 +85,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" id="font-stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" media="print">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="main.css?v=20261228b">
+<link rel="stylesheet" href="main.css?v=20261229">
   <noscript><style>.carousel-controls,.carousel-side-arrow{display:none!important}.carousel-viewport{overflow:visible;height:auto!important}.carousel-track{transform:none!important;flex-direction:column}.carousel-slide{flex:none;opacity:1;transform:none;margin:0 auto 20px;max-width:760px;width:100%}</style></noscript>
 </head>
 <body>
@@ -117,7 +117,7 @@
 
     <!-- HERO -->
     <section class="hero" id="home">
-      <button type="button" class="pixel-robot" id="pixelRobot" aria-label="Ask the portfolio robot" aria-haspopup="dialog" aria-controls="portfolioChat" title="Ask the robot">
+      <button type="button" class="pixel-robot" id="pixelRobot" aria-label="Ask me about Sumit (portfolio robot)" aria-haspopup="dialog" aria-controls="portfolioChat" title="Ask me about Sumit"><span class="robot-prompt" aria-hidden="true">Ask me about Sumit</span>
         <svg viewBox="0 0 80 80" fill="none" shape-rendering="crispEdges" aria-hidden="true">
           <path fill="#e3dbc5" d="M20 72h40v4H20z"/>
           <path fill="#17213a" d="M38 9h4v10h-4z"/>
@@ -143,7 +143,7 @@
       </div>
       <div class="hero-availability">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span>MS CS Dec 2026 &bull; 4.0 GPA &bull; Available from Jan 4, 2027</span>
+        <span>MS CS Dec 2026 &bull; 4.0 GPA &bull; <span data-availability>Available from Jan 4, 2027</span></span>
       </div>
       <p class="hero-desc">
         I build production web platforms and payment and booking systems, and now apply that experience to cloud and AI systems.
@@ -328,8 +328,8 @@
                 <p class="project-desc">Driving-school booking and licence-exam platform for Nepal</p>
                 <ul class="project-bullets">
                   <li>Laravel/PostgreSQL with web and Flutter clients for learners, schools, instructors, and admins; 29 schools with booking, packages, and scheduling.</li>
-                  <li>Transactions, constraints, and locks prevent double-booking; cancellations trigger 24-hour waitlist offers. 1,292 backend test methods, CI on SQLite and PostgreSQL.</li>
-                  <li>1,116 English/Nepali questions, timed mock tests, and a Gemini tutor; human-reviewed by me (single rater). Practice mode with simulated payments.</li>
+                  <li>Transactions, constraints, and locks prevent double-booking; cancellations trigger 24-hour waitlist offers. 1,292 backend test methods; CI on SQLite and PostgreSQL 16 (no true parallel-process concurrency test yet).</li>
+                  <li>1,170 English/Nepali practice questions (live count, Dec 29, 2026), timed mock tests, and a Gemini tutor; human-reviewed by me (single rater). Practice mode with simulated payments.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">Flutter</span><span class="tag">Laravel</span>
@@ -389,8 +389,8 @@
                 <p class="project-desc">Policy-aware clinical coverage verification engine</p>
                 <ul class="project-bullets">
                   <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
-                  <li>v140 benchmark, 84 author-written synthetic cases: 59 correct (deterministic 12-concept baseline: 41; declarative 131-concept: 47), 25 referred to human review, 0 false approvals or denials. Not clinical or held-out validation.</li>
-                  <li>On a frozen external set the result was weaker: 33/78 concordant, 50/78 deferred to human review (categories overlap by 14 correct deferrals), and 3/14 reference denials were false approvals. <a href="carepolicyguard-case-study.html#benchmarks-and-methodology">Full external results</a>.</li>
+                  <li>59/84 correct on author-written synthetic cases (v140), 25 referred to human review, 0 false approvals. Not clinical or held-out validation.</li>
+                  <li>Weaker on a frozen external set: 33/78 concordant, 3/14 false approvals. <a href="carepolicyguard-case-study.html#benchmarks-and-methodology">Full results and baselines</a>.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">FastAPI</span><span class="tag">Python 3.12</span>
@@ -413,7 +413,7 @@
                       <div class="meal-flow-copy"><p>Applies the &tau; = 0.858 provisional operating gate: verified cases are decided, genuine ambiguity defers to a human, and the Benchmark Lab reports every case with provenance.</p></div>
                     </details>
                   </div>
-                  <p class="meal-flow-credit"><strong>Benchmark (v140):</strong> 59/84 correct vs 41/84 deterministic (12 concepts) and 47/84 declarative (131 concepts) — agentic gain +12 on the same map, 25 referred to human review, 0 false approvals or denials. No ungrounded claims were observed in this benchmark (84 vignettes). Author-written synthetic cases — not clinical or held-out validation.</p>
+                  <p class="meal-flow-credit"><strong>Benchmark (v140):</strong> 59/84 correct, 25 referred to human review, 0 false approvals. No ungrounded claims were observed in this benchmark (84 vignettes). Baselines and external results are in the case study. Author-written synthetic cases — not clinical or held-out validation.</p>
                 </details>
                 <div class="card-footer">
                   <a href="https://carepolicyguard.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://carepolicyguard.sumitkc74.com.np/">
@@ -1041,7 +1041,7 @@
   </figure>
 </dialog>
 
-<script src="main.js?v=20261228b"></script>
+<script src="main.js?v=20261229"></script>
 
 <dialog id="portfolioChat" aria-labelledby="portfolioChatTitle">
  <div class="chat-inner">

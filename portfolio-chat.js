@@ -8,6 +8,7 @@
   const log = document.getElementById('portfolioChatLog');
   if (!robot || !chat || !form || !input || !log) return;
 
+  const availabilityPhrase = new Date() >= new Date(2027, 0, 4) ? 'available now' : 'available from January 4, 2027';
   const topics = [
     [/parallax|paralax|nepali|benchmark/i,
       'Parallax-Eval is a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages. Benchmark v2 (200 prompts comprising 100 English–Nepali pairs, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.'],
@@ -28,7 +29,7 @@
     [/certif|credential|microsoft|azure|fabric|sql ai/i,
       'Sumit holds five Microsoft certifications: SQL AI Developer Associate, Fabric Data Engineer Associate, Azure Administrator Associate, Azure AI Fundamentals, and Azure Data Fundamentals. Verify links are in the Certifications section.'],
     [/available|availability|relocat|seattle|start|when/i,
-      'Sumit is based in Seattle, open to remote roles and relocation, and available from January 4, 2027.'],
+      'Sumit is based in Seattle, open to remote roles and relocation, and ' + availabilityPhrase + '.'],
     [/contact|email|linkedin|github|reach/i,
       'You can reach Sumit at sumitkc74@gmail.com, on LinkedIn (linkedin.com/in/sumitkc74), or GitHub (github.com/Sumitkc74). The contact form is in the Contact section below.'],
     [/resume|résumé|cv/i,
@@ -60,7 +61,7 @@
     'Same one — Spam Detection. The tuned model traded a little accuracy for higher spam recall. Its card is under More Projects below.',
     'Same one — the Multi-Factor Auth System. Its card is under More Projects below, with a GitHub link.',
     'Same certifications — each one has a Verify link in the Certifications section below.',
-    'Same answer — he completed his M.S. in December 2026 and is available from January 4, 2027, remote or relocated.',
+    'Same answer — he completed his M.S. in December 2026 and is ' + availabilityPhrase + ', remote or relocated.',
     'Same contact details — email is fastest: sumitkc74@gmail.com. The form is in the Contact section below.',
     'Same résumé — it is linked from the hero at the top and the Résumé section below.',
     'Same experience — before the TA role he was a software engineer at Aankhijhyal Technologies. The Experience section below has the timeline.',

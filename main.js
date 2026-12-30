@@ -1,3 +1,7 @@
+// Availability switches automatically on Jan 4, 2027.
+document.querySelectorAll('[data-availability]').forEach((el) => {
+  if (new Date() >= new Date(2027, 0, 4)) el.textContent = 'Available now';
+});
 // Trusted Types policy for CSP compliance
 if (window.trustedTypes && trustedTypes.createPolicy) {
   trustedTypes.createPolicy('default', {
@@ -1337,17 +1341,21 @@ document.querySelectorAll('.cert-badge, .pill-logo').forEach((img) => {
 document.querySelectorAll('.featured-projects-grid').forEach((grid) => {
   let baseline = null; // Map card -> {offset, row} from the all-closed state
   const cards = () => [...grid.querySelectorAll(':scope > .project-card')];
+  let measuring = false;
   function equalize() {
-    const open = cards().filter((c) => c.querySelector('.meal-flow[open]'));
-    if (open.length) {
-      // Expanded card grows naturally; neighbours keep the
-      // collapsed equal height already set as min-height.
-      open.forEach((c) => { c.style.minHeight = ''; });
-      return;
-    }
+    // Measure every card's collapsed height at the current width,
+    // even while a walkthrough is open (resize-while-expanded used
+    // to keep a stale min-height). Toggling closed+open in the same
+    // synchronous block never paints, so nothing flickers.
+    const flows = cards().map((c) => c.querySelector('.meal-flow'));
+    const wasOpen = flows.map((f) => f && f.open);
+    measuring = true;
+    flows.forEach((f) => { if (f) f.open = false; });
     cards().forEach((c) => { c.style.minHeight = ''; });
     const tallest = Math.max(...cards().map((c) => c.getBoundingClientRect().height));
-    cards().forEach((c) => { c.style.minHeight = tallest + 'px'; });
+    flows.forEach((f, i) => { if (f) f.open = wasOpen[i]; });
+    measuring = false;
+    cards().forEach((c, i) => { c.style.minHeight = wasOpen[i] ? '' : tallest + 'px'; });
   }
   function captureBaseline() {
     const boxes = cards().map((c) => ({ c, r: c.getBoundingClientRect() }));
@@ -1368,6 +1376,7 @@ document.querySelectorAll('.featured-projects-grid').forEach((grid) => {
   });
   grid.querySelectorAll('.meal-flow').forEach((flow) => {
     flow.addEventListener('toggle', () => {
+      if (measuring) return;
       equalize();
       const openCards = cards().filter((c) => c.querySelector('.meal-flow[open]'));
       if (!openCards.length || !baseline) {

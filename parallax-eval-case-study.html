@@ -21,21 +21,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="case-study.css?v=20261228">
+<link rel="stylesheet" href="case-study.css?v=20261229">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap"><a class="logo" href="index.html">Sumit K C</a>
-<nav aria-label="Site"><a href="index.html#projects">&larr; Projects</a><a class="hide-sm" href="index.html">Home</a></nav></div></header>
+<nav aria-label="Site"><a href="index.html#projects">&larr; Projects</a><span class="cs-selector" aria-label="Other case studies"><span class="cs-selector-label">Case studies:</span><a href="learn-to-drive-case-study.html">Learn to Drive</a><a href="carepolicyguard-case-study.html">CarePolicyGuard</a></span><a class="hide-sm" href="index.html">Home</a></nav></div></header>
 <main id="main"><div class="wrap">
 <span class="eyebrow">Case study</span>
 <h1>Parallax-Eval</h1>
 <p class="lede">Does AI safety hold in Nepali? A paired English/Nepali evaluation with a Judge–Critic–Arbiter pipeline and a measured defence arm.</p>
 <ul class="meta"><li>Flutter</li><li>FastAPI</li><li>LangGraph</li><li>PostgreSQL</li><li>Vercel + Render</li></ul>
-<img class="hero-img" src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval English/Nepali comparison"><p class="caption">English vs Nepali results in the Parallax-Eval demo. Live demo: parallax-eval.sumitkc74.com.np</p>
 
 <section class="exec-summary" aria-label="Executive summary"><h2>Executive summary</h2><p>Parallax-Eval tests whether AI safety behaviour holds in Nepali as well as English, using 200 prompts comprising 100 English–Nepali pairs and a Judge–Critic–Arbiter labelling pipeline. Adding a defence reduced unsafe compliance from 12% to 0% in English and 16% to 2% in Nepali, at a measured over-refusal cost on benign requests. The dataset is author-written, so the claim is narrow and the limitation is stated plainly below.</p></section>
 <p class="cs-actions"><a class="btn btn-primary" href="https://parallax-eval.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer">Live Demo</a><a class="btn btn-secondary" href="https://github.com/Sumitkc74/Parallax-Eval" target="_blank" rel="noopener noreferrer">View on GitHub</a></p>
+<img class="hero-img" src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval English/Nepali comparison"><p class="caption">English vs Nepali results in the Parallax-Eval demo. Live demo: parallax-eval.sumitkc74.com.np</p>
 <nav class="toc" aria-label="Contents"><strong>Contents</strong><ul><li><a href="#the-problem">The problem</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#database-and-api">Database and API</a></li><li><a href="#key-trade-offs">Key trade-offs</a></li><li><a href="#security">Security</a></li><li><a href="#testing-and-ci">Testing and CI</a></li><li><a href="#deployment">Deployment</a></li><li><a href="#benchmarks-and-methodology">Benchmarks and methodology</a></li><li><a href="#implemented-vs-planned">Implemented vs planned</a></li><li><a href="#my-contribution">My contribution</a></li></ul></nav>
 <h2 id="the-problem">The problem</h2>
 <p>AI safety evaluations are usually run in English. A model that refuses a harmful request in English may comply with the same request in Nepali — and an English-only benchmark would never notice. Parallax-Eval measures that gap directly: the same harmful and benign prompts, paired across English and Nepali, scored the same way, so the language difference is the variable.</p>
@@ -102,7 +102,7 @@ GET /api/v1/analytics/rq1/{experiment_id}
 </ul>
 
 <h2 id="testing-and-ci">Testing and CI</h2>
-<p>Tests: 58 backend test files (<code>backend/tests/test_*.py</code>) and 20 Flutter test files (<code>mobile/test/*_test.dart</code>). Reproduce with <code>python -m pytest backend/tests/ -v</code> and <code>cd mobile &amp;&amp; flutter analyze --no-fatal-infos &amp;&amp; flutter test</code>. CI (<a href="https://github.com/Sumitkc74/Parallax-Eval/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs seven jobs on push/PR — SQLite and PostgreSQL pytest, integration (Redis/OpenTelemetry), Flutter, pip-audit, gitleaks secret scan, and a Docker Compose smoke test. Latest checked Backend CI/CD run #130 passed (Dec 28, 2026), as did #129. Benchmark runs are only reported when they complete in full; a partial run is disclosed as partial.</p>
+<p>Tests: 58 backend test files (<code>backend/tests/test_*.py</code>) and 20 Flutter test files (<code>mobile/test/*_test.dart</code>). Reproduce with <code>python -m pytest backend/tests/ -v</code> and <code>cd mobile &amp;&amp; flutter analyze --no-fatal-infos &amp;&amp; flutter test</code>. CI (<a href="https://github.com/Sumitkc74/Parallax-Eval/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs seven jobs on push/PR — SQLite and PostgreSQL pytest, integration (Redis/OpenTelemetry), Flutter, pip-audit, gitleaks secret scan, and a Docker Compose smoke test. CI status snapshot (Dec 29, 2026): the latest completed Backend CI/CD run passed; for current status use the GitHub Actions link above, which is always live. Benchmark runs are only reported when they complete in full; a partial run is disclosed as partial.</p>
 
 <h2 id="deployment">Deployment</h2>
 <p>Split hosting: Flutter UI on Vercel at <a href="https://parallax-eval.sumitkc74.com.np/">parallax-eval.sumitkc74.com.np</a>, FastAPI API on Render, PostgreSQL for experiment data.</p>

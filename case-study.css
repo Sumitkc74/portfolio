@@ -70,3 +70,9 @@ h2{scroll-margin-top:84px}
 .more-cs-link{font-weight:600;text-decoration:none;margin-top:auto}.more-cs-link:hover{text-decoration:underline}
 .more-case-studies .back{margin-top:20px}
 @media(max-width:640px){.more-cs-grid{grid-template-columns:1fr}.more-cs-media img{height:160px}}
+
+/* Small case-study selector in header */
+.cs-selector{display:inline-flex;gap:14px;align-items:center}
+.cs-selector-label{color:var(--muted);font-weight:600}
+@media(max-width:640px){.cs-selector-label{display:none}header nav{gap:12px;font-size:13px}}
+@media(max-width:640px){header .wrap{height:auto;min-height:56px;padding-top:8px;padding-bottom:8px}.logo{white-space:nowrap;font-size:17px}header nav{flex-wrap:wrap;justify-content:flex-end;row-gap:2px}.cs-selector{gap:10px}}
