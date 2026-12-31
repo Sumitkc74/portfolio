@@ -46,10 +46,18 @@ test('keyboard movement moves the player and collision blocks buildings', async 
   await page.locator('#gameCanvas').focus();
   const before = await page.evaluate(() => window.PortfolioQuest.player());
   await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(450);
-  await page.keyboard.up('ArrowRight');
-  const after = await page.evaluate(() => window.PortfolioQuest.player());
-  expect(after.x).toBeGreaterThan(before.x + 10);
+  // Hold the key until the player has actually covered the distance
+  // instead of assuming a fixed wall-clock window: frame dt is capped
+  // in game.js, so a slow/throttled rAF (WebKit CI) moves the player
+  // less per real second. Same +10px assertion, no timing assumption.
+  try {
+    await expect.poll(
+      async () => (await page.evaluate(() => window.PortfolioQuest.player())).x,
+      { timeout: 10000 },
+    ).toBeGreaterThan(before.x + 10);
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
   // City University footprint is solid; open road is not.
   const blocked = await page.evaluate(() => ({
     building: window.PortfolioQuest.isBlocked(17, 11),
