@@ -14,78 +14,10 @@
   var WORLD_W = COLS * TILE, WORLD_H = ROWS * TILE;
   var GRASS = 0, PATH = 1, TREE = 2, WATER = 3, FLOWER = 4, ROCK = 5;
 
-  function mulberry32(seed) {
-    return function () {
-      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
-      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  var CATS = [
-    { id: "school", label: "School" },
-    { id: "work", label: "Work" },
-    { id: "projects", label: "Projects" },
-    { id: "skills", label: "Skills" },
-    { id: "certs", label: "Certs" },
-    { id: "home", label: "Home" },
-    { id: "contact", label: "Contact" }
-  ];
-  // Build the category icon purely with createElementNS/setAttribute.
-  // The site enforces Trusted Types (blocks innerHTML) and its CSP blocks
-  // inline scripts, and DOMParser also counts as a Trusted Types sink here,
-  // so no string-to-DOM conversion is used anywhere in this file.
-  function svgEl(cat, color) {
-    var NS = "http://www.w3.org/2000/svg";
-    var defs = {
-      school: [["path", { d: "M12 4 L22 9 L12 14 L2 9 Z" }], ["path", { d: "M6 11.5 V16 c0 1.5 2.7 3 6 3 s6-1.5 6-3 v-4.5" }], ["path", { d: "M22 9 v5" }]],
-      work: [["rect", { x: "3", y: "7", width: "18", height: "12", rx: "2" }], ["path", { d: "M9 7 V5 a2 2 0 0 1 2-2 h2 a2 2 0 0 1 2 2 v2" }], ["path", { d: "M3 13 h18" }]],
-      projects: [["path", { d: "M10 3 h4 v5 l4.5 9 a2 2 0 0 1-1.8 3 H7.3 a2 2 0 0 1-1.8-3 L10 8 Z" }], ["circle", { cx: "11", cy: "15", r: "1", fill: "COLOR", stroke: "none" }], ["circle", { cx: "14", cy: "17", r: "1", fill: "COLOR", stroke: "none" }]],
-      skills: [["circle", { cx: "12", cy: "12", r: "3.2" }], ["path", { d: "M12 2.5 v3 M12 18.5 v3 M2.5 12 h3 M18.5 12 h3 M5.3 5.3 l2.1 2.1 M16.6 16.6 l2.1 2.1 M18.7 5.3 l-2.1 2.1 M7.4 16.6 l-2.1 2.1" }]],
-      certs: [["path", { d: "M8 3 L12 9 L16 3" }], ["circle", { cx: "12", cy: "15", r: "5" }], ["path", { d: "M12 12.5 l0.9 1.8 2-0.3 -1.5 1.4 0.4 2 -1.8-0.9 -1.8 0.9 0.4-2 -1.5-1.4 2 0.3 Z", fill: "COLOR", stroke: "none" }]],
-      home: [["path", { d: "M3 11 L12 3 L21 11" }], ["path", { d: "M5.5 9.5 V20 a1 1 0 0 0 1 1 h11 a1 1 0 0 0 1-1 V9.5" }], ["path", { d: "M10 20 v-5 h4 v5" }]],
-      contact: [["rect", { x: "3", y: "6", width: "18", height: "12", rx: "2" }], ["path", { d: "M3 7 l9 6 9-6" }]]
-    };
-    var svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("width", "17");
-    svg.setAttribute("height", "17");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", color);
-    svg.setAttribute("stroke-width", "1.8");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    (defs[cat] || []).forEach(function (spec) {
-      var el = document.createElementNS(NS, spec[0]);
-      Object.keys(spec[1]).forEach(function (k) {
-        el.setAttribute(k, spec[1][k] === "COLOR" ? color : spec[1][k]);
-      });
-      svg.appendChild(el);
-    });
-    return svg;
-  }
-
-  var ROOF = { school: "#b8543f", office: "#4a5a78", hall: "#c9a86a", house: "#8a5a3a", post: "#5a7a9a", workshop: "#6b4a2f", devworkshop: "#3454e0" };
-  var BLDG_H = { school: 56, office: 72, hall: 56, house: 48, post: 52, workshop: 56, devworkshop: 36 };
-  var BLDGS = [
-    { bid: "cityu", cat: "school", shape: "school", label: "City University", x: 17, y: 11 },
-    { bid: "bs", cat: "school", shape: "school", label: "Informatics College", x: 27, y: 11 },
-    { bid: "aank", cat: "work", shape: "office", label: "Aankhijhyal Technologies", x: 27, y: 19 },
-    { bid: "skills", cat: "skills", shape: "workshop", label: "Skills Center", x: 12, y: 19 },
-    { bid: "certs", cat: "certs", shape: "hall", label: "Cert Hall", x: 8, y: 11 },
-    { bid: "house", cat: "home", shape: "house", label: "My House", x: 19, y: 19 },
-    { bid: "post", cat: "contact", shape: "post", label: "Contact", x: 36, y: 19 },
-    // Bonus developer workshop: small (3 tiles wide), just east of the
-    // spawn crossroads on the south side of Main Street. Not a quest
-    // place: it never counts toward the 15.
-    { bid: "devshop", cat: "projects", shape: "devworkshop", label: "Developer Workshop", x: 31, y: 16, w: 3 }
-  ];
-  // Hidden treasure chest spots: tucked-away corners and edges, each
-  // clear of buildings, files, lamps, roads, ponds, and play anchors.
-  // A new spot is picked every time the quest is completed, never the
-  // same as the previous one.
-  var CHEST_SPOTS = [{ x: 42, y: 27 }, { x: 1, y: 1 }, { x: 42, y: 1 }, { x: 30, y: 27 }, { x: 16, y: 27 }, { x: 1, y: 14 }];
+  var mulberry32 = window.QuestWorld.mulberry32;
+  var CATS = window.QuestWorld.CATS, svgEl = window.QuestWorld.svgEl;
+  var ROOF = window.QuestWorld.ROOF, BLDG_H = window.QuestWorld.BLDG_H, BLDGS = window.QuestWorld.BLDGS;
+  var CHEST_SPOTS = window.QuestWorld.CHEST_SPOTS;
   // Work-yard soccer ball: a kickable toy, not scenery. It rolls with
   // friction, bounces off solid things, and never blocks the player.
   var BALL = { x: 11 * TILE + 8, y: 14 * TILE + 8, vx: 0, vy: 0, r: 5.5,
@@ -97,114 +29,33 @@
   var GOAL = { x: 14.6 * TILE, y0: 14 * TILE + 3, y1: 15 * TILE + 13, depth: 10 };
   var goalBannerUntil = 0, confetti = [];
   function bldgH(b) { return BLDG_H[b.shape]; }
-  var MS_BODY = "• Master of Science in Computer Science, City University of Seattle\n• GPA 4.0 out of 4.0\n• Dean's List, Winter 2025 through Spring 2026\n• December 2026";
-  var TA_BODY = "• Teaching Assistant, October 2025 to present\n• Maintained cloud and application environments for 6 to 7 graduate courses per quarter (AWS EC2, S3, Lambda; Python, React, machine learning) for 500+ students\n• Wrote setup scripts for five graduate-course AWS labs, cutting setup failures from about 12 to 2 per term\n• Fixed a grade-sync defect that re-synced grades for 250+ students within 24 hours";
-  var AVAIL = new Date() >= new Date(2027, 0, 4) ? "available now" : "available from Jan 4, 2027";
-  var PLACES = [
-    { id: "ms", cat: "school", kind: "building", bid: "cityu", label: "City University · M.S.", x: 17, y: 11 },
-    { id: "ta", cat: "work", kind: "building", bid: "cityu", label: "City University · TA", x: 17, y: 11 },
-    { id: "bs", cat: "school", kind: "building", bid: "bs", label: "Informatics College", title: "B.S. Computing — Informatics College Pokhara", x: 27, y: 11,
-      body: "• Bachelor of Science in Computing, Informatics College Pokhara\n• Graduated top of the cohort\n• Letter of Commendation and AAA Excellence Scholarship" },
-    { id: "aank", cat: "work", kind: "building", bid: "aank", label: "Aankhijhyal Technologies", title: "Aankhijhyal Technologies — Software Engineer and Intern", x: 27, y: 19,
-      body: "• Software Engineer, June 2023 to November 2024\n• Integrated three payment and booking REST APIs (eSewa, Khalti, reservations) into client PHP and Laravel platforms with server-side verification, saving about 5 hours per week\n• Cut page load times by approximately 40% across 5+ client sites\n• Delivered 15+ client platforms with Nepali and English content and owner-editable admin panels\n• Software Engineer Intern, September to November 2022\n• Deployed three client websites to production (live server, domain, SSL)\n• Built a local development setup with a sample database and guide, cutting project setup from about 3 hours to under 1 hour\n• Inquiry and booking forms that validated input and emailed owners.",
-      link: "index.html", linkLabel: "See experience" },
-    { id: "skills", cat: "skills", kind: "building", bid: "skills", label: "Skills Center", title: "Skills", x: 12, y: 19,
-      body: "• Languages: Python, Java, C#, PHP, JavaScript, TypeScript, R, Dart, SQL, HTML, CSS\n• Frameworks: FastAPI, React, Next.js, Flutter, Node.js, Express, Laravel, Flask\n• AI and ML: RAG architecture, LangGraph multi-agent systems, recommender systems (TF-IDF, LSA), scikit-learn, LLM evaluation, Gemini API\n• Cloud and DevOps: AWS (EC2, S3, Lambda), Azure, Docker, GitHub Actions, REST APIs\n• Databases: MySQL, PostgreSQL, MongoDB, SQLite",
-      link: "index.html", linkLabel: "See skills" },
-    { id: "certs", cat: "certs", kind: "building", bid: "certs", label: "Cert Hall", title: "Certifications", x: 8, y: 11,
-      body: "• Microsoft Certified: SQL AI Developer Associate\n• Microsoft Certified: Fabric Data Engineer Associate\n• Microsoft Certified: Azure Administrator Associate\n• Microsoft Certified: Azure AI Fundamentals\n• Microsoft Certified: Azure Data Fundamentals\n• Each badge on the main portfolio links to its verification page",
-      link: "index.html#certifications", linkLabel: "See certifications" },
-    { id: "house", cat: "home", kind: "building", bid: "house", label: "My House", title: "About Sumit", x: 19, y: 19,
-      body: "• Software Engineer based in Seattle, WA, open to relocation and remote work\n• Builds production web platforms, payment and booking integrations, AWS cloud environments, and AI-powered systems\n• Focused on reliable, well-tested software that cuts manual work and improves performance\n• M.S. Computer Science Dec 2026, " + AVAIL },
-    { id: "post", cat: "contact", kind: "building", bid: "post", label: "Contact", title: "Contact", x: 36, y: 19,
-      linkedin: "https://www.linkedin.com/in/sumitkc74", github: "https://github.com/Sumitkc74",
-      body: "• Email: sumitkc74@gmail.com\n• LinkedIn: https://www.linkedin.com/in/sumitkc74\n• GitHub: https://github.com/Sumitkc74\n• Open to opportunities, relocation, and remote work" },
-    { id: "care", cat: "projects", kind: "file", label: "CarePolicyGuard", title: "CarePolicyGuard", x: 3, y: 3, demo: "https://carepolicyguard.sumitkc74.com.np", link: "carepolicyguard-case-study.html", linkLabel: "Case study", github: "https://github.com/Sumitkc74/CarePolicyGuard",
-      body: "• Solo project\n• FastAPI rule-anchored multi-agent system checking EHR patient records against CMS Medicare coverage determinations (NCD and LCD) for prior-authorization reviews\n• 59 of 84 development cases decided correctly (v140), 25 referred for human review, with zero false approvals or denials, versus 41 of 84 deterministic (12 concepts) and 47 of 84 declarative (131 concepts)\n• Author-written synthetic cases, not clinical or held-out validation; weaker on a frozen external set (33 of 78 concordant, 3 of 14 false approvals) — full results in the case study\n• Uncertain cases defer to human review instead of guessing" },
-    { id: "parallax", cat: "projects", kind: "file", label: "Parallax-Eval", title: "Parallax-Eval", x: 41, y: 16, link: "parallax-eval-case-study.html", linkLabel: "Case study", demo: "https://parallax-eval.sumitkc74.com.np", github: "https://github.com/Sumitkc74/Parallax-Eval",
-      body: "• Solo project\n• Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis\n• Benchmark v2 (200 prompts comprising 100 English–Nepali pairs, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.\n• Optional lexical policy lookup (off by default) helps investigate safety differences across languages" },
-    { id: "mealmate", cat: "projects", kind: "file", label: "MealMate.ai", title: "MealMate.ai", x: 3, y: 15, demo: "https://mealmate-ai.sumitkc74.com.np", github: "https://github.com/Sumitkc74/Mealmate.ai",
-      body: "• Team project with Vishal Krishna Kumar and Thao Bui\n• React, Node.js, and FastAPI meal planning platform with a hybrid recipe recommender\n• Zero allergen violations across six assistant test scenarios; recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes\n• Sumit's contribution: the RAG service, API connections, React pantry interface, and assistant integration" },
-    { id: "drive", cat: "projects", kind: "file", label: "Learn to Drive", title: "Learn to Drive", x: 41, y: 22, link: "learn-to-drive-case-study.html", linkLabel: "Case study", demo: "https://learn-to-drive.sumitkc74.com.np", github: "https://github.com/Sumitkc74/learn_to_drive",
-      body: "• Solo project\n• Driving-school platform for Nepal: 29 schools in the demo directory, enrollment, lesson booking, waitlists with 24-hour seat offers\n• 1,170 English/Nepali practice questions (live count, Dec 29, 2026), timed mock exams, Gemini tutor; Laravel and Flutter; 1,292 backend test methods, CI on SQLite and PostgreSQL 16\n• Practice mode with simulated payments" },
-    { id: "ecovate", cat: "projects", kind: "file", label: "EcoVate", title: "EcoVate", x: 12, y: 25, demo: "https://ecovate.sumitkc74.com.np", github: "https://github.com/Sumitkc74/EcoVate-Insforge-x-Qoder-AI-Agent-Hackathon",
-      body: "• Team hackathon project with Ayush Kumar Gupta, Sai Mani Ritish, and Namrata Mali\n• AI-powered circular-economy platform turning an item photo into a verified reuse plan through coordinated AI agents\n• Vision analysis, sustainability research, and DIY recommendations; completed projects are verified from a photo showing the server-issued challenge code before points are awarded\n• Sumit's contribution: the multi-agent coordination layer" },
-    { id: "linguo", cat: "projects", kind: "file", label: "LinguoAI", title: "LinguoAI", x: 33, y: 3, github: "https://github.com/Sumitkc74/LinguoAI",
-      body: "• Team project with Namrata Mali and Likhitha Lakshmi Gudivada\n• AI-powered language learning mobile app built with React Native (Expo) and Node.js and Express\n• Interactive speaking, listening, and reading curriculum\n• AI conversation partner with pronunciation feedback and adaptive progress tracking" },
-    { id: "spam", cat: "projects", kind: "file", label: "Spam Detection", title: "AI-Powered Spam Detection", x: 27, y: 25, github: "https://github.com/Sumitkc74/Spam_Detection",
-      body: "• Team project with Megha Narendra Simha, Sai Shruthi Sridhar, and Likhitha Lakshmi Gudivada\n• SMS spam classification system comparing six classifiers using Bag-of-Words and TF-IDF text features\n• Linear SVM selected at 98.2% accuracy on an 80/20 held-out test split (random_state=42) of the spam.csv SMS dataset (5,572 messages; 5,169 after deduplication), with the best precision and recall balance" }
-  ];
-  // Bonus project, exclusive to the game: the game itself. Kept out of
-  // PLACES and QUEST_ORDER on purpose, so the quest stays 15 places;
-  // nearestPlace still considers it so Space/tap/prompt work the same.
-  var BONUS = { id: "devshop", cat: "projects", kind: "building", bid: "devshop", bonus: true,
-    label: "Developer Workshop", title: "Developer Workshop — Portfolio Quest", x: 31, y: 16,
-    source: "https://github.com/Sumitkc74/portfolio/blob/main/game.js",
-    body: "• Bonus project, exclusive to this game — it does not count toward the 15 quest places\n• Framework-free canvas town: keyboard and touch movement, drag/pinch camera, day and night, animals, playgrounds, a kickable soccer ball, and progress that survives refresh\n• Layout changes are checked with a breadth-first reachability pass from spawn, so no building front, file, or playground can be walled off by scenery\n• The site's Trusted Types and CSP rules block innerHTML and inline scripts, so every DOM node here is built with createElement and textContent\n• Optional: try the short debugging puzzle below — it does not count toward the 15 quest places, and the reasoning behind it is explained after you answer" };
-  // Quest order for the guide arrow: home first, then straight to a
-  // standout project (MealMate.ai, the nearer of the standout projects
-  // to the house), the remaining projects, then education, jobs,
-  // certificates and skills, with contact last. Visiting itself stays
-  // free: the order only steers the arrow.
-  var QUEST_ORDER = ["house", "mealmate", "parallax", "care", "drive", "ecovate", "linguo", "spam", "bs", "aank", "ms", "ta", "certs", "skills", "post"];
-  // Town animals: one of each species, original canvas-drawn sprites,
-  // spread across the map: dog north-west, bird north avenue, duck on
-  // the east pond, cat in the house garden, rabbit south-west, fox
-  // south-east. They wander gently around a home tile, never block
-  // the player, and
-  // can be petted/fed with Space or a tap when close. Positions are in
-  // world pixels; home/radius are in tiles.
-  var ANIMALS = [
-    { kind: "cat", name: "Miso", species: "cat", home: [20, 15], radius: 2.2, speed: 13, color: "#e07b2a", note: "Miso the cat rolls over for a chin scratch, then supervises the garden like she owns it." },
-    { kind: "dog", name: "Biscuit", species: "dog", home: [3, 9], radius: 2.6, speed: 17, color: "#b07a45", note: "Biscuit the dog wags his whole body, accepts a pat and a pretend biscuit, and looks very pleased." },
-    { kind: "duck", name: "Puddle", species: "duck", home: [36, 9], radius: 2.8, speed: 11, color: "#2e7a5b", note: "Puddle the duck paddles closer for a few crumbs and gives a satisfied quack." },
-    { kind: "bird", name: "Juniper", species: "bird", home: [22, 3], radius: 2.4, speed: 19, color: "#3454e0", note: "Juniper the bird hops in a circle, chirps twice, and takes a seed from your hand." },
-    { kind: "rabbit", name: "Clover", species: "rabbit", home: [4, 26], radius: 2.6, speed: 15, color: "#9aa0ab", note: "Clover the rabbit nibbles a clover leaf and allows exactly one gentle ear rub." },
-    { kind: "fox", name: "Ember", species: "fox", home: [38, 25], radius: 2.6, speed: 16, color: "#c95a24", note: "Ember the fox keeps a polite distance, takes the offered berry, and flicks her white-tipped tail." }
-  ];
+  var PLACES = window.QuestPlaces.PLACES, BONUS = window.QuestPlaces.BONUS,
+      QUEST_ORDER = window.QuestPlaces.QUEST_ORDER, MFA = window.QuestPlaces.MFA,
+      dialogFor = window.QuestPlaces.dialogFor;
+  var ANIMALS = window.QuestWorld.ANIMALS;
   ANIMALS.forEach(function (a, i) {
     a.x = a.home[0] * TILE + 8; a.y = a.home[1] * TILE + 8;
     a.tx = a.x; a.ty = a.y; a.wait = 0.6 + i * 0.7; a.dir = i % 2 ? -1 : 1;
     a.phase = i * 1.37; a.moving = false; a.happyUntil = 0; a.followUntil = 0; a.returning = false;
   });
+  // Shared project data (project-data.js) wins for links/screenshots,
+  // so the game cannot drift from the portfolio cards.
+  try {
+    var shared = window.PORTFOLIO_PROJECTS || {};
+    PLACES.concat([MFA]).forEach(function (p) {
+      var s = shared[p.id];
+      if (!s) return;
+      if (s.demo) p.demo = s.demo;
+      if (s.github) p.github = s.github;
+      if (s.caseStudy) { p.link = s.caseStudy; p.linkLabel = "Case study"; }
+      if (s.shot) { p.shot = s.shot; p.shotAlt = s.shotAlt || p.label; }
+    });
+  } catch (e) {}
   function placeById(id) {
     for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === id) return PLACES[i];
+    if (id === "mfa") return MFA;
     return null;
   }
-  // Short overviews shown first; the full description only on "See details".
-  var OVERVIEWS = {
-    ms: "M.S. in Computer Science at City University of Seattle — 4.0 GPA, Dean's List, December 2026.",
-    ta: "Teaching Assistant at City University of Seattle since October 2025 — cloud environments for 500+ students.",
-    bs: "B.S. in Computing at Informatics College Pokhara — top of the cohort, Letter of Commendation, AAA Excellence Scholarship.",
-    aank: "Software Engineer and Intern at Aankhijhyal Technologies — payment integrations, 15+ client platforms, about 40% faster pages.",
-    skills: "Languages, frameworks, AI and ML, cloud, and databases — RAG, LangGraph multi-agent systems, AWS, and more.",
-    certs: "Five Microsoft certifications: SQL AI Developer, Fabric Data Engineer, Azure Administrator, Azure AI Fundamentals, Azure Data Fundamentals.",
-    house: "Software Engineer in Seattle, open to relocation and remote work.",
-    post: "Open to opportunities, relocation, and remote work. Email sumitkc74@gmail.com, or use the buttons below to reach out directly.",
-    devshop: "A portfolio list can describe projects, but it cannot show how I handle interaction, state, and edge cases. I built this town as a framework-free canvas game with keyboard, touch, camera pan and zoom, persistent progress, animals, playgrounds, and a kickable ball. The result is a work sample you are already using, with the source linked below.",
-    // Project overviews: exactly three short sentences each — the
-    // problem, what was built, and the result — using only facts from
-    // the full descriptions below and the main portfolio cards.
-    care: "Prior-authorization reviews must check patient records against Medicare coverage rules without approving cases the evidence does not support. I built a FastAPI multi-agent system that checks EHR records against CMS NCD and LCD determinations and defers uncertain cases to human review. It made 59 correct decisions on 84 author-written synthetic development cases (v140), referred 25 for human review, with zero false approvals or denials, versus 41 of 84 deterministic (12 concepts) and 47 of 84 declarative (131 concepts).",
-    parallax: "Model safety can differ between languages, so English-only testing can miss how a model responds in Nepali. I built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages. Benchmark v2 (200 prompts comprising 100 English–Nepali pairs, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.",
-    mealmate: "Planning meals around what is already in the pantry takes time and can waste ingredients. With my team, I built a React, Node.js and FastAPI platform with a hybrid recipe recommender and Gemini cooking assistance, including my RAG service and pantry interface work. It recorded zero allergen violations across six assistant test scenarios, and its recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes.",
-    drive: "Learners, driving schools and admins need one place for exam practice, scheduling and student records. I built a Laravel and Flutter platform with English and Nepali timed mock exams, a Gemini tutor for follow-up questions, school enrollment, and lesson booking handling cancellations and time-limited seat offers to waitlisted learners. It now runs in clearly labelled practice mode with simulated payments.",
-    ecovate: "People often do not know whether an item can be reused or how to turn it into something useful. With my team, I built a hackathon platform that turns an item photo into a reuse plan through coordinated AI agents for vision analysis, sustainability research and DIY recommendations. Completed projects are verified from a photo showing the server-issued challenge code before points are awarded.",
-    linguo: "Language learners need speaking, listening and reading practice with feedback. With my team, I built a React Native and Node.js app with an interactive curriculum, an AI conversation partner, pronunciation feedback and adaptive progress tracking. The result is a mobile tutor learners can practice with through conversation.",
-    spam: "SMS spam filters need to catch unwanted messages without blocking legitimate ones. With my team, I compared six classifiers using Bag-of-Words and TF-IDF text features. A Linear SVM was selected at 98.2% accuracy on an 80/20 held-out test split (random_state=42) of the spam.csv SMS dataset (5,572 messages; 5,169 after deduplication), with the best precision and recall balance."
-  };
-  function dialogFor(entry) {
-    if (entry.bid === "cityu") {
-      return { title: "City University of Seattle — M.S. and Teaching Assistant",
-        overview: "City University of Seattle — M.S. in Computer Science (4.0 GPA, December 2026) and Teaching Assistant since October 2025.",
-        body: "Degree\n" + MS_BODY + "\n\nTeaching Assistant\n" + TA_BODY,
-        link: "index.html", linkLabel: "See experience" };
-    }
-    return { title: entry.title, overview: OVERVIEWS[entry.id] || entry.body,
-      body: entry.body, link: entry.link, linkLabel: entry.linkLabel, demo: entry.demo, github: entry.github,
-      source: entry.source, linkedin: entry.linkedin, contact: entry.id === "post", bonus: !!entry.bonus };
-  }
-
   // ---- Map ----
   var grid = [];
   for (var y = 0; y < ROWS; y++) { grid[y] = []; for (var x = 0; x < COLS; x++) grid[y][x] = GRASS; }
@@ -238,6 +89,7 @@
     return false;
   }
   function onFile(x, y) {
+    if (MFA.x === x && MFA.y === y) return true;
     for (var i = 0; i < PLACES.length; i++) {
       var p = PLACES[i];
       if (p.kind === "file" && p.x === x && p.y === y) return true;
@@ -511,86 +363,10 @@
   // loop, and the Sound button mutes them.
   var reducedMotion = false;
   try { reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  var audioCtx = null, noiseBuf = null, soundOn = true;
-  try { soundOn = localStorage.getItem("portfolioQuestSound") !== "0"; } catch (e) {}
-  function unlockAudio() {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    } catch (e) {}
-  }
-  function tone(freq, start, dur, type, vol, endFreq) {
-    if (!soundOn) return;
-    unlockAudio();
-    if (!audioCtx) return;
-    try {
-      var t = audioCtx.currentTime + (start || 0);
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type || "sine";
-      o.frequency.setValueAtTime(freq, t);
-      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(t); o.stop(t + dur + 0.05);
-    } catch (e) {}
-  }
-  function noiseHit(dur, vol, cutoff) {
-    if (!soundOn) return;
-    unlockAudio();
-    if (!audioCtx) return;
-    try {
-      if (!noiseBuf) {
-        noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.3), audioCtx.sampleRate);
-        var d = noiseBuf.getChannelData(0);
-        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      }
-      var src = audioCtx.createBufferSource(); src.buffer = noiseBuf;
-      var f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cutoff || 1200;
-      var g = audioCtx.createGain(); var t = audioCtx.currentTime;
-      g.gain.setValueAtTime(vol || 0.12, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-      src.start(t); src.stop(t + dur);
-    } catch (e) {}
-  }
-  var SFX = {
-    visit: function () { tone(523.25, 0, 0.18, "sine", 0.15); tone(783.99, 0.09, 0.25, "sine", 0.15); },
-    chest: function () { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.1, 0.3, "triangle", 0.16); }); },
-    reward: function () { [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.09, 0.28, "triangle", 0.16); }); },
-    mail: function () { tone(880, 0, 0.12, "sine", 0.14); tone(1174.66, 0.08, 0.18, "sine", 0.14); },
-    click: function () { tone(1200, 0, 0.05, "square", 0.05); },
-    mount: function () { tone(300, 0, 0.16, "sine", 0.14, 700); },
-    kick: function () { tone(190, 0, 0.12, "sine", 0.2, 70); noiseHit(0.06, 0.08, 900); },
-    bounce: function (speed) { tone(150, 0, 0.09, "sine", Math.min(0.16, 0.04 + speed / 900), 80); },
-    splash: function () { noiseHit(0.3, 0.12, 1200); },
-    goal: function () { noiseHit(0.35, 0.08, 3200); [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, 0.08 + i * 0.09, 0.32, "triangle", 0.16); }); },
-    open: function () { tone(659.25, 0, 0.12, "sine", 0.1); tone(987.77, 0.06, 0.16, "sine", 0.09); },
-    close: function () { tone(987.77, 0, 0.1, "sine", 0.08); tone(659.25, 0.05, 0.14, "sine", 0.08); },
-    page: function () { noiseHit(0.08, 0.05, 2400); },
-    demo: function () { tone(587.33, 0, 0.12, "sine", 0.12); tone(880, 0.08, 0.2, "sine", 0.12); },
-    step: function () { noiseHit(0.05, 0.035, 700); },
-    quest: function () { tone(523.25, 0, 0.1, "triangle", 0.1); tone(659.25, 0.07, 0.16, "triangle", 0.1); },
-    zoomIn: function () { tone(700, 0, 0.1, "sine", 0.07, 1050); },
-    zoomOut: function () { tone(1050, 0, 0.1, "sine", 0.07, 700); },
-    night: function () { tone(880, 0, 0.18, "sine", 0.09, 440); },
-    day: function () { tone(440, 0, 0.18, "sine", 0.09, 880); },
-    share: function () { tone(783.99, 0, 0.12, "sine", 0.11); tone(1174.66, 0.08, 0.2, "sine", 0.11); },
-    springrider: function () { tone(420, 0, 0.18, "sine", 0.13, 760); tone(760, 0.14, 0.16, "sine", 0.1, 480); },
-    monkeybars: function () { tone(660, 0, 0.08, "triangle", 0.1); tone(740, 0.09, 0.08, "triangle", 0.1); tone(830, 0.18, 0.12, "triangle", 0.1); },
-    basketball: function () { tone(180, 0, 0.1, "sine", 0.16, 90); tone(1046.5, 0.28, 0.18, "triangle", 0.12); noiseHit(0.12, 0.05, 2600); },
-    hopscotch: function () { [523.25, 587.33, 659.25, 783.99].forEach(function (f, i) { tone(f, i * 0.09, 0.12, "triangle", 0.11); }); },
-    trampoline: function () { tone(260, 0, 0.22, "sine", 0.14, 880); },
-    animal: function (kind) {
-      if (kind === "cat") { tone(720, 0, 0.16, "sine", 0.11, 980); tone(980, 0.13, 0.18, "sine", 0.09, 640); }
-      else if (kind === "dog") { noiseHit(0.09, 0.1, 900); tone(240, 0, 0.1, "square", 0.07, 160); noiseHit(0.09, 0.08, 900); }
-      else if (kind === "duck") { tone(420, 0, 0.12, "square", 0.07, 260); tone(420, 0.16, 0.12, "square", 0.06, 260); }
-      else if (kind === "bird") { tone(1320, 0, 0.08, "sine", 0.09, 1760); tone(1560, 0.1, 0.1, "sine", 0.09, 2093); }
-      else if (kind === "rabbit") { tone(880, 0, 0.1, "sine", 0.07); tone(1046.5, 0.09, 0.14, "sine", 0.07); }
-      else { tone(980, 0, 0.1, "triangle", 0.1, 1320); tone(1320, 0.11, 0.14, "triangle", 0.09, 880); }
-    }
-  };
+  var soundOn = false; // muted by default
+  try { soundOn = localStorage.getItem("portfolioQuestSound") === "1"; } catch (e) {}
+  var questAudio = window.QuestAudio.create(function () { return soundOn; });
+  var SFX = questAudio.SFX, unlockAudio = questAudio.unlockAudio;
 
   // ---- State ----
   var player = { x: 22 * TILE + 8, y: 13 * TILE + 8, facing: "up", dist: 0, moving: false };
@@ -611,14 +387,16 @@
       sessionStorage.removeItem(k);
     });
   } catch (e) {}
+  var SAVE_VERSION = window.QuestStorage.SAVE_VERSION;
   var visited = {};
-  try {
-    JSON.parse(localStorage.getItem("portfolioQuestV6") || "[]").forEach(function (id) { if (placeById(id)) visited[id] = true; });
-  } catch (e) {}
+  try { visited = window.QuestStorage.parseVisited(localStorage.getItem("portfolioQuestV6"), PLACES); }
+  catch (e) { visited = {}; }
   // Bonus workshop visit, tracked separately so it can never inflate
   // the 15-place quest count or the share text.
   var bonusVisited = false;
   try { bonusVisited = localStorage.getItem("portfolioQuestBonus") === "1"; } catch (e) {}
+  var mfaVisited = false;
+  try { mfaVisited = localStorage.getItem("portfolioQuestMfa") === "1"; } catch (e) {}
   var puzzleSolved = false;
   try { puzzleSolved = localStorage.getItem("portfolioQuestPuzzle") === "1"; } catch (e) {}
   // First-featured-project payoff: shown once per progress, when the
@@ -632,7 +410,7 @@
     try { localStorage.setItem("portfolioQuestFirstProjectPayoff", "1"); } catch (e) {}
   }
   function saveProgress() {
-    try { localStorage.setItem("portfolioQuestV6", JSON.stringify(Object.keys(visited))); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("portfolioQuestV6", window.QuestStorage.serializeVisited(visited)); } catch (e) { /* ignore */ }
   }
   var dialog = null;
   // Screen rect of the canvas-drawn proximity prompt pill, refreshed
@@ -708,10 +486,20 @@
   var srAnnouncerEl = document.getElementById("srAnnouncer");
   var pendingOpener = null; // element focus returns to when a dialog closes
   var pendingPlacesBtn = null; // Places button to reopen the list on close
-  function showHowto() { howtoOpen = true; howtoEl.hidden = false; }
+  var howtoOpener = null;
+  function showHowto() {
+    howtoOpen = true; howtoEl.hidden = false; keys = {};
+    var ae = document.activeElement;
+    if (ae && ae !== document.body && ae.id !== "howtoStart" && ae.id !== "howtoTour") howtoOpener = ae;
+    var start = document.getElementById("howtoStart");
+    if (start) start.focus();
+  }
   function hideHowto() {
     howtoOpen = false; howtoEl.hidden = true;
     try { localStorage.setItem("portfolioQuestHowTo", "1"); } catch (e) { /* ignore */ }
+    if (howtoOpener && document.contains(howtoOpener)) howtoOpener.focus();
+    else if (canvas) canvas.focus();
+    howtoOpener = null;
   }
   document.getElementById("howtoStart").addEventListener("click", hideHowto);
   document.getElementById("howtoBtn").addEventListener("click", showHowto);
@@ -760,6 +548,13 @@
       all += totals[c.id].found;
     });
     totalVisitedEl.textContent = String(all);
+    var estEl = document.getElementById("questEstimate");
+    if (estEl) {
+      var left = PLACES.length - all;
+      estEl.textContent = left === 0 ? "Quest complete. Short tour: about 1\u20132 minutes."
+        : "About " + Math.max(1, Math.round(left * 0.75)) + " more minutes for the full quest (" +
+          left + " places left). Short tour: about 1\u20132 minutes.";
+    }
     if (visitedCounterEl) {
       visitedCounterEl.textContent = all + "/" + PLACES.length;
       visitedCounterEl.setAttribute("aria-label", "Visited " + all + " of " + PLACES.length + " places");
@@ -780,25 +575,36 @@
   // the dialog on open, Tab cycles inside it, Esc closes, and focus
   // returns to whatever opened it (a Places item's toggle, or canvas).
   function announce(msg) { if (srAnnouncerEl) srAnnouncerEl.textContent = msg; }
-  // ---- Short tour (optional guided route) ----
-  // Spawn -> Developer Workshop -> Learn to Drive. Only steers the
-  // gold arrow/mini-map objective; visiting, progress and the full
-  // 15-place hunt are untouched, and it can be exited anytime.
-  var tourStep = -1; // -1 = off, 0/1 = current stop
+  // ---- Short tour (optional guided route, about 1-2 minutes) ----
+  // Workshop -> Learn to Drive -> CarePolicyGuard -> Experience ->
+  // Resume/Contact. Only steers the gold arrow/mini-map objective;
+  // stops can be skipped, the tour ended anytime, and free
+  // exploration / the full 15-place hunt are untouched.
+  var tourStep = -1; // -1 = off, otherwise current stop index
   var tourBtnEl = document.getElementById("tourBtn");
   var hintEl = document.getElementById("hint");
   var defaultHint = hintEl ? hintEl.textContent : "";
-  function tourStops() { return [BONUS, placeById("drive")]; }
+  var tourBarEl = document.getElementById("tourBar");
+  var tourBarTextEl = document.getElementById("tourBarText");
+  function tourStops() {
+    return [BONUS, placeById("drive"), placeById("care"), placeById("aank"), placeById("post")];
+  }
+  function tourLabel(t) {
+    return t.id === "aank" ? "Professional Experience" : t.id === "post" ? "R\u00e9sum\u00e9 and Contact" : t.label;
+  }
   function tourTarget() { return tourStep >= 0 ? tourStops()[tourStep] : null; }
   function renderTour() {
-    var t = tourTarget();
+    var t = tourTarget(), n = tourStops().length;
     if (tourBtnEl) {
       tourBtnEl.textContent = t ? "Exit tour" : "Short tour";
       tourBtnEl.setAttribute("aria-label", t ? "Exit short tour" : "Start short tour");
       tourBtnEl.setAttribute("aria-pressed", t ? "true" : "false");
     }
+    if (tourBarEl) tourBarEl.hidden = !t;
+    if (t && tourBarTextEl) tourBarTextEl.textContent =
+      "Tour " + (tourStep + 1) + "/" + n + ": " + tourLabel(t);
     if (hintEl) hintEl.textContent = t
-      ? "Short tour " + (tourStep + 1) + "/2: follow the gold arrow to " + t.label + " \u00b7 Exit tour anytime"
+      ? "Short tour " + (tourStep + 1) + "/" + n + ": follow the gold arrow to " + tourLabel(t) + " \u00b7 Skip or exit anytime"
       : defaultHint;
   }
   function startTour() {
@@ -806,7 +612,7 @@
     hideHowto();
     pan.x = 0; pan.y = 0;
     renderTour();
-    announce("Short tour started. Follow the gold arrow to the Developer Workshop.");
+    announce("Short tour started, 5 stops. Follow the gold arrow to the Developer Workshop.");
     focusEl(canvas);
   }
   function endTour(msg) {
@@ -814,18 +620,29 @@
     renderTour();
     if (msg) announce(msg);
   }
-  function tourAdvance(entry) {
-    var t = tourTarget();
-    if (!t || entry.id !== t.id) return;
+  function tourNext(skipped) {
     tourStep++;
     if (tourStep >= tourStops().length) {
       endTour("Short tour complete. Keep exploring, or open Places for the full quest.");
       if (hintEl) hintEl.textContent = "Short tour complete \u2014 keep exploring, or visit all 15 places.";
     } else {
       renderTour();
-      announce("Tour stop done. Next: " + tourTarget().label + ".");
+      announce((skipped ? "Stop skipped. " : "Tour stop done. ") + "Next: " + tourLabel(tourTarget()) + ".");
     }
   }
+  function tourAdvance(entry) {
+    var t = tourTarget();
+    if (!t || entry.id !== t.id) return;
+    tourNext(false);
+  }
+  var tourSkipEl = document.getElementById("tourSkip");
+  var tourEndEl = document.getElementById("tourEnd");
+  if (tourSkipEl) tourSkipEl.addEventListener("click", function () {
+    if (tourStep >= 0) { tourNext(true); focusEl(canvas); }
+  });
+  if (tourEndEl) tourEndEl.addEventListener("click", function () {
+    endTour("Short tour ended. Free exploration continues."); focusEl(canvas);
+  });
   if (tourBtnEl) tourBtnEl.addEventListener("click", function () {
     if (tourStep >= 0) { endTour("Short tour exited."); focusEl(canvas); }
     else startTour();
@@ -855,8 +672,9 @@
     }
     if (dialog.mode === "overview") {
       var defs = [{ label: "See details", action: "details", gold: true }];
-      if (b.bonus) defs.push({ label: puzzleSolved ? "Debug puzzle \u2713" : "Try debug puzzle", action: "puzzle", gold: true });
+      if (b.bonus && b.source) defs.push({ label: puzzleSolved ? "Debug puzzle \u2713" : "Try debug puzzle", action: "puzzle", gold: true });
       if (b.demo) defs.push({ label: "Live Demo", href: b.demo, gold: true });
+      if (b.link && /case-study/.test(b.link)) defs.push({ label: "Case Study", href: b.link, gold: true });
       if (b.source) defs.push({ label: "Source", href: b.source, gold: true });
       if (b.github) defs.push({ label: "GitHub", href: b.github, gold: true });
       defs.push({ label: "Close", action: "close" });
@@ -881,6 +699,16 @@
   function renderDialogBody() {
     clearChildren(dialogBodyEl);
     var b = dialog.b;
+    if (b.shot && (dialog.mode === "overview" || dialog.mode === "details")) {
+      var shot = document.createElement("img");
+      shot.className = "dialog-shot";
+      shot.setAttribute("src", b.shot);
+      shot.setAttribute("alt", b.shotAlt || b.title || "");
+      shot.setAttribute("loading", "lazy");
+      shot.setAttribute("decoding", "async");
+      shot.setAttribute("width", "960"); shot.setAttribute("height", "540");
+      dialogBodyEl.appendChild(shot);
+    }
     var text = dialog.puzzleText || (dialog.mode === "overview" ? (b.overview || b.body) : b.body);
     var list = null;
     String(text || "").split("\n").forEach(function (line) {
@@ -1325,12 +1153,19 @@
       var btn = placeBtns[id];
       if (!btn) return;
       var p = placeById(id);
-      btn.textContent = (visited[id] ? "\u2713 " : "") + p.label;
+      btn.textContent = (visited[id] ? "\u2713 " : "\u25cb ") + p.label;
+      btn.classList.toggle("visited", !!visited[id]);
       btn.setAttribute("aria-label", p.label + (visited[id] ? ", visited" : ", not visited yet"));
     });
     if (placeBtns.devshop) {
-      placeBtns.devshop.textContent = (bonusVisited ? "\u2713 " : "") + BONUS.label + " — Bonus";
+      placeBtns.devshop.textContent = (bonusVisited ? "\u2713 " : "\u25cb ") + BONUS.label + " — Bonus";
+      placeBtns.devshop.classList.toggle("visited", !!bonusVisited);
       placeBtns.devshop.setAttribute("aria-label", BONUS.label + ", bonus project, not part of the 15-place quest" + (bonusVisited ? ", visited" : ""));
+    }
+    if (placeBtns.mfa) {
+      placeBtns.mfa.textContent = (mfaVisited ? "\u2713 " : "\u25cb ") + MFA.label + " — Bonus";
+      placeBtns.mfa.classList.toggle("visited", !!mfaVisited);
+      placeBtns.mfa.setAttribute("aria-label", MFA.label + ", bonus project, not part of the 15-place quest" + (mfaVisited ? ", visited" : ""));
     }
   }
   function setPlacesOpen(open) {
@@ -1340,31 +1175,34 @@
     if (open) renderPlaces();
   }
   if (placesListEl) {
-    QUEST_ORDER.forEach(function (id) {
-      var p = placeById(id);
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "place-btn";
-      btn.addEventListener("click", function () {
-        setPlacesOpen(false);
-        pendingOpener = btn;
-        pendingPlacesBtn = btn;
-        enterPlace(p);
+    var PLACE_GROUPS = [
+      ["Projects", ["care", "drive", "parallax", "mealmate", "ecovate", "linguo", "spam", "mfa", "devshop"]],
+      ["Work", ["aank", "ta"]],
+      ["Education", ["ms", "bs"]],
+      ["Skills and certs", ["skills", "certs"]],
+      ["Home and contact", ["house", "post"]]
+    ];
+    PLACE_GROUPS.forEach(function (group) {
+      var head = document.createElement("h3");
+      head.className = "places-group";
+      head.textContent = group[0];
+      placesListEl.appendChild(head);
+      group[1].forEach(function (id) {
+        var p = id === "devshop" ? BONUS : placeById(id);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "place-btn";
+        btn.setAttribute("data-place", id);
+        btn.addEventListener("click", function () {
+          setPlacesOpen(false);
+          pendingOpener = btn;
+          pendingPlacesBtn = btn;
+          enterPlace(p);
+        });
+        placeBtns[id] = btn;
+        placesListEl.appendChild(btn);
       });
-      placeBtns[id] = btn;
-      placesListEl.appendChild(btn);
     });
-    var bonusBtn = document.createElement("button");
-    bonusBtn.type = "button";
-    bonusBtn.className = "place-btn";
-    bonusBtn.addEventListener("click", function () {
-      setPlacesOpen(false);
-      pendingOpener = bonusBtn;
-      pendingPlacesBtn = bonusBtn;
-      enterPlace(BONUS);
-    });
-    placeBtns.devshop = bonusBtn;
-    placesListEl.appendChild(bonusBtn);
     renderPlaces();
   }
   if (placesToggle) placesToggle.addEventListener("click", function () { setPlacesOpen(!placesOpen); SFX.click(); });
@@ -1374,11 +1212,22 @@
     renderPlaces();
   }
   renderQuest();
-  document.getElementById("resetBtn").addEventListener("click", function () {
-    visited = {}; rewardPending = false; rewardShown = false; bonusVisited = false; puzzleSolved = false;
+  var resetArmedUntil = 0, resetBtnEl = document.getElementById("resetBtn");
+  resetBtnEl.addEventListener("click", function () {
+    if (Date.now() > resetArmedUntil) {
+      resetArmedUntil = Date.now() + 4000;
+      resetBtnEl.textContent = "Confirm reset?";
+      announce("Press Reset again to confirm clearing quest progress.");
+      setTimeout(function () {
+        if (Date.now() > resetArmedUntil) resetBtnEl.textContent = "Reset";
+      }, 4100);
+      return;
+    }
+    resetArmedUntil = 0; resetBtnEl.textContent = "Reset";
+    visited = {}; rewardPending = false; rewardShown = false; bonusVisited = false; mfaVisited = false; puzzleSolved = false;
     payoffShown = false; hidePayoff(); tourStep = -1; renderTour();
     try { localStorage.removeItem("portfolioQuestFirstProjectPayoff"); } catch (e) {}
-    try { localStorage.removeItem("portfolioQuestBonus"); localStorage.removeItem("portfolioQuestPuzzle"); } catch (e) {}
+    try { localStorage.removeItem("portfolioQuestBonus"); localStorage.removeItem("portfolioQuestMfa"); localStorage.removeItem("portfolioQuestPuzzle"); } catch (e) {}
     if (chestSpot) { try { localStorage.setItem("portfolioQuestChestLast", chestSpot.x + "," + chestSpot.y); } catch (e) {} chestLast = chestSpot; }
     chestSpot = null; chestOpened = false;
     try {
@@ -1389,8 +1238,13 @@
     saveProgress(); closeDialog(); renderQuest();
   });
   // The visited totals live inside the quest log now; one panel, not two.
-  function toggleQuest() { questPanel.classList.toggle("hidden"); SFX.quest(); }
-  document.getElementById("questToggle").addEventListener("click", toggleQuest);
+  var questToggleEl = document.getElementById("questToggle");
+  function syncQuestToggle() {
+    if (questToggleEl) questToggleEl.setAttribute("aria-expanded",
+      questPanel.classList.contains("hidden") ? "false" : "true");
+  }
+  function toggleQuest() { questPanel.classList.toggle("hidden"); syncQuestToggle(); SFX.quest(); }
+  questToggleEl.addEventListener("click", toggleQuest);
   var nightInit = true;
   function setNight(on) {
     if (!nightInit && on !== night) { if (on) SFX.night(); else SFX.day(); }
@@ -1420,6 +1274,7 @@
     if (b) b.addEventListener("click", function () { SFX.click(); });
   });
   if (VW <= 900) questPanel.classList.add("hidden");
+  syncQuestToggle();
 
   var lastZoomSound = 0;
   function setZoom(z) {
@@ -1439,7 +1294,7 @@
 
   function nearestPlace(maxDist) {
     var best = null, bestDist = 1e9;
-    PLACES.concat([BONUS]).forEach(function (p) {
+    PLACES.concat([BONUS, MFA]).forEach(function (p) {
       var d = Math.hypot(p.x * TILE + 8 - player.x, p.y * TILE + 8 - player.y);
       if (d < bestDist) { bestDist = d; best = p; }
     });
@@ -1447,8 +1302,13 @@
   }
   function enterPlace(entry) {
     if (entry.bonus) {
-      bonusVisited = true;
-      try { localStorage.setItem("portfolioQuestBonus", "1"); } catch (e) {}
+      if (entry.id === "mfa") {
+        mfaVisited = true;
+        try { localStorage.setItem("portfolioQuestMfa", "1"); } catch (e) {}
+      } else {
+        bonusVisited = true;
+        try { localStorage.setItem("portfolioQuestBonus", "1"); } catch (e) {}
+      }
       renderQuest();
       SFX.visit();
       tourAdvance(entry);
@@ -1522,7 +1382,21 @@
   document.addEventListener("keydown", function (e) {
     unlockAudio();
     if (howtoOpen) {
-      if (e.code === "Space" || e.code === "Enter" || e.code === "Escape" || e.code === "KeyH") { e.preventDefault(); hideHowto(); }
+      // Enter/Space activate the focused how-to button natively
+      // (Start playing vs Start short tour); never just dismiss.
+      if ((e.code === "Space" || e.code === "Enter") &&
+          e.target && e.target.closest && e.target.closest("button, a")) return;
+      if (e.code === "Tab") {
+        e.preventDefault();
+        var hBtns = [document.getElementById("howtoTour"), document.getElementById("howtoStart")].filter(Boolean);
+        var hi = hBtns.indexOf(document.activeElement);
+        var hn = e.shiftKey ? (hi <= 0 ? hBtns[hBtns.length - 1] : hBtns[hi - 1])
+          : (hi === -1 || hi === hBtns.length - 1 ? hBtns[0] : hBtns[hi + 1]);
+        if (hn) hn.focus();
+        return;
+      }
+      if (e.code === "Escape" || e.code === "KeyH") { e.preventDefault(); hideHowto(); }
+      else if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = false; }
       return;
     }
     if (placesOpen) {
@@ -1531,8 +1405,23 @@
       return;
     }
     if (dialog) {
-      // Movement keys never leak to the game while a dialog is open;
+      // Movement never leaks to the game while a dialog is open, but
+      // arrow/Page/Home/End keys scroll the dialog text normally;
       // Space/Enter activate the focused link/button natively.
+      if (e.code === "ArrowDown" || e.code === "ArrowUp" || e.code === "PageDown" ||
+          e.code === "PageUp" || e.code === "Home" || e.code === "End") {
+        keys.up = keys.down = false;
+        if (dialogBodyEl) {
+          e.preventDefault();
+          var amt = e.code === "ArrowDown" ? 60 : e.code === "ArrowUp" ? -60
+            : e.code === "PageDown" ? dialogBodyEl.clientHeight * 0.9
+            : e.code === "PageUp" ? -dialogBodyEl.clientHeight * 0.9 : 0;
+          if (e.code === "Home") dialogBodyEl.scrollTop = 0;
+          else if (e.code === "End") dialogBodyEl.scrollTop = dialogBodyEl.scrollHeight;
+          else dialogBodyEl.scrollTop += amt;
+        }
+        return;
+      }
       if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = false; e.preventDefault(); return; }
       if (e.code === "Escape") { e.preventDefault(); closeDialog(); }
       else if (e.code === "Tab") {
@@ -1570,6 +1459,10 @@
     else if (e.key === "0") { setZoom(1); }
   });
   document.addEventListener("keyup", function (e) { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
+  // Losing focus must never leave movement stuck on.
+  function clearMovement() { keys = {}; joyEnd(); player.moving = false; }
+  window.addEventListener("blur", clearMovement);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) clearMovement(); });
   function dialogAdvance() {
     if (!dialog) return;
     if (dialog.mode === "overview" && !dialog.b.contact) doDialogAction("details");
@@ -2598,7 +2491,7 @@
     var cx = f.x * TILE + 8, cy = f.y * TILE + 8;
     ctx.fillStyle = "rgba(0,0,0,0.18)";
     ctx.fillRect(cx - 7, cy + 7, 14, 2);
-    if (visited[f.id]) ctx.globalAlpha = 0.55;
+    if (f.id === "mfa" ? mfaVisited : visited[f.id]) ctx.globalAlpha = 0.55;
     ctx.fillStyle = "#fdfdf5"; ctx.fillRect(cx - 6, cy - 7, 12, 14);
     ctx.strokeStyle = "#1a2233"; ctx.lineWidth = 1;
     ctx.strokeRect(cx - 6, cy - 7, 12, 14);
@@ -2866,17 +2759,24 @@
   // ---- Resize ----
   // ---- Mini-map: terrain, buildings, files, player, and the camera view ----
   var MINITILE = 5; // minimap pixels per world tile
+  var minimapTerrain = null; // cached static terrain, redrawn never
   function drawMinimap() {
     var m = minimapCtx;
     m.setTransform(1, 0, 0, 1, 0, 0);
     m.clearRect(0, 0, 220, 140);
-    for (var ty = 0; ty < ROWS; ty++) {
-      for (var tx = 0; tx < COLS; tx++) {
-        var t = grid[ty][tx];
-        m.fillStyle = t === PATH ? "#e3dbc5" : t === WATER ? "#6db3e8" : t === TREE ? "#2f7a3d" : t === ROCK ? "#9a9a9a" : t === FLOWER ? "#e8a0c0" : "#7fae6a";
-        m.fillRect(tx * MINITILE, ty * MINITILE, MINITILE, MINITILE);
+    if (!minimapTerrain) {
+      minimapTerrain = document.createElement("canvas");
+      minimapTerrain.width = 220; minimapTerrain.height = 140;
+      var tm = minimapTerrain.getContext("2d");
+      for (var ty = 0; ty < ROWS; ty++) {
+        for (var tx = 0; tx < COLS; tx++) {
+          var t = grid[ty][tx];
+          tm.fillStyle = t === PATH ? "#e3dbc5" : t === WATER ? "#6db3e8" : t === TREE ? "#2f7a3d" : t === ROCK ? "#9a9a9a" : t === FLOWER ? "#e8a0c0" : "#7fae6a";
+          tm.fillRect(tx * MINITILE, ty * MINITILE, MINITILE, MINITILE);
+        }
       }
     }
+    m.drawImage(minimapTerrain, 0, 0);
     BLDGS.forEach(function (b) {
       m.fillStyle = buildingVisited(b.bid) ? "#d9a441" : "#17213a";
       m.fillRect((b.x - bldgHalf(b)) * MINITILE, topTile(b) * MINITILE, (b.w || 5) * MINITILE, (b.y - topTile(b) + 1) * MINITILE);
@@ -2910,9 +2810,25 @@
     if (target) {
       var gx = target.x * MINITILE + MINITILE / 2, gy = target.y * MINITILE + MINITILE / 2;
       var qx = player.x / TILE * MINITILE, qy = player.y / TILE * MINITILE;
+      // Route preview: player -> current stop -> remaining tour stops
+      // (or next quest places), faint after the first leg.
+      var preview = [];
+      if (tourStep >= 0) preview = tourStops().slice(tourStep + 1);
+      else preview = QUEST_ORDER.map(placeById).filter(function (p) { return p && !visited[p.id] && p.id !== target.id; }).slice(0, 2);
+      m.strokeStyle = "rgba(246, 215, 67, 0.45)"; m.lineWidth = 1.5; m.setLineDash([2, 3]);
+      m.beginPath(); m.moveTo(gx, gy);
+      preview.forEach(function (p) { m.lineTo(p.x * MINITILE + MINITILE / 2, p.y * MINITILE + MINITILE / 2); });
+      m.stroke();
       m.strokeStyle = "#f6d743"; m.lineWidth = 2; m.setLineDash([4, 3]);
       m.beginPath(); m.moveTo(qx, qy); m.lineTo(gx, gy); m.stroke();
       m.setLineDash([]);
+      preview.forEach(function (p, i) {
+        m.fillStyle = "#f6d743";
+        m.beginPath(); m.arc(p.x * MINITILE + 2.5, p.y * MINITILE + 2.5, 3, 0, Math.PI * 2); m.fill();
+        m.fillStyle = "#17213a"; m.font = "bold 6px system-ui, sans-serif"; m.textAlign = "center";
+        m.fillText(String(i + 2), p.x * MINITILE + 2.5, p.y * MINITILE + 4.5);
+      });
+      m.strokeStyle = "#f6d743";
       m.beginPath(); m.arc(gx, gy, reducedMotion ? 5 : 5 + Math.sin(performance.now() / 300) * 1.5, 0, Math.PI * 2); m.stroke();
     }
     // Camera view rectangle.
@@ -3097,7 +3013,7 @@
     if (!best) return;
     var k = zoom * SCALE;
     var sx = (player.x - camX) * k, sy = (player.y - camY) * k;
-    var label = (tourStep >= 0 ? "Tour " + (tourStep + 1) + "/2: " : "Next: ") + best.label;
+    var label = (tourStep >= 0 ? "Tour " + (tourStep + 1) + "/" + tourStops().length + ": " : "Next: ") + best.label;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.font = "bold 12px system-ui, sans-serif";
     var tw = ctx.measureText(label).width;
@@ -3153,11 +3069,70 @@
   try { howtoSeen = localStorage.getItem("portfolioQuestHowTo") === "1"; } catch (e) {}
   if (!howtoSeen) showHowto();
 
+  // Cached static terrain (tiles + plots + goal): rendered once to an
+  // offscreen canvas; each frame blits the visible region instead of
+  // redrawing ~1,200 tiles. Dynamic sprites still draw per frame.
+  var terrainCache = null;
+  try {
+    terrainCache = document.createElement("canvas");
+    terrainCache.width = WORLD_W; terrainCache.height = WORLD_H;
+    var mainCtx = ctx;
+    ctx = terrainCache.getContext("2d");
+    for (var cty = 0; cty < ROWS; cty++)
+      for (var ctxX = 0; ctxX < COLS; ctxX++) drawTile(grid[cty][ctxX], ctxX, cty);
+    ctx = mainCtx;
+  } catch (e) { terrainCache = null; }
+
+  // Map reachability: BFS from spawn over walkable tiles (water is
+  // swimmable). Every place front/file must be reachable.
+  function reachableTiles() {
+    var seen = {}, queue = [[22, 13]];
+    seen["22,13"] = true;
+    while (queue.length) {
+      var cur = queue.shift();
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var nx = cur[0] + d[0], ny = cur[1] + d[1], key = nx + "," + ny;
+        if (seen[key] || nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return;
+        if (grid[ny][nx] !== WATER && isBlocked(nx, ny)) return;
+        seen[key] = true; queue.push([nx, ny]);
+      });
+    }
+    return seen;
+  }
+  function placeReachable(seen, p) {
+    // A place counts reachable if its tile or any neighbour is.
+    for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+      if (seen[(p.x + dx) + "," + (p.y + dy)]) return true;
+    return false;
+  }
+  // Small read-mostly API for automated tests and debugging.
+  window.PortfolioQuest = {
+    places: PLACES, bonus: BONUS, mfa: MFA, questOrder: QUEST_ORDER,
+    tourStops: function () { return tourStops().map(function (p) { return p.id; }); },
+    tourStep: function () { return tourStep; },
+    visited: function () { return Object.keys(visited); },
+    player: function () { return { x: player.x, y: player.y, moving: player.moving }; },
+    keysDown: function () { return Object.keys(keys).filter(function (k) { return keys[k]; }); },
+    soundOn: function () { return soundOn; },
+    chest: function () { var t = chestTile(); return { spot: t ? { x: t.x, y: t.y } : null, opened: chestOpened }; },
+    isBlocked: isBlocked, collides: collides,
+    unreachable: function () {
+      var seen = reachableTiles();
+      return PLACES.concat([BONUS, MFA]).filter(function (p) { return !placeReachable(seen, p); })
+        .map(function (p) { return p.id; });
+    },
+    teleport: function (tx, ty) { player.x = tx * TILE + 8; player.y = ty * TILE + 8; pan.x = 0; pan.y = 0; }
+  };
+
   // ---- Loop ----
   var last = performance.now();
+  var lastMinimapAt = 0;
   var lastStepDist = 0;
   var wasSwim = false;
   function frame(now) {
+    // Pause work while the tab is hidden; rAF already throttles, this
+    // also stops updates if a frame is delivered anyway.
+    if (document.hidden) { last = now; requestAnimationFrame(frame); return; }
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     player.moving = false;
@@ -3222,11 +3197,17 @@
     ctx.translate(-camX, -camY);
     var x0 = Math.max(0, Math.floor(camX / TILE)), x1 = Math.min(COLS - 1, Math.floor((camX + viewW) / TILE));
     var y0 = Math.max(0, Math.floor(camY / TILE)), y1 = Math.min(ROWS - 1, Math.floor((camY + viewH) / TILE));
-    for (var ty = y0; ty <= y1; ty++) {
-      for (var tx = x0; tx <= x1; tx++) drawTile(grid[ty][tx], tx, ty);
+    if (terrainCache) {
+      ctx.drawImage(terrainCache, 0, 0);
+      drawPlots(); // playground items animate while in use
+      drawGoal();
+    } else {
+      for (var ty = y0; ty <= y1; ty++) {
+        for (var tx = x0; tx <= x1; tx++) drawTile(grid[ty][tx], tx, ty);
+      }
+      drawPlots();
+      drawGoal();
     }
-    drawPlots();
-    drawGoal();
     var drawables = [];
     for (var dty = y0; dty <= y1; dty++) {
       for (var dtx = x0; dtx <= x1; dtx++) {
@@ -3235,7 +3216,7 @@
       }
     }
     BLDGS.forEach(function (b) { drawables.push({ y: b.y, x: b.x, kind: "building", b: b }); });
-    PLACES.forEach(function (p) {
+    PLACES.concat([MFA]).forEach(function (p) {
       if (p.kind === "file") drawables.push({ y: p.y, x: p.x, kind: "file", p: p });
     });
     LAMPS.forEach(function (l) { drawables.push({ y: l.y, x: l.x, kind: "lamp", l: l }); });
@@ -3380,18 +3361,21 @@
       });
       ctx.textAlign = "left";
     }
-    PLACES.forEach(function (p) {
+    PLACES.concat([MFA]).forEach(function (p) {
       if (p.kind !== "file") return;
       var fx = p.x * TILE + 8, fy = p.y * TILE + 8;
       var lx = (fx - camX) * k, ly = (fy - 22 - camY) * k;
       if (lx > -160 && lx < W + 160 && ly > -40 && ly < H + 40) {
-        drawLabelPillScreen(lx, ly, p.label, p.cat, !!visited[p.id], 12);
+        drawLabelPillScreen(lx, ly, p.label, p.cat, p.id === "mfa" ? mfaVisited : !!visited[p.id], 12);
       }
     });
     drawPlayAffordances(now);
     drawGoalBanner(now);
     drawGuideArrow(now);
-    if (!minimapWrap.classList.contains("collapsed")) drawMinimap();
+    // Mini-map at ~15fps is plenty and far cheaper than every frame.
+    if (!minimapWrap.classList.contains("collapsed") && now - lastMinimapAt >= 66) {
+      lastMinimapAt = now; drawMinimap();
+    }
     // First fully drawn frame: the game is alive, so the static
     // loading screen can go away. If the script died before this,
     // the screen stays as the failure notice.

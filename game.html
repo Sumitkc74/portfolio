@@ -10,7 +10,7 @@
 <link rel="icon" type="image/x-icon" href="images/favicon.ico">
 <link rel="apple-touch-icon" href="images/favicon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="game.css?v=20261222">
+<link rel="stylesheet" href="game.css?v=20261231">
 </head>
 <body>
 <canvas id="gameCanvas" tabindex="0" aria-label="Full-screen town map. Use WASD or arrow keys, or the bottom-left joystick, to walk. Click a building or stand next to it and press Space to enter it."></canvas>
@@ -19,14 +19,17 @@
   <div class="load-spinner" aria-hidden="true"></div>
   <div class="load-text">Loading the town…</div>
   <div class="load-note">If this screen stays, the game didn't load. Try refreshing the page.</div>
+  <a id="loadRetry" href="game.html">Retry loading</a>
 </div>
 
 <div id="topLeft">
   <a id="backLink" href="index.html">&larr; Portfolio</a>
+  <a id="resumeLink" href="Sumit_KC_Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a>
+  <a id="contactLink" href="index.html#contact">Contact</a>
   <button type="button" id="howtoBtn" aria-label="Show how to play">How to play</button>
   <button type="button" id="tourBtn" aria-label="Start short tour">Short tour</button>
   <button type="button" id="nightToggle" aria-label="Toggle night mode" aria-pressed="false">Night</button>
-  <button type="button" id="soundToggle" aria-label="Toggle sound" aria-pressed="true">Mute</button>
+  <button type="button" id="soundToggle" aria-label="Toggle sound" aria-pressed="false">Sound</button>
 </div>
 
 <div id="topRight">
@@ -39,8 +42,8 @@
     </aside>
   </div>
   <div id="questCol">
-    <button type="button" id="questToggle" aria-label="Toggle quest log">Quest</button>
-    <aside id="questPanel" class="hud-panel hidden" aria-label="Quest log">
+    <button type="button" id="questToggle" aria-label="Toggle quest log" aria-expanded="true" aria-controls="questPanel">Quest</button>
+    <aside id="questPanel" class="hud-panel" aria-label="Quest log">
       <div class="quest-head">
         <h2>Quest log</h2>
         <button type="button" id="resetBtn" class="btn-small">Reset</button>
@@ -48,12 +51,19 @@
       <div class="quest-visited">
         <div class="visited-head"><span>Visited</span><span><span id="totalVisited">0</span>/<span id="totalBuildings">15</span></span></div>
         <div id="counterLines"></div>
+        <p id="questEstimate">Full quest: about 10&ndash;15 minutes. Short tour: about 1&ndash;2 minutes.</p>
       </div>
     </aside>
   </div>
 </div>
 
 <div id="hint">WASD / arrows / joystick to move &middot; Drag to look around &middot; Space / tap to open &middot; H for help</div>
+
+<div id="tourBar" hidden>
+  <span id="tourBarText" role="status"></span>
+  <button type="button" id="tourSkip">Skip stop</button>
+  <button type="button" id="tourEnd">End tour</button>
+</div>
 
 <div id="minimapWrap" aria-label="Mini-map">
   <div id="minimapHead"><span>Map</span><button type="button" id="minimapToggle" aria-label="Collapse mini-map">&minus;</button></div>
@@ -66,7 +76,7 @@
     <li><b>Move:</b> WASD / arrows, or the joystick.</li>
     <li><b>Open / play / pet / kick:</b> tap it, or Space when the prompt shows.</li>
     <li><b>Quest:</b> the gold arrow suggests a route; visit all 15 places in any order. Progress is saved; Reset restarts. The Places button lists every place.</li>
-    <li><b>Short on time?</b> Start the short tour: the gold arrow guides you to the Developer Workshop, then Learn to Drive. You can exit anytime; the full 15-place hunt is optional.</li>
+    <li><b>Short on time?</b> Start the short tour (about 1&ndash;2 minutes): Developer Workshop, Learn to Drive, CarePolicyGuard, Experience, then R&eacute;sum&eacute; and Contact. Skip any stop or exit anytime; free exploration stays available and the full 15-place hunt (about 10&ndash;15 minutes) is optional.</li>
     <li><b>Look:</b> drag to pan, pinch or +/&minus; to zoom, Center to return.</li>
     <li><b>Night / sound:</b> use the Night and Mute buttons.</li>
   </ul>
@@ -108,6 +118,11 @@
 
 <div id="srAnnouncer" class="sr-only" aria-live="polite"></div>
 
-<script src="game.js?v=20261226"></script>
+<script src="project-data.js?v=20261231"></script>
+<script src="game-world.js?v=20261231"></script>
+<script src="game-places.js?v=20261231"></script>
+<script src="game-audio.js?v=20261231"></script>
+<script src="game-storage.js?v=20261231"></script>
+<script src="game.js?v=20261231"></script>
 </body>
 </html>

@@ -51,7 +51,7 @@ a { color: #9db4ff; }
   position: fixed;
   top: 12px;
   right: 12px;
-  z-index: 10;
+  z-index: 20;
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -328,7 +328,7 @@ button, a { touch-action: manipulation; }
 #howtoTour { margin-bottom: 8px; }
 @media (max-width: 640px) {
   #visitedCounter { display: inline-flex; }
-  #topLeft { max-width: calc(100vw - 238px - var(--safe-left) - var(--safe-right)); }
+  #topLeft { max-width: calc(100vw - 170px - var(--safe-left) - var(--safe-right)); gap: 6px; }
   #placesPanel { width: min(264px, calc(100vw - 24px)); }
 }
 @media (max-width: 640px), (pointer: coarse) {
@@ -446,4 +446,47 @@ body.night #petToast { background: rgba(8, 14, 32, 0.96); }
 #petToast[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   #petToast { animation: dialogIn 0.2s ease-out; }
+}
+
+/* ---- Quest review batch (Dec 30) ---- */
+#resumeLink, #contactLink {
+  background: rgba(23, 33, 58, 0.88); color: #fff; border: 2px solid #d9a441;
+  border-radius: 10px; padding: 9px 13px; font-size: 14px; font-weight: 700;
+  text-decoration: none; cursor: pointer; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+body.night #resumeLink, body.night #contactLink { background: rgba(8, 14, 32, 0.94); }
+#topLeft { gap: 10px; }
+#loadRetry {
+  color: #17213a; background: #f6d743; border-radius: 10px; padding: 12px 20px;
+  font-weight: 800; text-decoration: none; min-height: 44px; pointer-events: auto;
+  visibility: hidden; animation: loadRetryIn 0.1s linear 5s forwards;
+}
+@keyframes loadRetryIn { to { visibility: visible; } }
+#tourBar {
+  position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
+  bottom: calc(64px + var(--safe-bottom)); display: flex; gap: 10px; align-items: center;
+  background: rgba(23, 33, 58, 0.94); color: #fff; border: 2px solid #d9a441;
+  border-radius: 14px; padding: 10px 14px; max-width: calc(100vw - 24px); flex-wrap: wrap;
+  justify-content: center; font-size: 14px; font-weight: 700;
+}
+#tourBar[hidden] { display: none; }
+#tourBar button {
+  min-height: 44px; padding: 10px 16px; border-radius: 10px; cursor: pointer;
+  background: transparent; color: #fff; border: 2px solid #fff; font-weight: 700; font-size: 14px;
+}
+#questEstimate { margin: 8px 0 0; font-size: 13px; color: #c8d0e0; line-height: 1.45; }
+.places-group { margin: 10px 0 2px; font-size: 12px; font-weight: 800; letter-spacing: 0.8px;
+  text-transform: uppercase; color: #f6d743; }
+.place-btn.visited { background: rgba(217, 164, 65, 0.25); border-color: #d9a441; color: #ffe9a8; }
+.place-btn:not(.visited) { opacity: 0.92; }
+.dialog-shot { display: block; width: 100%; height: auto; border-radius: 8px;
+  border: 2px solid rgba(23, 33, 58, 0.35); margin: 0 0 12px; }
+body.night .dialog-shot { border-color: rgba(242, 244, 251, 0.4); }
+@media (max-width: 640px), (pointer: coarse) {
+  #resumeLink, #contactLink { padding: 8px 10px; font-size: 13px; }
+  #topLeft { gap: 8px; }
+  #tourBar { bottom: calc(128px + var(--safe-bottom)); width: calc(100vw - 24px); }
+  #dialogActions { gap: 12px; }
+  .place-btn { min-height: 48px; padding: 12px; }
 }

@@ -466,6 +466,20 @@
   // so a repeat gets a brief follow-up instead of the identical answer.
   const answerCounts = new Map();
   let scopeCount = 0;
+
+  // Demo/case-study/GitHub links come from shared project-data.js, so
+  // robot answers cannot drift from homepage cards or Quest dialogs.
+  function projectLinks(key) {
+    const map = { parallax: 'parallax', mealmate: 'mealmate', 'learn-to-drive': 'drive',
+      carepolicyguard: 'care', ecovate: 'ecovate', linguoai: 'linguo', spam: 'spam', mfa: 'mfa' };
+    const pr = (window.PORTFOLIO_PROJECTS || {})[map[key]];
+    if (!pr) return '';
+    const parts = [];
+    if (pr.demo) parts.push('Live demo: ' + pr.demo);
+    if (pr.caseStudy) parts.push('Case study: ' + pr.caseStudy);
+    if (pr.github) parts.push('GitHub: ' + pr.github);
+    return parts.length ? ' ' + parts.join(' · ') : '';
+  }
   function ask(question) {
     const q = question.trim().slice(0, 400);
     if (!q || busy) return;
@@ -489,7 +503,7 @@
       const index = topicKeys.indexOf(key);
       const seen = answerCounts.get(key) || 0;
       answerCounts.set(key, seen + 1);
-      answer = seen === 0 ? topics[index][1]
+      answer = seen === 0 ? topics[index][1] + projectLinks(key)
         : seen === 1 ? followUps[index]
         : repeatAgainReplies[(seen - 2) % repeatAgainReplies.length];
     } else {

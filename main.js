@@ -2,6 +2,22 @@
 document.querySelectorAll('[data-availability]').forEach((el) => {
   if (new Date() >= new Date(2027, 0, 4)) el.textContent = 'Available now';
 });
+
+// Shared project data (project-data.js) wins for demo/case-study/GitHub
+// links, so homepage cards cannot drift from Quest/robot. Static hrefs
+// stay as the no-JS fallback.
+(() => {
+  const projects = window.PORTFOLIO_PROJECTS || {};
+  document.querySelectorAll('[data-project][data-project-link]').forEach((el) => {
+    const pr = projects[el.dataset.project];
+    const url = pr && pr[el.dataset.projectLink];
+    if (!url) return;
+    if (el.tagName === 'A') el.setAttribute('href', url);
+    if (el.dataset.demoUrl) el.dataset.demoUrl = url;
+    if (el.dataset.copyUrl) el.dataset.copyUrl = url;
+  });
+})();
+
 // Trusted Types policy for CSP compliance
 if (window.trustedTypes && trustedTypes.createPolicy) {
   trustedTypes.createPolicy('default', {
@@ -1419,7 +1435,7 @@ document.querySelectorAll('.featured-projects-grid').forEach((grid) => {
     if (loading || ready) return;
     loading = true;
     const script = document.createElement('script');
-    script.src = 'portfolio-chat.js?v=20261228';
+    script.src = 'portfolio-chat.js?v=20261231';
     script.onload = () => {
       loading = false;
       ready = true;
