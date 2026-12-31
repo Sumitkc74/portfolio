@@ -12,7 +12,13 @@ document.querySelectorAll('[data-availability]').forEach((el) => {
     const pr = projects[el.dataset.project];
     const url = pr && pr[el.dataset.projectLink];
     if (!url) return;
-    if (el.tagName === 'A') el.setAttribute('href', url);
+    if (el.tagName === 'A') {
+      // Preserve an in-page fragment from the static href (e.g.
+      // case-study.html#benchmarks-and-methodology) when the shared
+      // URL has none — overwriting it dropped deep links.
+      const hash = (el.getAttribute('href') || '').split('#')[1];
+      el.setAttribute('href', hash && !url.includes('#') ? url + '#' + hash : url);
+    }
     if (el.dataset.demoUrl) el.dataset.demoUrl = url;
     if (el.dataset.copyUrl) el.dataset.copyUrl = url;
   });

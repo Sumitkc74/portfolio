@@ -254,3 +254,40 @@ test('homepage screenshots are driven by shared project-data', async ({ page, br
   for (const [src, alt] of statics) { expect(src).toMatch(/^images\/.+\.jpg$/); expect(alt.length).toBeGreaterThan(10); }
   await ctx.close();
 });
+
+test('Dec31: fragment deep link, hero actions, positioning, maturity, skills tiers', async ({ page }) => {
+  await page.goto('/index.html');
+  const frag = page.locator('a[href*="#benchmarks-and-methodology"]');
+  await expect(frag).toHaveAttribute('href', 'carepolicyguard-case-study.html#benchmarks-and-methodology');
+  await expect(page.locator('.hero-links a[href="#projects"]')).toHaveText(/View Projects/);
+  await expect(page.locator('.hero-links a[href="Sumit_KC_Resume.pdf"]')).toHaveText(/View Resume/);
+  await expect(page.locator('.hero-role')).toContainText('Backend & Full-Stack Systems');
+  await expect(page.locator('.evidence-note')).toContainText('self-reported');
+  await expect(page.locator('.carousel-names')).toContainText('Parallax-Eval');
+  await expect(page.locator('#carouselCounter')).toBeVisible();
+  for (const label of ['Deployed personal project','Research prototype','Academic team project','Hackathon team project'])
+    await expect(page.locator('.project-category-tag', { hasText: label }).first()).toBeVisible();
+  for (const tier of ['Core professional expertise','Used in substantial projects','Additional familiarity'])
+    await expect(page.locator('.skill-title', { hasText: tier })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('locks prevent double-booking');
+  await expect(page.locator('body')).toContainText('Preliminary evaluation only');
+});
+
+test('Dec31: parallax metadata and shared metrics consistency', async ({ page, request }) => {
+  const html = await (await request.get('/parallax-eval-case-study.html')).text();
+  expect(html).not.toContain('200 pairs');
+  expect((html.match(/200 prompts comprising 100/g) || []).length).toBeGreaterThanOrEqual(3);
+  await page.goto('/index.html');
+  const metrics = await page.evaluate(() => Object.fromEntries(
+    Object.entries(window.PORTFOLIO_PROJECTS).map(([k, v]) => [k, v.metrics || ''])));
+  expect(metrics.care).toContain('33/78');
+  expect(metrics.mealmate).toContain('Preliminary');
+  expect(metrics.drive).toContain('parallel-process');
+});
+
+test('Dec31: external links well-formed (no live fetch in CI)', async ({ page }) => {
+  await page.goto('/index.html');
+  const bad = await page.evaluate(() => [...document.querySelectorAll('a[href^="http"]')]
+    .map(a => a.href).filter(h => { try { new URL(h); return false; } catch { return true; } }));
+  expect(bad).toEqual([]);
+});

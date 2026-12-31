@@ -11,19 +11,19 @@
   const availabilityPhrase = new Date() >= new Date(2027, 0, 4) ? 'available now' : 'available from January 4, 2027';
   const topics = [
     [/parallax|paralax|nepali|benchmark/i,
-      'Parallax-Eval is a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages. Benchmark v2 (200 prompts comprising 100 English–Nepali pairs, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.'],
+      'Parallax-Eval is a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis, plus optional lexical policy lookup (off by default) to investigate safety differences across languages.'],
     [/mealmate|pantry|recipe/i,
-      'MealMate.ai is a team meal-planning app with pantry, planner, and grocery tools. Sumit built the RAG service, API connections, React pantry interface, and assistant integration. It recorded zero allergen violations across six assistant test scenarios, and its recommender ranked the expected recipe in the top five on every leave-one-out test across 64 recipes.'],
+      'MealMate.ai is a team meal-planning app with pantry, planner, and grocery tools. Sumit built the RAG service, API connections, React pantry interface, and assistant integration.'],
     [/learntodrive|learndrive|learn2drive|driving|lesson/i,
-      'Learn to Drive is a solo driving-school platform for Nepal: 29 schools in the demo directory, enrollment, lesson booking, and waitlists with 24-hour seat offers, plus English/Nepali timed mock exams with a Gemini tutor. The live demo runs in practice mode with simulated payments.'],
+      'Learn to Drive is a solo driving-school platform for Nepal: 29 schools in the demo directory, enrollment, lesson booking, and waitlists with 24-hour seat offers, plus English/Nepali timed mock exams with a Gemini tutor.'],
     [/carepolicyguard|careguardpolicy|carepolicy|careguard|policyguard|guardpolicy|coverage|medicare/i,
-      'CarePolicyGuard checks records against Medicare coverage rules using deterministic rules and verification agents, deferring ambiguous decisions for human review. On 84 author-written synthetic cases (v140) it made 59 correct decisions, referred 25 for human review, with zero false approvals or denials — synthetic scope, not clinical or held-out validation.'],
+      'CarePolicyGuard checks records against Medicare coverage rules using deterministic rules and verification agents, deferring ambiguous decisions for human review. Its strength is the evidence-verification architecture and evaluation methodology.'],
     [/ecovate|recycle|reuse|sustainab/i,
       'EcoVate is a team hackathon project: photograph packaging and coordinated AI agents identify the material and suggest feasible DIY reuse projects. Completed projects are verified from a photo showing a server-issued challenge code before points are awarded. Sumit built the multi-agent coordination layer.'],
     [/linguo|flashcard/i,
       'LinguoAI is a team mobile app for language learning. Sumit built the Gemma/Ollama AI integration generating word, alphabet, and speaking cards with translations.'],
     [/spam|classifier|svm/i,
-      'The AI-Powered Spam Detection project compared six classifiers; Linear SVM performed best at 98.2% accuracy on an 80/20 held-out test split (random_state=42) of the spam.csv SMS dataset (5,572 messages; 5,169 after deduplication). Sumit did the best-model analysis and GridSearchCV fine-tuning (5-fold, F1-scored) for higher spam recall.'],
+      'The AI-Powered Spam Detection project compared six classifiers. Sumit did the best-model analysis and GridSearchCV fine-tuning (5-fold, F1-scored) for higher spam recall.'],
     [/multifactor|mfa|duo|otp|twofactor|2fa/i,
       'The Multi-Factor Auth System is a team mobile app with bcrypt password login and Duo Security SMS passcode verification, backed by Flask and MongoDB. Sumit built the Expo client, registration, and Duo provisioning and OTP flow.'],
     [/certif|credential|microsoft|azure|fabric|sql ai/i,
@@ -39,7 +39,7 @@
     [/project/i,
       'Featured projects: Learn to Drive and CarePolicyGuard, then Parallax-Eval, MealMate.ai, and EcoVate in the project carousel — plus LinguoAI, Spam Detection, and Multi-Factor Auth under More Projects. Ask me about any of them.'],
     [/skill|stack|language|tech/i,
-      'Sumit works across full-stack web (React, Node.js, Laravel), Python and FastAPI, Flutter mobile, AWS and Azure cloud, and applied AI including RAG and multi-agent systems. The Skills section has the full list.'],
+      'Sumit is a Software Engineer focused on backend and full-stack systems (React, Node.js, Laravel, Python/FastAPI, PostgreSQL, AWS), with applied AI — RAG, multi-agent systems, LLM evaluation — as a specialization. The Skills section tiers core expertise, project technologies, and familiarity.'],
     [/education|degree|master|university|study/i,
       'Sumit completed an M.S. in Computer Science at City University of Seattle (December 2026), after a bachelor’s at Informatics College Pokhara.'],
     [/quest|game|play/i,
@@ -475,6 +475,7 @@
     const pr = (window.PORTFOLIO_PROJECTS || {})[map[key]];
     if (!pr) return '';
     const parts = [];
+    if (pr.metrics) parts.push(pr.metrics);
     if (pr.demo) parts.push('Live demo: ' + pr.demo);
     if (pr.caseStudy) parts.push('Case study: ' + pr.caseStudy);
     if (pr.github) parts.push('GitHub: ' + pr.github);
