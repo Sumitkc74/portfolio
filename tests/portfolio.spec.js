@@ -209,3 +209,48 @@ test('robot prompt, availability text, case-study selector and order', async ({ 
   });
   expect(order).toEqual([...order].sort((a, b) => a - b));
 });
+
+test('homepage screenshots are driven by shared project-data', async ({ page, browser }) => {
+  const shots = await page.evaluate(() =>
+    [...document.querySelectorAll('img[data-project][data-project-shot]')].map((img) => {
+      const pr = window.PORTFOLIO_PROJECTS[img.dataset.project];
+      const fig = img.closest('figure[data-screenshot-url]');
+      return { id: img.dataset.project, src: img.getAttribute('src'), alt: img.alt,
+        w: img.getAttribute('width'), h: img.getAttribute('height'),
+        homeShot: pr.homeShot, homeShotAlt: pr.homeShotAlt,
+        homeShotW: String(pr.homeShotW), homeShotH: String(pr.homeShotH),
+        figure: fig ? fig.dataset.screenshotUrl : null };
+    }));
+  // 8 cards; carousel clones add duplicate parallax/ecovate imgs.
+  expect(new Set(shots.map((s) => s.id)).size).toBe(8);
+  for (const s of shots) {
+    expect(s.src, s.id).toBe(s.homeShot);
+    expect(s.alt, s.id).toBe(s.homeShotAlt);
+    expect(s.w, s.id).toBe(s.homeShotW);
+    expect(s.h, s.id).toBe(s.homeShotH);
+    if (s.figure) expect(s.figure, s.id).toBe(s.homeShot);
+  }
+  // Proof it is data-driven, not just matching static HTML: change the
+  // shared data and the card + lightbox figure follow.
+  await page.route('**/project-data.js*', async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()).replace(
+      'images/carepolicyguard-decision.jpg', 'images/carepolicyguard-entry.jpg');
+    await route.fulfill({ response: res, body });
+  });
+  await page.goto('/index.html');
+  const care = page.locator('img[data-project="care"][data-project-shot]');
+  await expect(care).toHaveAttribute('src', 'images/carepolicyguard-entry.jpg');
+  await expect(care.locator('xpath=ancestor::figure[1]'))
+    .toHaveAttribute('data-screenshot-url', 'images/carepolicyguard-entry.jpg');
+  // No-JS: static src/alt fallback still present for every card.
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const noJs = await ctx.newPage();
+  await noJs.goto('/index.html');
+  const statics = await noJs.evaluate(() =>
+    [...document.querySelectorAll('img[data-project][data-project-shot]')]
+      .map((img) => [img.getAttribute('src'), img.alt]));
+  expect(statics).toHaveLength(8);
+  for (const [src, alt] of statics) { expect(src).toMatch(/^images\/.+\.jpg$/); expect(alt.length).toBeGreaterThan(10); }
+  await ctx.close();
+});

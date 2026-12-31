@@ -4,8 +4,8 @@ document.querySelectorAll('[data-availability]').forEach((el) => {
 });
 
 // Shared project data (project-data.js) wins for demo/case-study/GitHub
-// links, so homepage cards cannot drift from Quest/robot. Static hrefs
-// stay as the no-JS fallback.
+// links and card screenshots, so homepage cards cannot drift from
+// Quest/robot. Static hrefs/src/alt stay as the no-JS fallback.
 (() => {
   const projects = window.PORTFOLIO_PROJECTS || {};
   document.querySelectorAll('[data-project][data-project-link]').forEach((el) => {
@@ -15,6 +15,16 @@ document.querySelectorAll('[data-availability]').forEach((el) => {
     if (el.tagName === 'A') el.setAttribute('href', url);
     if (el.dataset.demoUrl) el.dataset.demoUrl = url;
     if (el.dataset.copyUrl) el.dataset.copyUrl = url;
+  });
+  document.querySelectorAll('img[data-project][data-project-shot]').forEach((img) => {
+    const pr = projects[img.dataset.project];
+    if (!pr || !pr.homeShot) return;
+    img.setAttribute('src', pr.homeShot);
+    if (pr.homeShotAlt) img.setAttribute('alt', pr.homeShotAlt);
+    if (pr.homeShotW) img.setAttribute('width', pr.homeShotW);
+    if (pr.homeShotH) img.setAttribute('height', pr.homeShotH);
+    const figure = img.closest('figure[data-screenshot-url]');
+    if (figure) figure.dataset.screenshotUrl = pr.homeShot;
   });
 })();
 

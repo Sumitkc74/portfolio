@@ -264,3 +264,25 @@ test('audio unavailable: sound toggle and interactions do not break game', async
   await page.keyboard.press('Escape');
   await expect(page.locator('#visitedCounter')).toHaveText('1/15');
 });
+
+test('split modules load; zoom controls and keyboard zoom work', async ({ page }) => {
+  await openGame(page);
+  const mods = await page.evaluate(() => ({
+    camera: typeof window.QuestCamera.create,
+    renderer: typeof window.QuestRenderer.create,
+    input: typeof window.QuestInput.create,
+  }));
+  expect(mods).toEqual({ camera: 'function', renderer: 'function', input: 'function' });
+  const before = await page.locator('#zoomLabel').textContent();
+  await page.locator('#zoomIn').click();
+  await expect(page.locator('#zoomLabel')).not.toHaveText(before);
+  await page.locator('#zoomLabel').click();
+  await expect(page.locator('#zoomLabel')).toHaveText('100%');
+  await page.locator('#gameCanvas').focus();
+  await page.keyboard.press('+');
+  await expect(page.locator('#zoomLabel')).toHaveText('125%');
+  await page.keyboard.press('0');
+  await expect(page.locator('#zoomLabel')).toHaveText('100%');
+  await page.locator('#centerBtn').click(); // recentre must not break the frame loop
+  await expect(page.locator('#loadScreen')).toBeHidden();
+});
