@@ -1485,3 +1485,5 @@ document.querySelectorAll('.featured-projects-grid').forEach((grid) => {
     }, 8000);
   });
 })();
+
+document.querySelectorAll('[data-current-year]').forEach(e=>e.textContent=new Date().getFullYear());

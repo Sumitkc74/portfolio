@@ -25,8 +25,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap"><a class="logo" href="index.html">Sumit K C</a>
-<nav aria-label="Site"><a href="index.html#projects">&larr; Projects</a><a class="hide-sm" href="index.html">Home</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="./">Sumit K C</a>
+<nav aria-label="Site"><a href="./#projects">&larr; Projects</a><a class="hide-sm" href="./">Home</a></nav></div></header>
 <main id="main"><div class="wrap">
 <span class="eyebrow">Technical article</span>
 <h1>Evidence verification for LLM prior-authorization review</h1>
@@ -34,7 +34,7 @@
 <ul class="meta"><li>LLM grounding</li><li>Exact-quote verification</li><li>Abstention</li><li>CarePolicyGuard</li></ul>
 
 
-<p class="caption">A technical article about the evidence-verification design in <a href="carepolicyguard-case-study.html">CarePolicyGuard</a>. All results cited are from author-written synthetic cases; this is an engineering write-up, not clinical validation.</p>
+<p class="caption">A technical article about the evidence-verification design in <a href="carepolicyguard-case-study">CarePolicyGuard</a>. All results cited are from author-written synthetic cases; this is an engineering write-up, not clinical validation.</p>
 
 <h2>The failure mode: fluent, confident, invented</h2>
 <p>Ask a language model whether a prior-authorization request meets policy, and it will usually answer in the most dangerous possible format: a clear decision, a cited criterion, and a supporting quote from the clinical note. The problem is that any of the three can be fabricated. The criterion may not exist in the policy. The quote may be a paraphrase presented as verbatim. The decision may follow from evidence that was never in the note.</p>
@@ -59,7 +59,7 @@ if no verified evidence remains:
 
 <h2>Why abstention is a feature, not a failure</h2>
 <p>Most benchmarks score a system on how often it is right, which quietly rewards guessing. In prior authorization the error costs are asymmetric: a false approval and a false denial both cause real harm, while a referral costs a human some minutes. So the system is allowed — encouraged — to say "I cannot verify this" and hand the case over.</p>
-<p>That choice shows up directly in the v140 numbers. On 84 author-written synthetic vignettes, the agentic system (rules + retrieval + verified LLM evidence) got 59/84 correct, against 41/84 for the deterministic-only baseline. 25 cases were referred to human review. There were 0 false approvals and 0 false denials, and no ungrounded claims were observed in this benchmark. The referrals are not hidden inside the accuracy number; they are the mechanism that keeps the error counts at zero.</p>
+<p>That choice shows up directly in the v140 numbers. On 84 author-written synthetic vignettes, the agentic system (rules + retrieval + verified LLM evidence) got 59/84 correct, against 47/84 for the comparable declarative 131-concept baseline. 25 cases were referred to human review. There were 0 false approvals and 0 false denials, and no ungrounded claims were observed in this benchmark. The referrals are not hidden inside the accuracy number; they are the mechanism that keeps the error counts at zero.</p>
 
 <h2>What exact verification does not solve</h2>
 <ul>
@@ -74,12 +74,12 @@ if no verified evidence remains:
 
 <h2>The generalisable lesson</h2>
 <p>Wherever an LLM's output must be grounded in a source — policy, contracts, medical notes, documentation — "ask it to cite" is not a control. The control is a mechanical check the model cannot influence, plus a defined behaviour (abstain, refer, escalate) for when the check fails. Fluency is the model's job; proof is the system's.</p>
-<p>Full project details: <a href="carepolicyguard-case-study.html">CarePolicyGuard case study</a>.</p>
+<p>Full project details: <a href="carepolicyguard-case-study">CarePolicyGuard case study</a>.</p>
 
-<a class="back" href="index.html#projects">&larr; Back to projects</a>
+<a class="back" href="./#projects">&larr; Back to projects</a>
 </div></main>
 <footer><div class="wrap"><span>&copy; 2026 Sumit K C — Built with care</span>
-<nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="cookies.html">Cookie Policy</a></nav>
+<nav aria-label="Legal"><a href="privacy">Privacy Policy</a><a href="terms">Terms of Use</a><a href="cookies">Cookie Policy</a></nav>
 </div></footer>
 </body>
 </html>

@@ -2848,3 +2848,9 @@
 @media (max-width:720px){.carousel-names{display:none}}
 .skills-tiers{grid-template-columns:repeat(3,1fr)}
 @media (max-width:900px){.skills-tiers{grid-template-columns:1fr}}
+
+.skill-groups p{margin:0 0 12px}.skill-groups strong{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}.skill-groups span{color:var(--muted);font-size:13.5px;line-height:1.6}
+.screenshot-date{position:absolute;right:10px;bottom:10px;background:rgba(23,33,58,.82);color:#fff;font-size:11px;padding:3px 7px;border-radius:999px}
+.project-featured-media{position:relative}
+.featured-projects-grid .card-footer{align-items:stretch}.featured-projects-grid .card-footer .btn{display:inline-flex;align-items:center}
+.hero-links .btn-primary,.hero-links .btn-secondary[href$=".pdf"]{font-weight:700}

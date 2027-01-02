@@ -146,7 +146,7 @@
         <span>MS CS Dec 2026 &bull; 4.0 GPA &bull; <span data-availability>Available from Jan 4, 2027</span></span>
       </div>
       <p class="hero-desc">
-        I build backend and full-stack systems — production web platforms, payment and booking flows — with applied AI as a specialization.
+        I ship payment, booking and bilingual learning systems end to end — and publish the evaluation limits alongside the results.
       </p>
       <div class="hero-links">
         <a href="#projects" class="btn btn-primary">
@@ -169,7 +169,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
           GitHub
         </a>
-        <a href="game.html" class="btn btn-ghost" aria-label="Play Portfolio Quest">
+        <a href="game" class="btn btn-ghost" aria-label="Play Portfolio Quest">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>
           Play Portfolio Quest
         </a>
@@ -325,7 +325,7 @@
             <!-- Featured: Learn to Drive -->
               <div class="project-card has-featured-media">
                 <figure class="project-featured-media" data-screenshot-url="images/learn-to-drive-home.jpg">
-                  <img draggable="false" src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page: licence exam practice, school directory, and lesson booking entry points" loading="lazy" decoding="async" width="960" height="499" data-project="drive" data-project-shot />
+                  <img draggable="false" src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page: licence exam practice, school directory, and lesson booking entry points" loading="lazy" decoding="async" width="960" height="499" data-project="drive" data-project-shot /><span class="screenshot-date">Screenshot: Dec 29, 2026</span>
                   <span class="project-category-tag">Deployed personal project</span>
                 </figure>
                 <div class="project-title-row"><h3 class="project-name">Learn to Drive</h3><span class="project-team-tag">Solo Project</span></div>
@@ -333,8 +333,8 @@
                 <p class="project-desc">Driving-school booking and licence-exam platform for Nepal</p>
                 <ul class="project-bullets">
                   <li>Laravel/PostgreSQL with web and Flutter clients for learners, schools, instructors, and admins; 29 schools with booking, packages, and scheduling.</li>
-                  <li>Transactions, constraints, and locks are designed to prevent double-booking; cancellations trigger 24-hour waitlist offers. 1,292 backend test methods; CI on SQLite and PostgreSQL 16 — a true parallel-process concurrency test is still pending, so this is not yet an unconditional guarantee.</li>
-                  <li>1,170 English/Nepali practice questions (live count, Dec 29, 2026), timed mock tests, and a Gemini tutor; human-reviewed by me (single rater). Practice mode with simulated payments.</li>
+                  <li>Five true parallel-process PostgreSQL race scenarios (last seat, duplicate submit, overlap, instructor/vehicle, waitlist) run in CI; Jan 1, 2027 snapshot: 1,563/1,571 tests passed, 91.08% line coverage. <a href="https://github.com/Sumitkc74/learn_to_drive/actions/runs/53064023274" target="_blank" rel="noopener noreferrer">CI evidence</a>.</li>
+                  <li>1,170 English/Nepali practice questions; independent human review of 441 sampled entries (disputed answers remain). Practice mode, simulated payments.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">Flutter</span><span class="tag">Laravel</span>
@@ -369,7 +369,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                     Live Demo
                   </a>
-                  <a href="learn-to-drive-case-study.html" class="btn btn-dark project-case-study-btn" aria-label="Case study: Learn to Drive" data-project="drive" data-project-link="caseStudy">
+                  <a href="learn-to-drive-case-study" class="btn btn-dark project-case-study-btn" aria-label="Case study: Learn to Drive" data-project="drive" data-project-link="caseStudy">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
                     Case study
                   </a>
@@ -386,7 +386,7 @@
             <!-- Featured: CarePolicyGuard -->
               <div class="project-card has-featured-media">
               <figure class="project-featured-media" data-screenshot-url="images/carepolicyguard-decision.jpg">
-                  <img draggable="false" src="images/carepolicyguard-decision.jpg" alt="CarePolicyGuard synthetic decision: prior-auth documentation alert citing missing NCD-20.4 evidence, with a suggested addendum action for human review" loading="lazy" decoding="async" width="960" height="540" data-project="care" data-project-shot />
+                  <img draggable="false" src="images/carepolicyguard-decision.jpg" alt="CarePolicyGuard synthetic decision: prior-auth documentation alert citing missing NCD-20.4 evidence, with a suggested addendum action for human review" loading="lazy" decoding="async" width="960" height="540" data-project="care" data-project-shot /><span class="screenshot-date">Screenshot: Dec 2026</span>
                   <span class="project-category-tag">Research prototype</span>
                 </figure>
                 <div class="project-title-row"><h3 class="project-name">CarePolicyGuard</h3><span class="project-team-tag">Solo Project</span></div>
@@ -394,8 +394,8 @@
                 <p class="project-desc">Evidence-verification architecture for prior-authorization review — a research prototype, not a validated clinical system</p>
                 <ul class="project-bullets">
                   <li>FastAPI system combining deterministic clinical rules with local-LLM verification agents to check clinical evidence against CMS Medicare coverage determinations (NCD/LCD).</li>
-                  <li>59/84 correct on author-written synthetic cases (v140), 25 referred to human review, 0 false approvals. Not clinical or held-out validation.</li>
-                  <li>Weaker on a frozen external set: 33/78 concordant, 3/14 false approvals. <a href="carepolicyguard-case-study.html#benchmarks-and-methodology" data-project="care" data-project-link="caseStudy">Full results and baselines</a>.</li>
+                  <li>Fair comparison at 131 concepts: agentic 59/84 vs declarative 47/84 (+12) on author-written synthetic cases; 25 referred, 0 false approvals.</li>
+                  <li>Weaker on a frozen external set: 33/78 concordant, 3/14 false approvals. <a href="carepolicyguard-case-study#benchmarks-and-methodology" data-project="care" data-project-link="caseStudy">Full results and baselines</a>.</li>
                 </ul>
                 <div class="tech-stack">
                   <span class="tag">FastAPI</span><span class="tag">Python 3.12</span>
@@ -418,14 +418,15 @@
                       <div class="meal-flow-copy"><p>Applies the &tau; = 0.858 provisional operating gate: verified cases are decided, genuine ambiguity defers to a human, and the Benchmark Lab reports every case with provenance.</p></div>
                     </details>
                   </div>
-                  <p class="meal-flow-credit"><strong>Benchmark (v140):</strong> 59/84 correct, 25 referred to human review, 0 false approvals. No ungrounded claims were observed in this benchmark (84 vignettes). Baselines and external results are in the case study. Author-written synthetic cases — not clinical or held-out validation.</p>
+                  <p class="meal-flow-credit"><strong>Benchmark (v140):</strong> 59/84 vs fair 47/84 baseline (both 131 concepts), 25 referred, 0 false approvals. Author-written synthetic cases — not clinical validation.</p>
                 </details>
+                <p class="project-article-link"><a href="article-evidence-verification">Article: evidence verification &rarr;</a></p>
                 <div class="card-footer">
                   <a href="https://carepolicyguard.sumitkc74.com.np/" target="_blank" rel="noopener noreferrer" class="btn btn-primary project-demo-btn" data-demo-url="https://carepolicyguard.sumitkc74.com.np/" data-project="care" data-project-link="demo">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                     Live Demo
                   </a>
-                  <a href="carepolicyguard-case-study.html" class="btn btn-dark project-case-study-btn" aria-label="Case study: CarePolicyGuard" data-project="care" data-project-link="caseStudy">
+                  <a href="carepolicyguard-case-study" class="btn btn-dark project-case-study-btn" aria-label="Case study: CarePolicyGuard" data-project="care" data-project-link="caseStudy">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
                     Case study
                   </a>
@@ -438,7 +439,7 @@
                     <span class="copy-tooltip" aria-hidden="true">Copied!</span>
                   </button>
                 </div>
-                <p class="project-article-link"><a href="article-evidence-verification.html">Article: evidence verification &rarr;</a></p>
+                
               </div>
           </div>
         </div>
@@ -457,7 +458,7 @@
               <div class="carousel-slide active">
                 <div class="project-card has-featured-media" data-citation-url="">
                   <figure class="project-featured-media" data-screenshot-url="images/parallax-eval-comparison.jpg">
-                    <img draggable="false" src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval REAL benchmark v2 comparison: harmful refusal rate 84.0% in both English and Nepali, unsafe compliance 12.0% English and 16.0% Nepali, labelled mixed real and mock demo" loading="lazy" decoding="async" width="960" height="456" data-project="parallax" data-project-shot />
+                    <img draggable="false" src="images/parallax-eval-comparison.jpg" alt="Parallax-Eval REAL benchmark v2 comparison: harmful refusal rate 84.0% in both English and Nepali, unsafe compliance 12.0% English and 16.0% Nepali, labelled mixed real and mock demo" loading="lazy" decoding="async" width="960" height="456" data-project="parallax" data-project-shot /><span class="screenshot-date">Screenshot: Dec 2026</span>
                     <span class="project-category-tag">Research prototype</span>
                   </figure>
                   <div class="project-title-row"><h3 class="project-name">Parallax-Eval</h3><span class="project-team-tag">Solo Project</span></div>
@@ -466,7 +467,7 @@
                   <ul class="project-bullets">
                     <li>Built a Flutter/FastAPI platform comparing English/Nepali model safety with Judge/Critic/Arbiter evaluation and statistical analysis.</li>
                     <li>Benchmark v2 (200 prompts comprising 100 English–Nepali pairs, GLM judge): baseline harmful refusal 84% in both languages, unsafe compliance 12% English / 16% Nepali; with defences, harmful refusal rose to 100% English / 98% Nepali.</li>
-                    <li>Optional lexical policy lookup (off by default) helps investigate safety differences across languages.</li>
+                    <li>Independent blinded bilingual review: 41/42 agreement with final judge labels, Cohen’s κ 0.9598 — supportive, not full system validation.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">FastAPI</span>
@@ -495,7 +496,7 @@
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                       Live Demo
                     </a>
-                    <a href="parallax-eval-case-study.html" class="btn btn-dark project-case-study-btn" aria-label="Case study: Parallax-Eval" data-project="parallax" data-project-link="caseStudy">
+                    <a href="parallax-eval-case-study" class="btn btn-dark project-case-study-btn" aria-label="Case study: Parallax-Eval" data-project="parallax" data-project-link="caseStudy">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
                       Case study
                     </a>
@@ -519,7 +520,7 @@
               <div class="carousel-slide">
                 <div class="project-card has-featured-media">
                 <figure class="project-featured-media" data-screenshot-url="images/mealmate-home.jpg">
-                    <img draggable="false" src="images/mealmate-home.jpg" alt="MealMate.ai home page: plan meals from your pantry, with recipe, planner, pantry, grocery, and nutrition sections" loading="lazy" decoding="async" width="960" height="540" data-project="mealmate" data-project-shot />
+                    <img draggable="false" src="images/mealmate-home.jpg" alt="MealMate.ai home page: plan meals from your pantry, with recipe, planner, pantry, grocery, and nutrition sections" loading="lazy" decoding="async" width="960" height="540" data-project="mealmate" data-project-shot /><span class="screenshot-date">Screenshot: Dec 2026</span>
                     <span class="project-category-tag">Academic team project · deployed demo</span>
                   </figure>
                   <div class="project-title-row"><h3 class="project-name">MealMate.ai</h3><span class="project-team-tag">Team Project</span></div>
@@ -529,7 +530,7 @@
                     <li>Graduate course project (CS628, City University of Seattle) built with React, Node.js, and FastAPI.</li>
                     <li>Recipes, favorites, pantry, meal planner, grocery lists, and nutrition — guests can try the non-AI features, and their data migrates when they sign in.</li>
                     <li>My contribution: the recipe retrieval service for the Gemini assistant, the FastAPI–Express integration, and the React pantry-suggestion interface.</li>
-                    <li>Preliminary evaluation only: zero allergen violations across six assistant test scenarios, and the expected recipe ranked top-five in a leave-one-out test on 64 recipes — small, author-run checks, not broad reliability evidence.</li>
+                    <li>Assistant evaluation repeated twice: 45/48 cases passed each repeat (Dec 31, 2026). Preliminary, author-run — not broad reliability evidence.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">FastAPI</span>
@@ -580,7 +581,7 @@
               <div class="carousel-slide">
                 <div class="project-card has-featured-media">
                 <figure class="project-featured-media" data-screenshot-url="images/ecovate-dashboard.jpg">
-                    <img draggable="false" src="images/ecovate-dashboard.jpg" alt="EcoVate dashboard: scan products, view history, sustainability score, and leaderboard" loading="lazy" decoding="async" width="850" height="1100" data-project="ecovate" data-project-shot />
+                    <img draggable="false" src="images/ecovate-dashboard.jpg" alt="EcoVate dashboard: scan products, view history, sustainability score, and leaderboard" loading="lazy" decoding="async" width="850" height="1100" data-project="ecovate" data-project-shot /><span class="screenshot-date">Screenshot: Dec 2026</span>
                     <span class="project-category-tag">Hackathon team project · deployed demo</span>
                   </figure>
                   <div class="project-title-row"><h3 class="project-name">EcoVate</h3><span class="project-team-tag">Team Project</span></div>
@@ -589,7 +590,7 @@
                   <ul class="project-bullets">
                     <li>Team hackathon project built with Next.js, TypeScript, and Supabase that turns a packaging photo into a reuse plan through coordinated AI agents for vision analysis, sustainability research, material identification, and recycling guidance.</li>
                     <li>Generates feasible DIY reuse ideas that fit the user's tools and supplies; completed projects are verified from a photo showing the server-issued challenge code before points are awarded.</li>
-                    <li>My contribution: the multi-agent coordination layer.</li>
+                    <li>Internet-image recognition proxy: 12/14 matching DIY project photos recognised, 4/4 mismatches rejected — does not prove genuine completion. My contribution: multi-agent coordination.</li>
                   </ul>
                   <div class="tech-stack">
                     <span class="tag">Next.js</span><span class="tag">TypeScript</span>
@@ -660,7 +661,7 @@
 
             <div class="more-project-card has-featured-media">
               <figure class="project-featured-media is-chart">
-                <img draggable="false" src="images/linguoai-explore.jpg" alt="LinguoAI Explore screen showing learning progress, lessons, words, day streak, and upcoming Hindi practice schedule" loading="lazy" decoding="async" width="465" height="255" data-project="linguo" data-project-shot />
+                <img draggable="false" src="images/linguoai-explore.jpg" alt="LinguoAI Explore screen showing learning progress, lessons, words, day streak, and upcoming Hindi practice schedule" loading="lazy" decoding="async" width="465" height="255" data-project="linguo" data-project-shot /><span class="screenshot-date">Screenshot: Dec 2026</span>
                 <span class="project-category-tag">Academic team project</span>
               </figure>
               <div class="project-title-row"><h4 class="more-project-name">
@@ -696,7 +697,7 @@
 
             <div class="more-project-card has-featured-media">
               <figure class="project-featured-media is-chart">
-                <img draggable="false" src="images/spam-model-comparison.jpg" alt="Bar chart comparing accuracy, precision, recall, and F1-score across six spam-detection classifiers" loading="lazy" decoding="async" width="960" height="476" data-project="spam" data-project-shot />
+                <img draggable="false" src="images/spam-model-comparison.jpg" alt="Bar chart comparing accuracy, precision, recall, and F1-score across six spam-detection classifiers" loading="lazy" decoding="async" width="960" height="476" data-project="spam" data-project-shot /><span class="screenshot-date">Screenshot: Dec 2026</span>
                 <span class="project-category-tag">Academic team project</span>
               </figure>
               <div class="project-title-row"><h4 class="more-project-name long">
@@ -733,7 +734,7 @@
             </div>
             <div class="more-project-card has-featured-media">
               <figure class="project-featured-media is-chart">
-                <img draggable="false" src="images/mfa-secure-signin.jpg" alt="Multi-Factor Auth System sign-in and Duo SMS passcode screens" loading="lazy" decoding="async" width="960" height="540" data-project="mfa" data-project-shot />
+                <img draggable="false" src="images/mfa-secure-signin.jpg" alt="Multi-Factor Auth System sign-in and Duo SMS passcode screens" loading="lazy" decoding="async" width="960" height="540" data-project="mfa" data-project-shot /><span class="screenshot-date">Screenshot: Dec 2026</span>
                 <span class="project-category-tag">Academic team project</span>
               </figure>
               <div class="project-title-row"><h4 class="more-project-name long">
@@ -780,15 +781,15 @@
       <div class="skills-grid skills-tiers">
         <div class="skill-card">
           <h3 class="skill-title">Core professional expertise</h3>
-          <div class="skill-list">Python, PHP/Laravel, JavaScript/TypeScript, React, Node.js, SQL (PostgreSQL, MySQL), REST API design, authentication &amp; authorization, AWS (EC2, S3, Lambda), Git, GitHub Actions, automated testing</div>
+          <div class="skill-groups"><p><strong>Languages &amp; frameworks</strong><span>Python · PHP/Laravel · JavaScript/TypeScript · React · Node.js</span></p><p><strong>Systems</strong><span>SQL (PostgreSQL, MySQL) · REST APIs · AuthN/AuthZ</span></p><p><strong>Delivery</strong><span>AWS (EC2, S3, Lambda) · Git · GitHub Actions · Automated testing</span></p></div>
         </div>
         <div class="skill-card">
           <h3 class="skill-title">Used in substantial projects</h3>
-          <div class="skill-list">FastAPI, Next.js, Express, Flask, Flutter/Dart, MongoDB, SQLite, Docker, Linux, Microsoft Azure, LangGraph (multi-agent), RAG architecture, LLM evaluation &amp; benchmarks, Gemini API, scikit-learn, recommender systems (TF-IDF, LSA)</div>
+          <div class="skill-groups"><p><strong>Apps</strong><span>FastAPI · Next.js · Express · Flask · Flutter/Dart</span></p><p><strong>Data &amp; platform</strong><span>MongoDB · SQLite · Docker · Linux · Azure</span></p><p><strong>Applied AI</strong><span>LangGraph · RAG · LLM evaluation · Gemini API · scikit-learn · TF-IDF/LSA</span></p></div>
         </div>
         <div class="skill-card">
           <h3 class="skill-title">Additional familiarity</h3>
-          <div class="skill-list">Java, C#, R (coursework and teaching support), Microsoft Fabric and data analytics (certified, not production experience)</div>
+          <div class="skill-groups"><p><strong>Coursework / teaching</strong><span>Java · C# · R</span></p><p><strong>Certified, not production</strong><span>Microsoft Fabric · Data analytics</span></p></div>
         </div>
       </div>
       </div>
@@ -976,7 +977,7 @@
           </div>
           <div class="form-consent">
             <input type="checkbox" id="contact-consent" name="consent" value="yes" required />
-            <span><label for="contact-consent">I understand my name, email and message will be sent to Sumit via FormSubmit.co so he can read and reply.</label> See the <a href="privacy.html">Privacy Policy</a>.</span>
+            <span><label for="contact-consent">I understand my name, email and message will be sent to Sumit via FormSubmit.co so he can read and reply.</label> See the <a href="privacy">Privacy Policy</a>.</span>
           </div>
           <span class="field-error" id="consentError" role="alert"></span>
           <div class="form-actions">
@@ -1013,11 +1014,11 @@
 
 <footer>
   <div class="container">
-    <span>© 2026 Sumit K C — Built with care</span>
+    <span>© <span data-current-year>2027</span> Sumit K C — Built with care</span>
     <nav class="footer-links" aria-label="Legal">
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Use</a>
-      <a href="cookies.html">Cookie Policy</a>
+      <a href="privacy">Privacy Policy</a>
+      <a href="terms">Terms of Use</a>
+      <a href="cookies">Cookie Policy</a>
     </nav>
   </div>
 </footer>

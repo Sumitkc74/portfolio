@@ -29,3 +29,7 @@ test('no absolute sumitkc74.com.np .html URL anywhere in pages or sitemap', () =
     expect(read(file), file).not.toMatch(/https:\/\/sumitkc74\.com\.np\/[A-Za-z0-9_-]+\.html/);
   }
 });
+test('internal links are extensionless in all pages', () => {
+  for (const file of fs.readdirSync(root).filter(f=>f.endsWith('.html')))
+    expect(read(file), file).not.toMatch(/href="[^"]*\.html([#"])/);
+});

@@ -4,7 +4,7 @@ const activeName = (page) =>
   page.locator('.carousel-slide.active .project-name').first().textContent();
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/');
   await page.locator('#projectCarousel').scrollIntoViewIfNeeded();
 });
 
@@ -74,7 +74,7 @@ test('robot chat loads, and a failed load offers retry', async ({ page }) => {
 
 test('mobile navigation toggles', async ({ page }) => {
   test.skip(page.viewportSize().width > 720, 'mobile only');
-  await page.goto('/index.html');
+  await page.goto('/');
   await page.locator('.nav-toggle').click();
   await expect(page.locator('.nav-links')).toBeVisible();
   await page.locator('.nav-links a[href="#projects"]').click();
@@ -82,17 +82,17 @@ test('mobile navigation toggles', async ({ page }) => {
 });
 
 test('resume and case study links resolve', async ({ page, request }) => {
-  for (const href of ['Sumit_KC_Resume.pdf', 'learn-to-drive-case-study.html',
-    'carepolicyguard-case-study.html', 'parallax-eval-case-study.html']) {
+  for (const href of ['Sumit_KC_Resume.pdf', 'learn-to-drive-case-study',
+    'carepolicyguard-case-study', 'parallax-eval-case-study']) {
     const res = await request.get('/' + href);
     expect(res.status(), href).toBe(200);
   }
-  for (const href of ['learn-to-drive-case-study.html', 'carepolicyguard-case-study.html',
-    'parallax-eval-case-study.html']) {
+  for (const href of ['learn-to-drive-case-study', 'carepolicyguard-case-study',
+    'parallax-eval-case-study']) {
     await page.goto('/' + href);
     const cards = page.locator('.more-cs-card');
     await expect(cards).toHaveCount(2);
-    await expect(page.locator('.more-case-studies .back')).toHaveAttribute('href', 'index.html#projects');
+    await expect(page.locator('.more-case-studies .back')).toHaveAttribute('href', './#projects');
     const self = href.split('-case-study')[0];
     const hrefs = await cards.locator('.more-cs-link').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
     expect(hrefs.join(' ')).not.toContain(self + '-case-study');
@@ -102,7 +102,7 @@ test('resume and case study links resolve', async ({ page, request }) => {
 test('no horizontal overflow at common widths', async ({ page }) => {
   for (const width of [320, 390, 720, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/index.html');
+    await page.goto('/');
     const overflow = await page.evaluate(() =>
       document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `width ${width}`).toBeLessThanOrEqual(1);
@@ -111,7 +111,7 @@ test('no horizontal overflow at common widths', async ({ page }) => {
 
 test('reduced motion: carousel still navigates without animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/index.html');
+  await page.goto('/');
   await page.locator('#projectCarousel').scrollIntoViewIfNeeded();
   await page.locator('#carouselPrev').click();
   await expect(await activeName(page)).toContain('EcoVate');
@@ -122,7 +122,7 @@ test('reduced motion: carousel still navigates without animation', async ({ page
 test('no-JS fallback keeps all carousel projects accessible', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
-  await page.goto('/index.html');
+  await page.goto('/');
   for (const name of ['Parallax-Eval', 'MealMate.ai', 'EcoVate']) {
     await expect(page.locator('.carousel-slide .project-name', { hasText: name }).first()).toBeVisible();
   }
@@ -153,7 +153,7 @@ test('fast swipe advances one slide, including at wraparound', async ({ page }) 
 });
 
 test('featured cards equal height collapsed, neighbour stationary expanded', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/');
   const cards = page.locator('.featured-projects-grid > .project-card');
   const heights = () => cards.evaluateAll((els) => els.map((c) => Math.round(c.getBoundingClientRect().height)));
   await expect.poll(async () => { const h = await heights(); return h[0] === h[1]; }).toBe(true);
@@ -170,7 +170,7 @@ test('featured cards equal height collapsed, neighbour stationary expanded', asy
 });
 
 test('featured resize while walkthroughs open keeps neighbour height current', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/');
   const cards = page.locator('.featured-projects-grid > .project-card');
   const summaries = page.locator('.featured-projects-grid .meal-flow > summary');
   await summaries.nth(0).evaluate((el) => el.click());
@@ -197,11 +197,11 @@ test('featured resize while walkthroughs open keeps neighbour height current', a
 });
 
 test('robot prompt, availability text, case-study selector and order', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/');
   await expect(page.locator('[data-availability]')).toHaveText(/Available/);
   await page.locator('#pixelRobot').focus();
   await expect(page.locator('.robot-prompt')).toHaveCSS('opacity', '1');
-  await page.goto('/learn-to-drive-case-study.html');
+  await page.goto('/learn-to-drive-case-study');
   await expect(page.locator('.cs-selector a')).toHaveCount(2);
   const order = await page.evaluate(() => {
     const y = (sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY;
@@ -238,7 +238,7 @@ test('homepage screenshots are driven by shared project-data', async ({ page, br
       'images/carepolicyguard-decision.jpg', 'images/carepolicyguard-entry.jpg');
     await route.fulfill({ response: res, body });
   });
-  await page.goto('/index.html');
+  await page.goto('/');
   const care = page.locator('img[data-project="care"][data-project-shot]');
   await expect(care).toHaveAttribute('src', 'images/carepolicyguard-entry.jpg');
   await expect(care.locator('xpath=ancestor::figure[1]'))
@@ -246,7 +246,7 @@ test('homepage screenshots are driven by shared project-data', async ({ page, br
   // No-JS: static src/alt fallback still present for every card.
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const noJs = await ctx.newPage();
-  await noJs.goto('/index.html');
+  await noJs.goto('/');
   const statics = await noJs.evaluate(() =>
     [...document.querySelectorAll('img[data-project][data-project-shot]')]
       .map((img) => [img.getAttribute('src'), img.alt]));
@@ -256,9 +256,9 @@ test('homepage screenshots are driven by shared project-data', async ({ page, br
 });
 
 test('Dec31: fragment deep link, hero actions, positioning, maturity, skills tiers', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/');
   const frag = page.locator('a[href*="#benchmarks-and-methodology"]');
-  await expect(frag).toHaveAttribute('href', 'carepolicyguard-case-study.html#benchmarks-and-methodology');
+  await expect(frag).toHaveAttribute('href', 'carepolicyguard-case-study#benchmarks-and-methodology');
   await expect(page.locator('.hero-links a[href="#projects"]')).toHaveText(/View Projects/);
   await expect(page.locator('.hero-links a[href="Sumit_KC_Resume.pdf"]')).toHaveText(/View Resume/);
   await expect(page.locator('.hero-role')).toContainText('Backend & Full-Stack Systems');
@@ -270,24 +270,45 @@ test('Dec31: fragment deep link, hero actions, positioning, maturity, skills tie
   for (const tier of ['Core professional expertise','Used in substantial projects','Additional familiarity'])
     await expect(page.locator('.skill-title', { hasText: tier })).toBeVisible();
   await expect(page.locator('body')).not.toContainText('locks prevent double-booking');
-  await expect(page.locator('body')).toContainText('Preliminary evaluation only');
+  await expect(page.locator('body')).toContainText('Preliminary, author-run');
 });
 
 test('Dec31: parallax metadata and shared metrics consistency', async ({ page, request }) => {
-  const html = await (await request.get('/parallax-eval-case-study.html')).text();
+  const html = await (await request.get('/parallax-eval-case-study')).text();
   expect(html).not.toContain('200 pairs');
   expect((html.match(/200 prompts comprising 100/g) || []).length).toBeGreaterThanOrEqual(3);
-  await page.goto('/index.html');
+  await page.goto('/');
   const metrics = await page.evaluate(() => Object.fromEntries(
     Object.entries(window.PORTFOLIO_PROJECTS).map(([k, v]) => [k, v.metrics || ''])));
   expect(metrics.care).toContain('33/78');
-  expect(metrics.mealmate).toContain('Preliminary');
-  expect(metrics.drive).toContain('parallel-process');
+  expect(metrics.mealmate).toContain('preliminary');
+  expect(metrics.drive).toContain('1,563/1,571');
 });
 
 test('Dec31: external links well-formed (no live fetch in CI)', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/');
   const bad = await page.evaluate(() => [...document.querySelectorAll('a[href^="http"]')]
     .map(a => a.href).filter(h => { try { new URL(h); return false; } catch { return true; } }));
   expect(bad).toEqual([]);
+});
+
+test('Jan1: structured evidence records validate homepage claims', async ({ page }) => {
+  await page.goto('/');
+  const ev = await page.evaluate(() => window.PORTFOLIO_EVIDENCE);
+  expect(Object.keys(ev)).toHaveLength(8);
+  for (const rec of Object.values(ev)) {
+    expect(rec.date).toBeTruthy(); expect(rec.sample).toBeTruthy();
+    expect(rec.source).toMatch(/^https:/); expect(rec.maturity).toBeTruthy();
+    expect(rec.limitations).toBeTruthy();
+  }
+  const body = await page.locator('body').innerText();
+  for (const k of ['drive','care','parallax','mealmate','ecovate'])
+    for (const tok of ev[k].tokens) expect(body).toContain(tok);
+  await expect(page.locator('[data-current-year]')).toHaveText(String(new Date().getFullYear()));
+  const internalHtml = await page.evaluate(() => [...document.querySelectorAll('a[href]')]
+    .map(a=>a.getAttribute('href')).filter(h=>/\.html($|#)/.test(h)));
+  expect(internalHtml).toEqual([]);
+  const tops = await page.evaluate(() => [...document.querySelectorAll('.featured-projects-grid .card-footer')]
+    .map(e=>Math.round(e.getBoundingClientRect().top)));
+  if (page.viewportSize().width >= 1100) expect(Math.abs(tops[0]-tops[1])).toBeLessThanOrEqual(2);
 });

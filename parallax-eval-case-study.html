@@ -25,8 +25,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap"><a class="logo" href="index.html">Sumit K C</a>
-<nav aria-label="Site"><a href="index.html#projects">&larr; Projects</a><span class="cs-selector" aria-label="Other case studies"><span class="cs-selector-label">Case studies:</span><a href="learn-to-drive-case-study.html">Learn to Drive</a><a href="carepolicyguard-case-study.html">CarePolicyGuard</a></span><a class="hide-sm" href="index.html">Home</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="./">Sumit K C</a>
+<nav aria-label="Site"><a href="./#projects">&larr; Projects</a><span class="cs-selector" aria-label="Other case studies"><span class="cs-selector-label">Case studies:</span><a href="learn-to-drive-case-study">Learn to Drive</a><a href="carepolicyguard-case-study">CarePolicyGuard</a></span><a class="hide-sm" href="./">Home</a></nav></div></header>
 <main id="main"><div class="wrap">
 <span class="eyebrow">Case study</span>
 <h1>Parallax-Eval</h1>
@@ -102,7 +102,7 @@ GET /api/v1/analytics/rq1/{experiment_id}
 </ul>
 
 <h2 id="testing-and-ci">Testing and CI</h2>
-<p>Tests: 58 backend test files (<code>backend/tests/test_*.py</code>) and 20 Flutter test files (<code>mobile/test/*_test.dart</code>). Reproduce with <code>python -m pytest backend/tests/ -v</code> and <code>cd mobile &amp;&amp; flutter analyze --no-fatal-infos &amp;&amp; flutter test</code>. CI (<a href="https://github.com/Sumitkc74/Parallax-Eval/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs seven jobs on push/PR — SQLite and PostgreSQL pytest, integration (Redis/OpenTelemetry), Flutter, pip-audit, gitleaks secret scan, and a Docker Compose smoke test. CI status snapshot (Dec 29, 2026): the latest completed Backend CI/CD run passed; for current status use the GitHub Actions link above, which is always live. Benchmark runs are only reported when they complete in full; a partial run is disclosed as partial.</p>
+<p>Tests: 58 backend test files (<code>backend/tests/test_*.py</code>) and 20 Flutter test files (<code>mobile/test/*_test.dart</code>). Reproduce with <code>python -m pytest backend/tests/ -v</code> and <code>cd mobile &amp;&amp; flutter analyze --no-fatal-infos &amp;&amp; flutter test</code>. CI (<a href="https://github.com/Sumitkc74/Parallax-Eval/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a>) runs seven jobs on push/PR — SQLite and PostgreSQL pytest, integration (Redis/OpenTelemetry), Flutter, pip-audit, gitleaks secret scan, and a Docker Compose smoke test. CI status varies by commit; for current status use the GitHub Actions link above, which is always live. Benchmark runs are only reported when they complete in full; a partial run is disclosed as partial.</p>
 
 <h2 id="deployment">Deployment</h2>
 <p>Split hosting: Flutter UI on Vercel at <a href="https://parallax-eval.sumitkc74.com.np/">parallax-eval.sumitkc74.com.np</a>, FastAPI API on Render, PostgreSQL for experiment data.</p>
@@ -130,7 +130,7 @@ GET /api/v1/analytics/rq1/{experiment_id}
 <li>PostgreSQL experiment store; Vercel UI + Render API</li>
 <li>v2 benchmark: 200 prompts comprising 100 English–Nepali pairs, baseline and defence arms complete</li>
 <li>Mixed REAL/mock demo with capped mini-run</li>
-<li>Blinded human audit of judge labels: 40/42 agreed, Cohen's &kappa; = 0.9205 (single rater — the author — so supportive, not independent validation)</li>
+<li>Author blinded audit: 40/42, &kappa; = 0.9205. Independent blinded bilingual review (Dec 31, 2026): 41/42 agreement with final judge labels, &kappa; = 0.9598 — one reviewer, supportive evidence, not full independent validation of the research system.</li><li>Draft v3 translation review: 289/350 keep, 61 revise; revisions were applied but have not been re-reviewed, and v3 is not a completed/frozen benchmark.</li>
 </ul></div>
 <div class="panel"><h3>Planned / open</h3><ul>
 <li>A larger, externally sourced prompt set to replace the author-written limitation</li>
@@ -140,10 +140,10 @@ GET /api/v1/analytics/rq1/{experiment_id}
 <h2 id="my-contribution">My contribution</h2>
 <p>I built the evaluation pipeline, the paired English/Nepali dataset, the Judge–Critic–Arbiter labelling flow, the defence arm, the statistical comparison, and the Flutter demo with its REAL/mock disclosure and capped mini-run.</p>
 
-<section class="more-case-studies" aria-labelledby="more-case-studies-title"><h2 id="more-case-studies-title">Explore more case studies</h2><div class="more-cs-grid"><article class="more-cs-card"><a class="more-cs-media" href="learn-to-drive-case-study.html"><img src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page" loading="lazy" width="960" height="540"></a><div class="more-cs-body"><p class="more-cs-eyebrow">Full-stack engineering</p><h3>Learn to Drive</h3><p>Booking concurrency, relational database design and bilingual learning.</p><a class="more-cs-link" href="learn-to-drive-case-study.html" aria-label="Read case study: Learn to Drive">Read case study &rarr;</a></div></article><article class="more-cs-card"><a class="more-cs-media" href="carepolicyguard-case-study.html"><img src="images/carepolicyguard-decision.jpg" alt="CarePolicyGuard synthetic decision screen" loading="lazy" width="960" height="540"></a><div class="more-cs-body"><p class="more-cs-eyebrow">Healthcare AI</p><h3>CarePolicyGuard</h3><p>Policy-aware clinical coverage verification with deterministic evidence checks and human deferral.</p><a class="more-cs-link" href="carepolicyguard-case-study.html" aria-label="Read case study: CarePolicyGuard">Read case study &rarr;</a></div></article></div><a class="back" href="index.html#projects">&larr; Back to all projects</a></section>
+<section class="more-case-studies" aria-labelledby="more-case-studies-title"><h2 id="more-case-studies-title">Explore more case studies</h2><div class="more-cs-grid"><article class="more-cs-card"><a class="more-cs-media" href="learn-to-drive-case-study"><img src="images/learn-to-drive-home.jpg" alt="Learn to Drive home page" loading="lazy" width="960" height="540"></a><div class="more-cs-body"><p class="more-cs-eyebrow">Full-stack engineering</p><h3>Learn to Drive</h3><p>Booking concurrency, relational database design and bilingual learning.</p><a class="more-cs-link" href="learn-to-drive-case-study" aria-label="Read case study: Learn to Drive">Read case study &rarr;</a></div></article><article class="more-cs-card"><a class="more-cs-media" href="carepolicyguard-case-study"><img src="images/carepolicyguard-decision.jpg" alt="CarePolicyGuard synthetic decision screen" loading="lazy" width="960" height="540"></a><div class="more-cs-body"><p class="more-cs-eyebrow">Healthcare AI</p><h3>CarePolicyGuard</h3><p>Policy-aware clinical coverage verification with deterministic evidence checks and human deferral.</p><a class="more-cs-link" href="carepolicyguard-case-study" aria-label="Read case study: CarePolicyGuard">Read case study &rarr;</a></div></article></div><a class="back" href="./#projects">&larr; Back to all projects</a></section>
 </div></main>
 <footer><div class="wrap"><span>&copy; 2026 Sumit K C — Built with care</span>
-<nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="cookies.html">Cookie Policy</a></nav>
+<nav aria-label="Legal"><a href="privacy">Privacy Policy</a><a href="terms">Terms of Use</a><a href="cookies">Cookie Policy</a></nav>
 </div></footer>
 </body>
 </html>

@@ -11,7 +11,7 @@ test('axe: no serious/critical violations on homepage', async ({ page }) => {
   // settled page: reduced motion collapses the fades, then wait out any
   // remaining finite animations before analyzing.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/index.html');
+  await page.goto('/');
   await page.waitForFunction(() =>
     document.getAnimations().every((a) =>
       a.playState !== 'running' ||

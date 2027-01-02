@@ -20,7 +20,7 @@ async function openGame(page, seed) {
       if (s && s.sound !== undefined) localStorage.setItem('portfolioQuestSound', s.sound);
     } catch (e) { /* storage unavailable case seeds separately */ }
   }, seed || {});
-  await page.goto('/game.html');
+  await page.goto('/game');
   await expect(page.locator('#loadScreen')).toBeHidden();
   await page.waitForFunction(() => !!window.PortfolioQuest);
 }
@@ -34,8 +34,8 @@ test('game initializes: 15 quest places, MFA bonus, HUD shortcuts', async ({ pag
   }));
   expect(counts).toEqual({ places: 15, order: 15, mfa: 'mfa' });
   await expect(page.locator('#resumeLink')).toHaveAttribute('href', 'Sumit_KC_Resume.pdf');
-  await expect(page.locator('#contactLink')).toHaveAttribute('href', 'index.html#contact');
-  await expect(page.locator('#loadRetry')).toHaveAttribute('href', 'game.html');
+  await expect(page.locator('#contactLink')).toHaveAttribute('href', './#contact');
+  await expect(page.locator('#loadRetry')).toHaveAttribute('href', 'game');
   // Sound is muted by default.
   await expect(page.locator('#soundToggle')).toHaveText('Sound');
   expect(await page.evaluate(() => window.PortfolioQuest.soundOn())).toBe(false);
@@ -116,7 +116,7 @@ test('project dialog: screenshot, case study, demo and GitHub links', async ({ p
   await expect(page.locator('#dialogTitle')).toContainText('Learn to Drive');
   await expect(page.locator('.dialog-shot')).toHaveAttribute('src', /learn-to-drive-home/);
   const hrefs = await page.locator('#dialogActions a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  expect(hrefs).toContain('learn-to-drive-case-study.html');
+  expect(hrefs).toContain('learn-to-drive-case-study');
   expect(hrefs).toContain('https://learn-to-drive.sumitkc74.com.np');
   expect(hrefs).toContain('https://github.com/Sumitkc74/learn_to_drive');
   await expect(page.locator('#dialogBody')).toContainText('1,170');
@@ -125,7 +125,7 @@ test('project dialog: screenshot, case study, demo and GitHub links', async ({ p
   await page.locator('.place-btn[data-place="care"]').click();
   await expect(page.locator('#dialogBody')).toContainText('59');
   const careHrefs = await page.locator('#dialogActions a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  expect(careHrefs).toContain('carepolicyguard-case-study.html');
+  expect(careHrefs).toContain('carepolicyguard-case-study');
   expect(careHrefs).toContain('https://carepolicyguard.sumitkc74.com.np');
   await page.locator('#dialogActions button', { hasText: 'See details' }).click();
   await expect(page.locator('#dialogBody')).toContainText('33 of 78');
@@ -237,7 +237,7 @@ test('recovery when localStorage is unavailable', async ({ page }) => {
     Storage.prototype.setItem = function () { throw new Error('blocked'); };
     window.__origGet = orig;
   });
-  await page.goto('/game.html');
+  await page.goto('/game');
   await expect(page.locator('#loadScreen')).toBeHidden();
   await page.waitForFunction(() => !!window.PortfolioQuest);
   await expect(page.locator('#visitedCounter')).toHaveText('0/15');
