@@ -13,15 +13,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm install --no-save @axe-core/playwright
       - run: npm test
-      - name: External link check
+      - name: Internal link check (gating)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --exclude-mail './**/*.html'
+          fail: true
+      - name: External link check (advisory)
         uses: lycheeverse/lychee-action@v2
         with:
           args: --no-progress --exclude-mail './**/*.html'
           fail: false
-      - name: Lighthouse
-        run: npx --yes @lhci/cli@0.14.x autorun || true
+      - name: Lighthouse (gating)
+        run: npx lhci autorun
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
